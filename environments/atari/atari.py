@@ -8,12 +8,13 @@ from gymnasium.wrappers import TransformObservation
 gym.register_envs(ale_py)
 
 
-class TetrisAtari(gym.Env):
+class Atari(gym.Env):
     def __init__(self, environment_configuration: Optional[dict] = None):
         self.metadata = {'render_modes': ['rgb_array']}
 
         self.render_mode = environment_configuration.get('render_mode', None)
-        self.environment = gym.make('ALE/Tetris-v5', render_mode=self.render_mode)
+        self.game_name: str = environment_configuration.get('game_name')
+        self.environment = gym.make('ALE/' + self.game_name, render_mode=self.render_mode)
         self.environment = ResizeObservation(self.environment, (96, 96))
         # self.environment = GrayscaleObservation(self.environment, keep_dim=True)
 

@@ -4,9 +4,12 @@ from configurations.structure.experimentation_configuration import Experimentati
 from rllib_repertory.architectures.cnn_ppo import CNNPPO
 
 tetris_atari = ExperimentationConfiguration(
-    experimentation_name='tetris_atari',
+    experimentation_name='pong_atari',
     environment_name='TetrisAtariRllib',
 )
+tetris_atari.environment_configuration = {
+    'game_name': 'Tetris-v5',
+}
 tetris_atari.ray_local_mode = False
 
 tetris_atari.reinforcement_learning_configuration.training_name = 'v6'
@@ -32,14 +35,14 @@ tetris_atari.reinforcement_learning_configuration.number_gpus_per_environment_ru
 tetris_atari.reinforcement_learning_configuration.train_batch_size = 512 * 32
 tetris_atari.reinforcement_learning_configuration.compress_observations = True
 tetris_atari.reinforcement_learning_configuration.minibatch_size = 128
-# tetris_atari.reinforcement_learning_configuration.learning_rate = 1e-5
+# pong_atari.reinforcement_learning_configuration.learning_rate = 1e-5
 tetris_atari.reinforcement_learning_configuration.entropy_coefficient = 0.05
 
 tetris_atari.reinforcement_learning_configuration.evaluation_num_environment_runners = 1
 
-# tetris_atari.reinforcement_learning_configuration.compress_observations = True
-# tetris_atari.reinforcement_learning_configuration.number_environment_runners = 2
-# tetris_atari.reinforcement_learning_configuration.number_environment_per_environment_runners = 1
+# pong_atari.reinforcement_learning_configuration.compress_observations = True
+# pong_atari.reinforcement_learning_configuration.number_environment_runners = 2
+# pong_atari.reinforcement_learning_configuration.number_environment_per_environment_runners = 1
 # 
-# tetris_atari.reinforcement_learning_configuration.number_gpus_per_environment_runners = 1/tetris_atari.reinforcement_learning_configuration.number_environment_runners
-# tetris_atari.reinforcement_learning_configuration.number_gpus_per_learner = 1
+# pong_atari.reinforcement_learning_configuration.number_gpus_per_environment_runners = 1/pong_atari.reinforcement_learning_configuration.number_environment_runners
+# pong_atari.reinforcement_learning_configuration.number_gpus_per_learner = 1

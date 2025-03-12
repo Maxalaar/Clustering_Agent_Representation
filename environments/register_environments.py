@@ -11,7 +11,7 @@ from environments.pong_survivor.pong_survivor import PongSurvivor
 from environments.slime_volley.slime_volley import SlimeVolley
 from environments.taxi.taxi import Taxi
 from environments.tetris.tetris import Tetris
-from environments.tetris_atari.tetris_atari import TetrisAtari
+from environments.atari.atari import Atari
 
 
 def register_environments():
@@ -23,7 +23,7 @@ def register_environments():
     register_env(name='TaxiRllib', env_creator=Taxi)
     register_env(name='PongSurvivor', env_creator=PongSurvivor)
     register_env(name='TetrisRllib', env_creator=Tetris)
-    register_env(name='TetrisAtariRllib', env_creator=TetrisAtari)
+    register_env(name='AtariRllib', env_creator=Atari)
     register_env(name='SlimeVolleyRllib', env_creator=SlimeVolley)
     register_env(name='CarRacingRllib', env_creator=CarRacing)
     register_env(name='CraftiumRllib', env_creator=Craftium)
