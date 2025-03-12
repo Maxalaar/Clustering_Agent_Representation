@@ -4,7 +4,7 @@ from configurations.structure.experimentation_configuration import Experimentati
 from configurations.structure.surrogate_policy_training_configuration import SurrogatePolicyTrainingConfiguration
 
 multi_slime_volley = ExperimentationConfiguration(
-    experimentation_name='multi_slime_volley',
+    experimentation_name='multi/slime_volley',
     environment_name='SlimeVolleyRllib',
 )
 

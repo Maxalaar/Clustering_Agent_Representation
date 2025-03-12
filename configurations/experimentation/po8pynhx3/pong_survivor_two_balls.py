@@ -32,6 +32,12 @@ pong_survivor_two_balls.trajectory_dataset_generation_configuration.number_itera
 pong_survivor_two_balls.trajectory_dataset_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 1000
 
 # Rendering Trajectory Dataset Generation
+pong_survivor_two_balls.rendering_trajectory_dataset_generation_configuration.file_name = 'trajectory_dataset_with_rending_color.h5'
+pong_survivor_two_balls.rendering_trajectory_dataset_generation_configuration.image_compression_configuration = {
+    'new_width': 400,
+    'new_height': 400,
+    'grayscale': False,
+}
 pong_survivor_two_balls.rendering_trajectory_dataset_generation_configuration.number_environment_runners = 5
 pong_survivor_two_balls.rendering_trajectory_dataset_generation_configuration.number_iterations = 10
 pong_survivor_two_balls.rendering_trajectory_dataset_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 100

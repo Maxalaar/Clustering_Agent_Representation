@@ -4,7 +4,7 @@ from configurations.structure.experimentation_configuration import Experimentati
 from rllib_repertory.architectures.cnn_ppo import CNNPPO
 
 frogger = ExperimentationConfiguration(
-    experimentation_name='pong_atari',
+    experimentation_name='atari/pong_atari',
     environment_name='AtariRllib',
 )
 frogger.environment_configuration = {

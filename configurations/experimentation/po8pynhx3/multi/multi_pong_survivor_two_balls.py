@@ -6,7 +6,7 @@ from configurations.structure.surrogate_policy_training_configuration import Sur
 from environments.pong_survivor.configurations import classic_two_balls
 
 multi_pong_survivor_two_balls = ExperimentationConfiguration(
-    experimentation_name='multi_pong_survivor_two_balls',
+    experimentation_name='multi/pong_survivor_two_balls',
     environment_name='PongSurvivor',
 )
 multi_pong_survivor_two_balls.environment_configuration = classic_two_balls

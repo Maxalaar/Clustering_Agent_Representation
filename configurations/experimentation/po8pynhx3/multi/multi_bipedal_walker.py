@@ -3,7 +3,7 @@ from configurations.structure.experimentation_configuration import Experimentati
 from configurations.structure.surrogate_policy_training_configuration import SurrogatePolicyTrainingConfiguration
 
 multi_bipedal_walker = ExperimentationConfiguration(
-    experimentation_name='multi_bipedal_walker',
+    experimentation_name='multi/bipedal_walker',
     environment_name='BipedalWalkerRllib',
 )
 

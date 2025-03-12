@@ -4,7 +4,7 @@ from configurations.structure.experimentation_configuration import Experimentati
 from rllib_repertory.architectures.cnn_ppo import CNNPPO
 
 pong_atari = ExperimentationConfiguration(
-    experimentation_name='pong_atari',
+    experimentation_name='atari/pong_atari',
     environment_name='AtariRllib',
 )
 pong_atari.environment_configuration = {

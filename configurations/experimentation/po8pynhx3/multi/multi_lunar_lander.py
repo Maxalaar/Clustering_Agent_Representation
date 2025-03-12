@@ -4,7 +4,7 @@ from configurations.structure.experimentation_configuration import Experimentati
 from configurations.structure.surrogate_policy_training_configuration import SurrogatePolicyTrainingConfiguration
 
 multi_lunar_lander = ExperimentationConfiguration(
-    experimentation_name='multi_lunar_lander',
+    experimentation_name='multi/lunar_lander',
     environment_name='LunarLanderRllib',
 )
 

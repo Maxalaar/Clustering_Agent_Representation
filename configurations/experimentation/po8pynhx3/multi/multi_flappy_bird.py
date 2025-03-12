@@ -4,7 +4,7 @@ from configurations.structure.experimentation_configuration import Experimentati
 from configurations.structure.surrogate_policy_training_configuration import SurrogatePolicyTrainingConfiguration
 
 multi_flappy_bird = ExperimentationConfiguration(
-    experimentation_name='multi_flappy_bird',
+    experimentation_name='multi/flappy_bird',
     environment_name='FlappyBirdRllib',
 )
 

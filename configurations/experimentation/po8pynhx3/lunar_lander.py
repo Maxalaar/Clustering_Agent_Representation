@@ -30,9 +30,15 @@ lunar_lander.trajectory_dataset_generation_configuration.number_iterations = 100
 lunar_lander.trajectory_dataset_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 1000
 
 # Rendering Trajectory Dataset Generation
+lunar_lander.rendering_trajectory_dataset_generation_configuration.file_name = 'trajectory_dataset_with_rending_color.h5'
+lunar_lander.rendering_trajectory_dataset_generation_configuration.image_compression_configuration = {
+    'new_width': 400,
+    'new_height': 400,
+    'grayscale': False,
+}
 lunar_lander.rendering_trajectory_dataset_generation_configuration.number_environment_runners = 5
 lunar_lander.rendering_trajectory_dataset_generation_configuration.number_iterations = 10
-lunar_lander.rendering_trajectory_dataset_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 100
+lunar_lander.rendering_trajectory_dataset_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 1000
 
 # Surrogate Policy Training
 lunar_lander.surrogate_policy_training_configuration.training_name = 'mass_4_cluster_1_repulsion'
