@@ -50,11 +50,12 @@ class SaveTrajectoryCallback(DefaultCallbacks):
             add_value(data_dictionary, 'actions', episode.get_actions())
             # add_value(data_dictionary, 'episodes_id', np.full(episode.get_actions().shape[0], episode.id_))
             add_value(data_dictionary, 'rewards', episode.get_rewards())
-            add_value(data_dictionary, 'critic_values', episode.get_extra_model_outputs('critic_values'))
 
-            activations = episode.get_extra_model_outputs('activations')
-            for activations_key in activations.keys():
-                add_value(data_dictionary, activations_key, activations[activations_key])
+            if type(episode.get_extra_model_outputs('critic_values')) is not type([]):
+                add_value(data_dictionary, 'critic_values', episode.get_extra_model_outputs('critic_values'))
+                activations = episode.get_extra_model_outputs('activations')
+                for activations_key in activations.keys():
+                    add_value(data_dictionary, activations_key, activations[activations_key])
 
             if self.save_rendering:
                 add_value(data_dictionary, 'renderings', self.rendering_by_episode.get(episode.id_, []))

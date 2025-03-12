@@ -21,7 +21,7 @@ def trajectory_dataset_generation(experimentation_configuration: Experimentation
 
     register_environments()
 
-    path_file: Path = experimentation_configuration.dataset_path / reinforcement_learning_path.name / 'trajectory_dataset.h5'
+    path_file: Path = experimentation_configuration.dataset_path / reinforcement_learning_path.name / experimentation_configuration.trajectory_dataset_generation_configuration.file_name
 
     def create_save_trajectory_callback():
         return SaveTrajectoryCallback(

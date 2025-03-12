@@ -29,7 +29,7 @@ def trajectory_dataset_generation(experimentation_configuration: Experimentation
             image_compression_configuration=experimentation_configuration.rendering_trajectory_dataset_generation_configuration.image_compression_configuration,
         )
     
-    path_file: Path = experimentation_configuration.dataset_path / reinforcement_learning_path.name / 'trajectory_dataset_with_rending.h5'
+    path_file: Path = experimentation_configuration.dataset_path / reinforcement_learning_path.name / experimentation_configuration.rendering_trajectory_dataset_generation_configuration.file_name
 
     best_checkpoints_path: Path = find_best_reinforcement_learning_checkpoint_path(reinforcement_learning_path)
     algorithm_configuration = get_checkpoint_algorithm_configuration(best_checkpoints_path)

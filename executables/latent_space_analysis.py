@@ -38,6 +38,7 @@ from utilities.save_dictionary_to_file import save_dictionary_to_file
 def latent_space_analysis(
         experimentation_configuration: ExperimentationConfiguration,
         trajectory_dataset_path: Path,
+        trajectory_dataset_with_rending_path: Path,
         surrogate_policy_checkpoint_paths,
         device=torch.device('cuda'),
 ):
@@ -60,14 +61,14 @@ def latent_space_analysis(
     observations, actions = get_data(
         dataset_names=['observations', 'actions'],
         data_number=experimentation_configuration.latent_space_analysis_configuration.number_data,
-        trajectory_dataset_file_path=trajectory_dataset_path / 'trajectory_dataset.h5',
+        trajectory_dataset_file_path=trajectory_dataset_path,
         device=device,
     )
 
     observations_with_rending, renderings, actions_with_rending = get_data(
         dataset_names=['observations', 'renderings', 'actions'],
         data_number=experimentation_configuration.latent_space_analysis_configuration.number_data_with_rending,
-        trajectory_dataset_file_path=trajectory_dataset_path / 'trajectory_dataset_with_rending.h5',
+        trajectory_dataset_file_path=trajectory_dataset_with_rending_path,
         device=device,
     )
 
@@ -158,7 +159,13 @@ if __name__ == '__main__':
     parser.add_argument(
         '--trajectory_dataset_path',
         type=str,
-        help="The path of trajectory dataset directory (e.g., './experiments/cartpole/datasets/base/')"
+        help="The path of trajectory dataset directory (e.g., './experiments/cartpole/datasets/base/trajectory_dataset.h5')"
+    )
+
+    parser.add_argument(
+        '--trajectory_dataset_with_rending_path',
+        type=str,
+        help="The path of trajectory dataset directory (e.g., './experiments/cartpole/datasets/base/trajectory_dataset_with_rending.h5')"
     )
 
     parser.add_argument(
@@ -175,5 +182,9 @@ if __name__ == '__main__':
     if not trajectory_dataset_path.is_absolute():
         trajectory_dataset_path = Path.cwd() / trajectory_dataset_path
 
+    trajectory_dataset_with_rending_path = Path(arguments.trajectory_dataset_with_rending_path)
+    if not trajectory_dataset_with_rending_path.is_absolute():
+        trajectory_dataset_with_rending_path = Path.cwd() / trajectory_dataset_with_rending_path
+
     for path in arguments.surrogate_policy_checkpoint_paths:
-        latent_space_analysis(configuration_class, trajectory_dataset_path, Path(path))
+        latent_space_analysis(configuration_class, trajectory_dataset_path, trajectory_dataset_with_rending_path, Path(path))
