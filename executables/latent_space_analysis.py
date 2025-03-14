@@ -26,6 +26,7 @@ from utilities.latent_space_analysis.latent_space_projection_2d import latent_sp
 from utilities.latent_space_analysis.projection_clusterization_latent_space import \
     projection_clusterization_latent_space
 from utilities.latent_space_analysis.representation_clusters import representation_clusters
+from utilities.latent_space_analysis.silhouette_score_latent_space import silhouette_score_latent_space
 from utilities.latent_space_analysis.train_observations_actions_decision_tree import \
     train_observations_actions_decision_tree
 from utilities.latent_space_analysis.train_observations_clusters_decision_tree import \
@@ -56,7 +57,8 @@ def latent_space_analysis(
     latent_space_analysis_storage_paths = create_latent_space_analysis_directories(surrogate_policy_checkpoint_paths, experimentation_configuration)
 
     surrogate_policies_cluster_labels = []
-    observations_cluster_accuracy_values = []
+    observations_cluster_accuracies = []
+    silhouette_scores = []
 
     observations, actions = get_data(
         dataset_names=['observations', 'actions'],
@@ -80,7 +82,14 @@ def latent_space_analysis(
         cluster_labels, kmeans = kmeans_latent_space(
             embeddings=embeddings,
             number_cluster=surrogate_policy.clusterization_function.number_cluster,
-            save_path=latent_space_analysis_storage_path,
+        )
+        silhouette_scores.append(
+            silhouette_score_latent_space(
+                embeddings=embeddings,
+                cluster_labels=cluster_labels,
+                number_points=experimentation_configuration.latent_space_analysis_configuration.number_points_for_silhouette_score,
+                save_path=latent_space_analysis_storage_path,
+            )
         )
         surrogate_policies_cluster_labels.append(cluster_labels)
         latent_space_projection_2d(
@@ -89,15 +98,16 @@ def latent_space_analysis(
             save_path=latent_space_analysis_storage_path,
             number_data=experimentation_configuration.latent_space_analysis_configuration.number_data_projection_2d,
         )
-        observations_cluster_accuracy_values_one_policy = train_observations_clusters_decision_tree(
-            observations=observations,
-            cluster_labels=cluster_labels,
-            feature_names=getattr(environment, 'observation_labels', None),
-            save_path=latent_space_analysis_storage_path,
-            tree_max_depth_observations_to_all_clusters=experimentation_configuration.latent_space_analysis_configuration.tree_max_depth_observations_to_all_clusters,
-            tree_max_depth_observations_to_cluster=experimentation_configuration.latent_space_analysis_configuration.tree_max_depth_observations_to_cluster,
+        observations_cluster_accuracies.append(
+            train_observations_clusters_decision_tree(
+                observations=observations,
+                cluster_labels=cluster_labels,
+                feature_names=getattr(environment, 'observation_labels', None),
+                save_path=latent_space_analysis_storage_path,
+                tree_max_depth_observations_to_all_clusters=experimentation_configuration.latent_space_analysis_configuration.tree_max_depth_observations_to_all_clusters,
+                tree_max_depth_observations_to_cluster=experimentation_configuration.latent_space_analysis_configuration.tree_max_depth_observations_to_cluster,
+            )
         )
-        observations_cluster_accuracy_values = observations_cluster_accuracy_values + observations_cluster_accuracy_values_one_policy
 
         distribution_actions_by_cluster(
             observations=observations,
@@ -132,8 +142,13 @@ def latent_space_analysis(
         )
 
     information['observations_clusters_decision_tree'] = {
-        'observations_clusters_decision_tree_mean': np.array(observations_cluster_accuracy_values).mean(),
-        'observations_clusters_decision_tree_standard_deviation': np.array(observations_cluster_accuracy_values).std()
+        'observations_clusters_decision_tree_mean': np.array(observations_cluster_accuracies).mean(),
+        'observations_clusters_decision_tree_standard_deviation': np.array(observations_cluster_accuracies).std()
+    }
+
+    information['silhouette_scores'] = {
+        'silhouette_scores_mean': np.array(silhouette_scores).mean(),
+        'silhouette_scores_standard_deviation': np.array(silhouette_scores).std()
     }
 
     for key, value in information.items():
@@ -145,7 +160,6 @@ def latent_space_analysis(
             name='latent_space_analysis_information',
             path=experimentation_configuration.latent_space_analysis_storage_path / save_directory_name,
         )
-
 
 
 if __name__ == '__main__':
