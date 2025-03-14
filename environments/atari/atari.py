@@ -2,8 +2,10 @@ from typing import Optional
 import gymnasium as gym
 import ale_py
 import numpy as np
-from gymnasium.wrappers import ResizeObservation, GrayscaleObservation
+from gymnasium.wrappers import ResizeObservation, GrayscaleObservation, DtypeObservation, RescaleObservation
 from gymnasium.wrappers import TransformObservation
+from gymnasium.wrappers import FrameStackObservation
+from ray.rllib.env.wrappers.atari_wrappers import wrap_atari_for_new_api_stack, FrameStack
 
 gym.register_envs(ale_py)
 
@@ -14,16 +16,20 @@ class Atari(gym.Env):
 
         self.render_mode = environment_configuration.get('render_mode', None)
         self.game_name: str = environment_configuration.get('game_name')
-        self.environment = gym.make('ALE/' + self.game_name, render_mode=self.render_mode)
-        self.environment = ResizeObservation(self.environment, (96, 96))
-        # self.environment = GrayscaleObservation(self.environment, keep_dim=True)
-
-        new_observation_shape = np.array([self.environment.observation_space.shape[2], self.environment.observation_space.shape[0], self.environment.observation_space.shape[1]])
-        new_observation_space = gym.spaces.Box(low=0, high=255, shape=new_observation_shape, dtype=np.float32)
-        self.environment = TransformObservation(
-            env=self.environment,
-            func=lambda observation: np.transpose(observation,(2, 0, 1)).astype(np.float32),
-            observation_space=new_observation_space
+        self.environment = gym.make(
+            'ALE/' + self.game_name,
+            render_mode=self.render_mode,
+            repeat_action_probability=0.25,
+            frameskip=4,
+        )
+        self.environment = ResizeObservation(self.environment, (64, 64))
+        self.environment = GrayscaleObservation(self.environment, keep_dim=False)
+        self.environment = FrameStackObservation(self.environment, stack_size=4)
+        self.environment = DtypeObservation(self.environment, dtype=np.float32)
+        self.environment = RescaleObservation(
+            self.environment,
+            min_obs=np.full(self.environment.observation_space.shape, fill_value=-1, dtype=np.float32),
+            max_obs=np.full(self.environment.observation_space.shape, fill_value=1, dtype=np.float32),
         )
 
         self.observation_space = self.environment.observation_space
