@@ -56,7 +56,7 @@ class CNNPPO(TorchRLModule, ValueFunctionAPI):
         cnn_output_size = self.actor_cnn(dummy_input).shape[1]
         print(f'CNN output size: {cnn_output_size}')
 
-        self.output_size = self.action_dist_cls.required_input_dim(space=self.action_space)
+        self.output_size = self.get_inference_action_dist_cls().required_input_dim(space=self.action_space)
 
         # Create dense layers for actor and critic
         self.actor_layers = create_dense_architecture(

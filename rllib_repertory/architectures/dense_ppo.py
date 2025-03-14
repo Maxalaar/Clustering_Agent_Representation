@@ -32,7 +32,7 @@ class DensePPO(TorchRLModule, ValueFunctionAPI):
         self.activations = {}
 
         self.inpout_size = get_preprocessor(self.observation_space)(self.observation_space).size
-        self.output_size = self.action_dist_cls.required_input_dim(space=self.action_space)
+        self.output_size = self.get_inference_action_dist_cls().required_input_dim(space=self.action_space)
 
         if self.use_same_encoder_actor_critic:
             self.encoder_layers = create_dense_architecture(
