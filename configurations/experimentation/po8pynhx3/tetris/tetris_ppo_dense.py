@@ -10,7 +10,7 @@ from rllib_repertory.architectures.dense_dqn import DenseDQN
 from rllib_repertory.architectures.dense_ppo import DensePPO
 
 tetris_ppo_dense = ExperimentationConfiguration(
-    experimentation_name='tetris_ppo_dense',
+    experimentation_name='tetris/tetris_ppo_dense',
     environment_name='TetrisRllib',
 )
 

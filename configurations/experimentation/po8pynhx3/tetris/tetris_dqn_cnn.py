@@ -6,7 +6,7 @@ from rllib_repertory.architectures.cnn_dqn import CNNDQN
 from rllib_repertory.architectures.dense_dqn import DenseDQN
 
 tetris_dqn_cnn = ExperimentationConfiguration(
-    experimentation_name='tetris_dqn_cnn',
+    experimentation_name='tetris/tetris_dqn_cnn',
     environment_name='TetrisRllib',
 )
 
