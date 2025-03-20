@@ -25,11 +25,11 @@ def trajectory_dataset_generation(experimentation_configuration: Experimentation
         return SaveTrajectoryCallback(
             h5_file_path=path_file,
             save_rendering=True,
-            image_compression_function=experimentation_configuration.rendering_trajectory_dataset_generation_configuration.image_compression_function,
-            image_compression_configuration=experimentation_configuration.rendering_trajectory_dataset_generation_configuration.image_compression_configuration,
+            image_compression_function=experimentation_configuration.trajectory_dataset_with_rending_generation_configuration.image_compression_function,
+            image_compression_configuration=experimentation_configuration.trajectory_dataset_with_rending_generation_configuration.image_compression_configuration,
         )
     
-    path_file: Path = experimentation_configuration.dataset_path / reinforcement_learning_path.name / experimentation_configuration.rendering_trajectory_dataset_generation_configuration.file_name
+    path_file: Path = experimentation_configuration.dataset_path / reinforcement_learning_path.name / experimentation_configuration.trajectory_dataset_with_rending_generation_configuration.file_name
 
     best_checkpoints_path: Path = find_best_reinforcement_learning_checkpoint_path(reinforcement_learning_path)
     algorithm_configuration = get_checkpoint_algorithm_configuration(best_checkpoints_path)
@@ -49,11 +49,11 @@ def trajectory_dataset_generation(experimentation_configuration: Experimentation
     )
 
     algorithm_configuration.env_runners(
-        explore=experimentation_configuration.rendering_trajectory_dataset_generation_configuration.explore,
-        num_env_runners=experimentation_configuration.rendering_trajectory_dataset_generation_configuration.number_environment_runners,
-        num_envs_per_env_runner=experimentation_configuration.rendering_trajectory_dataset_generation_configuration.number_environment_per_environment_runners,
-        num_cpus_per_env_runner=experimentation_configuration.rendering_trajectory_dataset_generation_configuration.number_cpus_per_environment_runners,
-        num_gpus_per_env_runner=experimentation_configuration.rendering_trajectory_dataset_generation_configuration.number_gpus_per_environment_runners,
+        explore=experimentation_configuration.trajectory_dataset_with_rending_generation_configuration.explore,
+        num_env_runners=experimentation_configuration.trajectory_dataset_with_rending_generation_configuration.number_environment_runners,
+        num_envs_per_env_runner=experimentation_configuration.trajectory_dataset_with_rending_generation_configuration.number_environment_per_environment_runners,
+        num_cpus_per_env_runner=experimentation_configuration.trajectory_dataset_with_rending_generation_configuration.number_cpus_per_environment_runners,
+        num_gpus_per_env_runner=experimentation_configuration.trajectory_dataset_with_rending_generation_configuration.number_gpus_per_environment_runners,
     )
 
     algorithm_configuration.callbacks(create_save_trajectory_callback)
@@ -62,8 +62,8 @@ def trajectory_dataset_generation(experimentation_configuration: Experimentation
     algorithm.restore(str(best_checkpoints_path))
 
     def sample_for_trajectory_dataset_generation(worker: SingleAgentEnvRunner):
-        for _ in range(experimentation_configuration.rendering_trajectory_dataset_generation_configuration.number_iterations):
-            worker.sample(num_timesteps=experimentation_configuration.rendering_trajectory_dataset_generation_configuration.minimal_steps_per_iteration_per_environment_runners)
+        for _ in range(experimentation_configuration.trajectory_dataset_with_rending_generation_configuration.number_iterations):
+            worker.sample(num_timesteps=experimentation_configuration.trajectory_dataset_with_rending_generation_configuration.minimal_steps_per_iteration_per_environment_runners)
 
     algorithm.env_runner_group.foreach_worker(sample_for_trajectory_dataset_generation, local_env_runner=False)
 

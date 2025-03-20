@@ -19,8 +19,8 @@ class Atari(gym.Env):
         self.environment = gym.make(
             'ALE/' + self.game_name,
             render_mode=self.render_mode,
-            repeat_action_probability=0.25,
-            frameskip=4,
+            repeat_action_probability=environment_configuration.get('repeat_action_probability', 0.25),
+            frameskip=environment_configuration.get('frameskip', 4),
         )
         self.environment = ResizeObservation(self.environment, (64, 64))
         self.environment = GrayscaleObservation(self.environment, keep_dim=False)

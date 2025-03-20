@@ -28,15 +28,21 @@ flappy_bird.reinforcement_learning_configuration.clip_policy_parameter = 0.1
 # Video Episodes
 flappy_bird.video_episodes_generation_configuration.number_environment_runners = 5
 
-# Trajectory Dataset Generation
-flappy_bird.trajectory_dataset_generation_configuration.number_environment_runners = 10
-flappy_bird.trajectory_dataset_generation_configuration.number_iterations = 100
-flappy_bird.trajectory_dataset_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 1000
+# Rendering Trajectory Dataset Generation
+flappy_bird.trajectory_dataset_with_rending_generation_configuration.file_name = 'trajectory_dataset_with_rending_color.h5'
+flappy_bird.trajectory_dataset_with_rending_generation_configuration.image_compression_configuration = {
+    'new_width': 400,
+    'new_height': 400,
+    'grayscale': False,
+}
+flappy_bird.trajectory_dataset_with_rending_generation_configuration.number_environment_runners = 5
+flappy_bird.trajectory_dataset_with_rending_generation_configuration.number_iterations = 10
+flappy_bird.trajectory_dataset_with_rending_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 1000
 
 # Rendering Trajectory Dataset Generation
-flappy_bird.rendering_trajectory_dataset_generation_configuration.number_environment_runners = 5
-flappy_bird.rendering_trajectory_dataset_generation_configuration.number_iterations = 10
-flappy_bird.rendering_trajectory_dataset_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 100
+flappy_bird.trajectory_dataset_with_rending_generation_configuration.number_environment_runners = 5
+flappy_bird.trajectory_dataset_with_rending_generation_configuration.number_iterations = 10
+flappy_bird.trajectory_dataset_with_rending_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 100
 
 # Surrogate Policy Training
 # flappy_bird.surrogate_policy_training_configuration.training_name = 'new_architecture_1.0_clusterization_loss_2_cluster_1_repulsion'

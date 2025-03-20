@@ -3,7 +3,7 @@ from ray.rllib.utils.from_config import NotProvided
 from utilities.image_compression import image_compression
 
 
-class RenderingTrajectoryDatasetGenerationConfiguration:
+class TrajectoryDatasetWithRenderingGenerationConfiguration:
     def __init__(self):
         self.file_name: str = 'trajectory_dataset_with_rending.h5'
         self.explore: bool  = True
