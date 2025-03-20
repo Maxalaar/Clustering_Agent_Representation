@@ -20,9 +20,9 @@ tetris_cnn.environment_configuration = {
 
 tetris_cnn.ray_local_mode = False
 
-tetris_cnn.reinforcement_learning_configuration.number_environment_runners = 1
+tetris_cnn.reinforcement_learning_configuration.number_environment_runners = 10
 tetris_cnn.reinforcement_learning_configuration.number_environment_per_environment_runners = 1
-tetris_cnn.reinforcement_learning_configuration.number_gpus_per_environment_runners = 1 / tetris_cnn.reinforcement_learning_configuration.number_environment_runners
+tetris_cnn.reinforcement_learning_configuration.number_gpus_per_environment_runners = 0
 tetris_cnn.reinforcement_learning_configuration.number_gpus_per_learner = 1
 
 tetris_cnn.reinforcement_learning_configuration.training_name = 'new_cnn_ppo_v1'
