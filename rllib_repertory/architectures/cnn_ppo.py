@@ -22,6 +22,8 @@ class CNNPPO(TorchRLModule, ValueFunctionAPI):
         self.use_layer_normalization_cnn = self.model_config.get("use_layer_normalization_cnn", False)
         self.use_unified_cnn = self.model_config.get("use_unified_cnn", False)  # Option uu
 
+        print('Observation space : ' + str(self.observation_space))
+
         # Determine input channels for CNN
         in_channels = self.observation_space.shape[0] if len(self.observation_space.shape) == 3 else 1
 
