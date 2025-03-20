@@ -3,6 +3,8 @@ from pathlib import Path
 from typing import Optional
 import gymnasium as gym
 import numpy as np
+from gymnasium.wrappers import ResizeObservation, DtypeObservation, RescaleObservation
+from gymnasium.wrappers import GrayscaleObservation, FrameStackObservation
 
 try:
     import craftium
@@ -19,25 +21,36 @@ class Craftium(gym.Env):
         kwargs = dict(
             frameskip=4,
             rgb_observations=True,
-            gray_scale_keepdim=False,
             run_dir_prefix=run_dir_prefix,
+            obs_width=512,
+            obs_height=512,
         )
-        self.environment = gym.make('Craftium/SmallRoom-v0', render_mode=self.render_mode, **kwargs)
-        # self.environment = gym.wrappers.FrameStackObservation(self.environment, 3)
+        self.environment_name = environment_configuration.get('environment_name')
+        self.environment = gym.make(
+            'Craftium/'+self.environment_name,
+            render_mode=self.render_mode,
+            **kwargs
+        )
 
-        self.observation_space = gym.spaces.Box(low=0, high=255, shape=(3, 64, 64), dtype=np.float32)
+        self.environment = ResizeObservation(self.environment, (64, 64))
+        self.environment = GrayscaleObservation(self.environment, keep_dim=False)
+        self.environment = FrameStackObservation(self.environment, stack_size=4)
+        self.environment = DtypeObservation(self.environment, dtype=np.float32)
+        self.environment = RescaleObservation(
+            self.environment,
+            min_obs=np.full(self.environment.observation_space.shape, fill_value=-1, dtype=np.float32),
+            max_obs=np.full(self.environment.observation_space.shape, fill_value=1, dtype=np.float32),
+        )
+
+        self.observation_space = self.environment.observation_space
         self.action_space = self.environment.action_space
 
     def reset(self, seed=None, options=None):
         observation, info = self.environment.reset(seed=seed, options=options)
-        # observation = observation.astype(np.float32)
-        observation = np.transpose(observation, (2, 0, 1)).astype(np.float32)
         return observation, info
 
     def step(self, action):
         observation, reward, done, truncated, information = self.environment.step(action)
-        # observation = observation.astype(np.float32)
-        observation = np.transpose(observation, (2, 0, 1)).astype(np.float32)
         return observation, reward, done, truncated, information
 
     def render(self, mode='human'):

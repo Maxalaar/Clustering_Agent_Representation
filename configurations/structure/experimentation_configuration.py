@@ -4,7 +4,7 @@ from typing import Optional, List
 from configurations.structure.latent_space_analysis_configuration import LatentSpaceAnalysisConfiguration
 from configurations.structure.reinforcement_learning_configuration import ReinforcementLearningConfiguration
 from configurations.structure.rendering_trajectory_dataset_generation_configuration import \
-    RenderingTrajectoryDatasetGenerationConfiguration
+    TrajectoryDatasetWithRenderingGenerationConfiguration
 from configurations.structure.sparse_autoencoder_training_configuration import SparseAutoencoderTrainingConfiguration
 from configurations.structure.surrogate_policy_evaluation_configuration import SurrogatePolicyEvaluationConfiguration
 from configurations.structure.surrogate_policy_training_configuration import SurrogatePolicyTrainingConfiguration
@@ -38,7 +38,7 @@ class ExperimentationConfiguration:
 
         # Trajectory Dataset
         self.trajectory_dataset_generation_configuration: Optional[TrajectoryDatasetGenerationConfiguration] = TrajectoryDatasetGenerationConfiguration()
-        self.rendering_trajectory_dataset_generation_configuration: Optional[RenderingTrajectoryDatasetGenerationConfiguration] = RenderingTrajectoryDatasetGenerationConfiguration()
+        self.trajectory_dataset_with_rending_generation_configuration: Optional[TrajectoryDatasetWithRenderingGenerationConfiguration] = TrajectoryDatasetWithRenderingGenerationConfiguration()
 
         # Surrogate Policy
         self.surrogate_policy_storage_path: Path = self.experimentation_storage_path / 'surrogate_policy'

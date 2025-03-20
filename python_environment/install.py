@@ -69,6 +69,7 @@ if __name__ == '__main__':
         'pip install flappy-bird-gymnasium',
         'pip install tetris-gymnasium',
         'pip install ale-py',
+        # 'pip install minihack',
     ]
 
     # Execute conda commands
