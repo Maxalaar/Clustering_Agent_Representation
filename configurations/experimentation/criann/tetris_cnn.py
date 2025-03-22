@@ -25,7 +25,7 @@ tetris_cnn.reinforcement_learning_configuration.number_environment_per_environme
 tetris_cnn.reinforcement_learning_configuration.number_gpus_per_environment_runners = 0
 tetris_cnn.reinforcement_learning_configuration.number_gpus_per_learner = 1
 
-tetris_cnn.reinforcement_learning_configuration.training_name = 'new_cnn_ppo_v2'
+tetris_cnn.reinforcement_learning_configuration.training_name = 'new_cnn_ppo_v3'
 
 tetris_cnn.reinforcement_learning_configuration.architecture = CNNPPO
 tetris_cnn.reinforcement_learning_configuration.architecture_configuration = {
@@ -36,14 +36,14 @@ tetris_cnn.reinforcement_learning_configuration.architecture_configuration = {
         (256, 4, 2)   # Couche 4: 16x16 -> 8x8
     ],
     'configuration_hidden_layers': [1024, 512, 256],
-    'activation_function_class': SiLU,
-    'use_layer_normalization_cnn': True,
+    'activation_function_class': LeakyReLU,
+    'use_layer_normalization_cnn': False,
     'use_unified_cnn': True,
 }
 
 tetris_cnn.reinforcement_learning_configuration.compress_observations = True
-tetris_cnn.reinforcement_learning_configuration.train_batch_size = 4096
-tetris_cnn.reinforcement_learning_configuration.minibatch_size = 512
-tetris_cnn.reinforcement_learning_configuration.entropy_coefficient = 0.05
-tetris_cnn.reinforcement_learning_configuration.number_epochs = 10
-tetris_cnn.reinforcement_learning_configuration.learning_rate = 3e-4
+tetris_cnn.reinforcement_learning_configuration.batch_mode = 'complete_episodes'
+tetris_cnn.reinforcement_learning_configuration.train_batch_size = 2048
+tetris_cnn.reinforcement_learning_configuration.minibatch_size = 128
+tetris_cnn.reinforcement_learning_configuration.entropy_coefficient = 0.01
+tetris_cnn.reinforcement_learning_configuration.learning_rate = 1e-4
