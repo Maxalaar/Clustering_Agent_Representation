@@ -45,5 +45,5 @@ tetris_cnn.reinforcement_learning_configuration.compress_observations = True
 tetris_cnn.reinforcement_learning_configuration.batch_mode = 'complete_episodes'
 tetris_cnn.reinforcement_learning_configuration.train_batch_size = 2048
 tetris_cnn.reinforcement_learning_configuration.minibatch_size = 128
-tetris_cnn.reinforcement_learning_configuration.entropy_coefficient = 0.01
-tetris_cnn.reinforcement_learning_configuration.learning_rate = 1e-4
+tetris_cnn.reinforcement_learning_configuration.entropy_coefficient = 0.0
+tetris_cnn.reinforcement_learning_configuration.learning_rate = 1e-5
