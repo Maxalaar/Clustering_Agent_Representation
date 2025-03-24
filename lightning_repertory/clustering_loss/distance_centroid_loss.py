@@ -38,7 +38,8 @@ class DistanceCentroidLoss(nn.Module):
 
                 repulsion_distances = torch.cdist(points_current_cluster, other_centroids)
                 if self.number_centroids_repulsion is not None:
-                    closest_distances, _ = torch.topk(repulsion_distances, k=self.number_centroids_repulsion, dim=1, largest=False)
+                    number_centroids_repulsion = min(number_cluster - 1, self.number_centroids_repulsion)
+                    closest_distances, _ = torch.topk(repulsion_distances, k=number_centroids_repulsion, dim=1, largest=False)
                 else:
                     closest_distances, _ = torch.topk(repulsion_distances, k=number_cluster-1, dim=1, largest=False)
                 repulsion_loss += torch.mean(torch.nn.functional.relu((self.margin_between_clusters - closest_distances) ** 2))
