@@ -2,7 +2,7 @@ import torch
 from lightning_repertory.surrogate_policy import SurrogatePolicy
 
 
-def projection_clusterization_latent_space(
+def projection_clustered_latent_space(
         observations: torch.Tensor,
         surrogate_policy: SurrogatePolicy,
 ):

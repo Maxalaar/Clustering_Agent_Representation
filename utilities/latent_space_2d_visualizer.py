@@ -8,7 +8,7 @@ from PIL import Image, ImageTk
 
 from lightning_repertory.surrogate_policy import SurrogatePolicy
 from utilities.latent_space_analysis.get_data import get_data
-from utilities.latent_space_analysis.projection_clusterization_latent_space import projection_clusterization_latent_space
+from utilities.latent_space_analysis.projection_clustered_latent_space import projection_clustered_latent_space
 
 
 class LatentSpace2DVisualizer:
@@ -133,14 +133,14 @@ class LatentSpace2DVisualizer:
 
     def compute_embeddings(self, observations):
         """Calcule les embeddings sur GPU."""
-        return projection_clusterization_latent_space(
+        return projection_clustered_latent_space(
             observations=observations,
             surrogate_policy=self.surrogate_policy,
         ).to(self.device)
 
     def clusterize_embeddings(self, embeddings):
         """Effectue un clustering (KMeans) accéléré par GPU."""
-        kmeans = KMeans(n_clusters=self.surrogate_policy.clusterization_function.number_cluster)
+        kmeans = KMeans(n_clusters=self.surrogate_policy.clustering_function.number_cluster)
         return kmeans.fit_predict(cp.asarray(embeddings)).get()
 
     def compute_projection(self, embeddings):

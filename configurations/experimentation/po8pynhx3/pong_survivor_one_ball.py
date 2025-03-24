@@ -34,12 +34,12 @@ pong_survivor_one_ball.trajectory_dataset_generation_configuration.minimal_steps
 # pong_survivor_one_ball.trajectory_dataset_generation_configuration.minimal_steps_per_iteration = 1000
 
 # Surrogate Policy Training
-# pong_survivor_one_ball.surrogate_policy_training_configuration.clusterization_loss = None
+# pong_survivor_one_ball.surrogate_policy_training_configuration.clustering_loss = None
 pong_survivor_one_ball.surrogate_policy_training_configuration.batch_size = 20_000
 pong_survivor_one_ball.surrogate_policy_training_configuration.mini_chunk_size = 100_000
 pong_survivor_one_ball.surrogate_policy_training_configuration.number_mini_chunks = 2
-pong_survivor_one_ball.surrogate_policy_training_configuration.clusterization_loss_coefficient = 1.0
-pong_survivor_one_ball.surrogate_policy_training_configuration.clusterization_loss_configuration.update({
+pong_survivor_one_ball.surrogate_policy_training_configuration.clustering_loss_coefficient = 1.0
+pong_survivor_one_ball.surrogate_policy_training_configuration.clustering_loss_configuration.update({
     'number_cluster': 4,
 })
 

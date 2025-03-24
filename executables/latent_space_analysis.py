@@ -23,8 +23,8 @@ from utilities.latent_space_analysis.distribute_actions_by_cluster import distri
 from utilities.latent_space_analysis.get_data import get_data
 from utilities.latent_space_analysis.kmeans_latent_space import kmeans_latent_space
 from utilities.latent_space_analysis.latent_space_projection_2d import latent_space_projection_2d
-from utilities.latent_space_analysis.projection_clusterization_latent_space import \
-    projection_clusterization_latent_space
+from utilities.latent_space_analysis.projection_clustered_latent_space import \
+    projection_clustered_latent_space
 from utilities.latent_space_analysis.representation_clusters import representation_clusters
 from utilities.latent_space_analysis.silhouette_score_latent_space import silhouette_score_latent_space
 from utilities.latent_space_analysis.train_observations_actions_decision_tree import \
@@ -75,13 +75,13 @@ def latent_space_analysis(
     )
 
     for latent_space_analysis_storage_path, surrogate_policy in zip(latent_space_analysis_storage_paths, surrogate_policies):
-        embeddings = projection_clusterization_latent_space(
+        embeddings = projection_clustered_latent_space(
             observations=observations,
             surrogate_policy=surrogate_policy,
         )
         cluster_labels, kmeans = kmeans_latent_space(
             embeddings=embeddings,
-            number_cluster=surrogate_policy.clusterization_function.number_cluster,
+            number_cluster=surrogate_policy.clustering_function.number_cluster,
         )
         silhouette_scores.append(
             silhouette_score_latent_space(

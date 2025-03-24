@@ -46,33 +46,33 @@ flappy_bird.trajectory_dataset_with_rending_generation_configuration.minimal_ste
 
 # Surrogate Policy Training
 # flappy_bird.surrogate_policy_training_configuration.training_name = 'new_architecture_1.0_clusterization_loss_2_cluster_1_repulsion'
-# flappy_bird.surrogate_policy_training_configuration.clusterization_loss_coefficient = 1.0
+# flappy_bird.surrogate_policy_training_configuration.clustering_loss_coefficient = 1.0
 # flappy_bird.surrogate_policy_training_configuration.architecture_configuration = {
 #     'shape_layers': [64, 64],
 #     'indexes_latent_space_to_clusterize': [1, 3],
 # }
-# flappy_bird.surrogate_policy_training_configuration.clusterization_function_configuration.update({
+# flappy_bird.surrogate_policy_training_configuration.clustering_function_configuration.update({
 #     'number_cluster': 2,
 # })
-# flappy_bird.surrogate_policy_training_configuration.clusterization_loss_configuration.update({
+# flappy_bird.surrogate_policy_training_configuration.clustering_loss_configuration.update({
 #     'number_centroids_repulsion': 1,
 # })
 
 # flappy_bird.surrogate_policy_training_configuration.training_name = '4_cluster_2_repulsion_0.05_clusterization_loss'
-# flappy_bird.surrogate_policy_training_configuration.clusterization_loss_coefficient = 0.05
-# flappy_bird.surrogate_policy_training_configuration.clusterization_function_configuration.update({
+# flappy_bird.surrogate_policy_training_configuration.clustering_loss_coefficient = 0.05
+# flappy_bird.surrogate_policy_training_configuration.clustering_function_configuration.update({
 #     'number_cluster': 4,
 # })
-# flappy_bird.surrogate_policy_training_configuration.clusterization_loss_configuration.update({
+# flappy_bird.surrogate_policy_training_configuration.clustering_loss_configuration.update({
 #     'number_centroids_repulsion': 2,
 # })
 
 flappy_bird.surrogate_policy_training_configuration.training_name = 'mass_4_cluster_2_repulsion'
-flappy_bird.surrogate_policy_training_configuration.clusterization_loss_coefficient = 1
-flappy_bird.surrogate_policy_training_configuration.clusterization_function_configuration.update({
+flappy_bird.surrogate_policy_training_configuration.clustering_loss_coefficient = 1
+flappy_bird.surrogate_policy_training_configuration.clustering_function_configuration.update({
     'number_cluster': 4,
 })
-flappy_bird.surrogate_policy_training_configuration.clusterization_loss_configuration.update({
+flappy_bird.surrogate_policy_training_configuration.clustering_loss_configuration.update({
     'number_centroids_repulsion': 2,
 })
 flappy_bird.surrogate_policy_training_configuration.number_surrogate_policies_to_train = 4

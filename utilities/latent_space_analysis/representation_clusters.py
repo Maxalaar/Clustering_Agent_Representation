@@ -4,7 +4,7 @@ import numpy as np
 import torch
 from pathlib import Path
 from lightning_repertory.surrogate_policy import SurrogatePolicy
-from utilities.latent_space_analysis.projection_clusterization_latent_space import projection_clusterization_latent_space
+from utilities.latent_space_analysis.projection_clustered_latent_space import projection_clustered_latent_space
 from PIL import Image
 
 
@@ -15,7 +15,7 @@ def representation_clusters(
         surrogate_policy: SurrogatePolicy,
         clusterization_model,
 ):
-    embeddings = projection_clusterization_latent_space(
+    embeddings = projection_clustered_latent_space(
         observations=observations,
         surrogate_policy=surrogate_policy,
     )

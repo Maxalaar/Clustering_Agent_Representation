@@ -57,13 +57,13 @@ bipedal_walker.reinforcement_learning_configuration.clip_policy_parameter = 0.02
 #     'shape_layers': [128, 64, 32, 32, 64, 128],
 #     'indexes_latent_space_to_clusterize': [5, 7],
 # }
-# bipedal_walker.surrogate_policy_training_configuration.clusterization_function_configuration.update({
+# bipedal_walker.surrogate_policy_training_configuration.clustering_function_configuration.update({
 #     'number_cluster': 4,
 #     'number_points_for_silhouette_score': 1_000,
 #     'memory_size': 100_000,
 # })
 # bipedal_walker.surrogate_policy_training_configuration.batch_size = 5_000
-# bipedal_walker.surrogate_policy_training_configuration.clusterization_loss_configuration.update({
+# bipedal_walker.surrogate_policy_training_configuration.clustering_loss_configuration.update({
 #     'margin_between_clusters': 10.0,
 # })
 

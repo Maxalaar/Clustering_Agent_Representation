@@ -46,11 +46,11 @@ lunar_lander.surrogate_policy_training_configuration.number_surrogate_policies_t
 lunar_lander.surrogate_policy_training_configuration.maximum_training_time_by_policy = timedelta(minutes=15)
 
 # lunar_lander.surrogate_policy_training_configuration.training_name = '0.05_clusterization_loss_V1'
-# lunar_lander.surrogate_policy_training_configuration.clusterization_loss_coefficient = 0.05
-lunar_lander.surrogate_policy_training_configuration.clusterization_function_configuration.update({
+# lunar_lander.surrogate_policy_training_configuration.clustering_loss_coefficient = 0.05
+lunar_lander.surrogate_policy_training_configuration.clustering_function_configuration.update({
     'number_cluster': 4,
 })
-lunar_lander.surrogate_policy_training_configuration.clusterization_loss_configuration.update({
+lunar_lander.surrogate_policy_training_configuration.clustering_loss_configuration.update({
     'number_centroids_repulsion': 1,
 })
 

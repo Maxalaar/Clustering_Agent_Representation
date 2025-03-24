@@ -52,14 +52,14 @@ def surrogate_policy_training(
                 input_dimension=np.prod(data_module.input_shape),
                 output_dimension=np.prod(data_module.output_shape),
                 learning_rate=surrogate_policy_training_configuration.learning_rate,
-                use_clusterization_loss=surrogate_policy_training_configuration.use_clusterization_loss,
-                clusterization_function=surrogate_policy_training_configuration.clusterization_function,
-                clusterization_function_configuration=surrogate_policy_training_configuration.clusterization_function_configuration,
-                clusterization_loss=surrogate_policy_training_configuration.clusterization_loss,
-                clusterization_loss_configuration=surrogate_policy_training_configuration.clusterization_loss_configuration,
+                use_clustering_loss=surrogate_policy_training_configuration.use_clustering_loss,
+                clustering_function=surrogate_policy_training_configuration.clustering_function,
+                clustering_function_configuration=surrogate_policy_training_configuration.clustering_function_configuration,
+                clustering_loss=surrogate_policy_training_configuration.clustering_loss,
+                clustering_loss_configuration=surrogate_policy_training_configuration.clustering_loss_configuration,
                 **surrogate_policy_training_configuration.architecture_configuration,
                 action_loss_coefficient=surrogate_policy_training_configuration.action_loss_coefficient,
-                clusterization_loss_coefficient=surrogate_policy_training_configuration.clusterization_loss_coefficient,
+                clustering_loss_coefficient=surrogate_policy_training_configuration.clustering_loss_coefficient,
             )
 
             logger = TensorBoardLogger(

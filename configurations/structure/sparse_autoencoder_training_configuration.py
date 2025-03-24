@@ -4,8 +4,6 @@ from typing import Optional
 
 import yaml
 
-from lightning_repertory.clusterization_function.kmeans import Kmeans
-from lightning_repertory.clusterization_loss.distance_centroid_loss import DistanceCentroidLoss
 
 
 class SparseAutoencoderTrainingConfiguration:
