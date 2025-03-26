@@ -37,7 +37,7 @@ tetris_cnn.reinforcement_learning_configuration.architecture_configuration = {
     ],
     'configuration_hidden_layers': [1024, 512, 256],
     'activation_function_class': LeakyReLU,
-    'use_layer_normalization_cnn': False,
+    'use_layer_normalization_cnn': True,
     'use_unified_cnn': True,
 }
 
@@ -46,4 +46,4 @@ tetris_cnn.reinforcement_learning_configuration.batch_mode = 'complete_episodes'
 tetris_cnn.reinforcement_learning_configuration.train_batch_size = 2048
 tetris_cnn.reinforcement_learning_configuration.minibatch_size = 128
 tetris_cnn.reinforcement_learning_configuration.entropy_coefficient = 0.0
-tetris_cnn.reinforcement_learning_configuration.learning_rate = 1e-5
+tetris_cnn.reinforcement_learning_configuration.learning_rate = 1e-3
