@@ -25,7 +25,7 @@ tetris_cnn.reinforcement_learning_configuration.number_environment_per_environme
 tetris_cnn.reinforcement_learning_configuration.number_gpus_per_environment_runners = 0
 tetris_cnn.reinforcement_learning_configuration.number_gpus_per_learner = 1
 
-tetris_cnn.reinforcement_learning_configuration.training_name = 'new_cnn_ppo_v6'
+tetris_cnn.reinforcement_learning_configuration.training_name = 'new_cnn_ppo_v7'
 
 tetris_cnn.reinforcement_learning_configuration.architecture = CNNPPO
 tetris_cnn.reinforcement_learning_configuration.architecture_configuration = {
