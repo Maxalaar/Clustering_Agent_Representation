@@ -25,7 +25,7 @@ tetris_cnn.reinforcement_learning_configuration.number_environment_per_environme
 tetris_cnn.reinforcement_learning_configuration.number_gpus_per_environment_runners = 0
 tetris_cnn.reinforcement_learning_configuration.number_gpus_per_learner = 1
 
-tetris_cnn.reinforcement_learning_configuration.training_name = 'new_cnn_ppo_v5'
+tetris_cnn.reinforcement_learning_configuration.training_name = 'new_cnn_ppo_v6'
 
 tetris_cnn.reinforcement_learning_configuration.architecture = CNNPPO
 tetris_cnn.reinforcement_learning_configuration.architecture_configuration = {
@@ -46,4 +46,4 @@ tetris_cnn.reinforcement_learning_configuration.batch_mode = 'complete_episodes'
 tetris_cnn.reinforcement_learning_configuration.train_batch_size = 2048
 tetris_cnn.reinforcement_learning_configuration.minibatch_size = 128
 tetris_cnn.reinforcement_learning_configuration.entropy_coefficient = 0.0
-tetris_cnn.reinforcement_learning_configuration.learning_rate = 1e-3
+tetris_cnn.reinforcement_learning_configuration.learning_rate = 1e-5
