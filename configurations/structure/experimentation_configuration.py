@@ -42,7 +42,7 @@ class ExperimentationConfiguration:
 
         # Surrogate Policy
         self.surrogate_policy_storage_path: Path = self.experimentation_storage_path / 'surrogate_policy'
-        self.surrogate_policy_training_configuration: Optional[SurrogatePolicyTrainingConfiguration, List[SurrogatePolicyTrainingConfiguration]] = SurrogatePolicyTrainingConfiguration()
+        self.surrogate_policy_training_configuration: SurrogatePolicyTrainingConfiguration = SurrogatePolicyTrainingConfiguration() # Optional[SurrogatePolicyTrainingConfiguration, List[SurrogatePolicyTrainingConfiguration]]
 
         # Surrogate Policy Evaluation
         self.surrogate_policy_evaluation_storage_path: Path = self.experimentation_storage_path / 'surrogate_policy_evaluation'

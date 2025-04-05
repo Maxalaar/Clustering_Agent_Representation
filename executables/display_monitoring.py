@@ -48,12 +48,12 @@ def wait_for_tensorboard(host: str = 'http://localhost', port: int = 6006, timeo
 
 if __name__ == "__main__":
     list_simulation = [
-        'ray/tune/sampler_perf/mean_env_render_ms',
-        'ray/tune/sampler_perf/mean_action_processing_ms',
-        'ray/tune/sampler_perf/mean_inference_ms',
         'ray/tune/perf/cpu_util_percent',
         'ray/tune/perf/gpu_util_percent0',
         'ray/tune/perf/ram_util_percent',
+        'ray/tune/env_runners/episode_duration_sec_mean',
+        'ray/tune/timers/evaluation_iteration_time_sec',
+        'ray/tune/timers/training_iteration_time_sec',
     ]
 
     list_learning = [
@@ -74,15 +74,16 @@ if __name__ == "__main__":
     list_supervised = [
         'pytorch_lightning/-total_loss_train_epoch',
         'pytorch_lightning/-action_loss_train_epoch',
-        'pytorch_lightning/-clusterization_loss_train_epoch',
+        'pytorch_lightning/-clustering_loss_train_epoch',
         'pytorch_lightning/-action_loss_validation_epoch',
-        'pytorch_lightning/-clusterization_loss_validation_epoch',
+        'pytorch_lightning/-clustering_loss_validation_epoch',
         'pytorch_lightning/-total_loss_validation_epoch',
         'pytorch_lightning/-min_distance_centroids_epoch',
         'pytorch_lightning/-mean_distance_intra_cluster_epoch',
         'pytorch_lightning/-silhouette_score_epoch',
         'pytorch_lightning/-average_distance_centroids_epoch',
         'pytorch_lightning/-number_cluster_step',
+        'pytorch_lightning/-number_cluster_label_in_batch_epoch'
     ]
 
     list_sparse_autoencoder = [

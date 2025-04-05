@@ -21,10 +21,11 @@ class Atari(gym.Env):
             render_mode=self.render_mode,
             repeat_action_probability=environment_configuration.get('repeat_action_probability', 0.25),
             frameskip=environment_configuration.get('frameskip', 4),
+            full_action_space=environment_configuration.get('full_action_space', False),
         )
         self.environment = ResizeObservation(self.environment, (64, 64))
         self.environment = GrayscaleObservation(self.environment, keep_dim=False)
-        self.environment = FrameStackObservation(self.environment, stack_size=4)
+        self.environment = FrameStackObservation(self.environment, stack_size=environment_configuration.get('frame_stack_size', 4))
         self.environment = DtypeObservation(self.environment, dtype=np.float32)
         self.environment = RescaleObservation(
             self.environment,
