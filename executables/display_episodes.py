@@ -1,0 +1,80 @@
+import argparse
+from pathlib import Path
+import warnings
+
+import ray
+from ray.rllib.algorithms import Algorithm, AlgorithmConfig
+
+from configurations.structure.experimentation_configuration import ExperimentationConfiguration
+from environments.register_environments import register_environments
+from rllib_repertory.find_best_checkpoint_path import find_best_reinforcement_learning_checkpoint_path
+from rllib_repertory.get_checkpoint_algorithm_configuration import get_checkpoint_algorithm_configuration
+from rllib_repertory.register_human_rendering_environment_creator import register_human_rendering_environment_creator
+from utilities.get_configuration_class import get_configuration_class
+
+
+def human_rendering_episode_generation(experimentation_configuration: ExperimentationConfiguration, reinforcement_learning_path: Path):
+    warnings.filterwarnings("ignore", category=DeprecationWarning)
+    ray.init(local_mode=experimentation_configuration.ray_local_mode)
+    register_environments()
+
+    best_checkpoints_path: Path = find_best_reinforcement_learning_checkpoint_path(reinforcement_learning_path)
+    algorithm_configuration = get_checkpoint_algorithm_configuration(best_checkpoints_path)
+
+    human_rendering_environment_name = register_human_rendering_environment_creator(
+        environment_name=algorithm_configuration.env,
+    )
+
+    algorithm_configuration.environment(
+        env=human_rendering_environment_name
+    )
+    algorithm_configuration.env_config.update({'render_mode': 'rgb_array'})
+    algorithm_configuration.learners(
+        num_learners=0,
+        num_gpus_per_learner=0,
+    )
+
+    algorithm_configuration.env_runners(
+        num_env_runners=0,
+        num_envs_per_env_runner=1,
+        num_cpus_per_env_runner=1,
+        num_gpus_per_env_runner=1,
+    )
+
+    algorithm_configuration.evaluation(
+        evaluation_num_env_runners=1,
+        evaluation_duration=1000,
+        evaluation_parallel_to_training=False,
+        evaluation_duration_unit='episodes',
+        evaluation_sample_timeout_s=60*10,
+        evaluation_config=AlgorithmConfig.overrides(explore=False),
+    )
+
+    algorithm: Algorithm = algorithm_configuration.build()
+
+    algorithm.restore(str(best_checkpoints_path))
+    information = algorithm.evaluate()
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description='Generate episode human_rendering from policy.')
+    parser.add_argument(
+        '--experimentation_configuration_file',
+        type=str,
+        help="The path of the experimentation configuration file (e.g., './configurations/experimentation/cartpole.py')"
+    )
+
+    parser.add_argument(
+        '--reinforcement_learning_path',
+        type=str,
+        help="The path of repository with the reinforcement learning checkpoint (e.g., './experiments/cartpole/reinforcement_learning/base')"
+    )
+
+    arguments = parser.parse_args()
+    configuration_class = get_configuration_class(arguments.experimentation_configuration_file)
+
+    reinforcement_learning_path = Path(arguments.reinforcement_learning_path)
+    if not reinforcement_learning_path.is_absolute():
+        reinforcement_learning_path = Path.cwd() / reinforcement_learning_path
+
+    human_rendering_episode_generation(configuration_class, reinforcement_learning_path)

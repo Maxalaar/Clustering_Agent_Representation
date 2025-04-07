@@ -11,13 +11,13 @@ breakout = ExperimentationConfiguration(
 breakout.environment_configuration = {
     'game_name': 'Breakout-v5',
     'repeat_action_probability': 0.25,
-    'frameskip': 1,
+    'frameskip': 2,
     'frame_stack_size': 4,
 }
 
 breakout.ray_local_mode = False
 
-breakout.reinforcement_learning_configuration.training_name = 'custom_architecture_0.25_action_probability'
+breakout.reinforcement_learning_configuration.training_name = 'custom_architecture_0.25_action_probability_2_frameskip'
 breakout.reinforcement_learning_configuration.flatten_observations = False
 breakout.reinforcement_learning_configuration.evaluation_duration = 10
 breakout.reinforcement_learning_configuration.compress_observations = True
@@ -50,6 +50,9 @@ breakout.reinforcement_learning_configuration.architecture_configuration = {
     'use_layer_normalization_cnn': False,
     'use_unified_cnn': True,
 }
+
+# Video Episodes Generation
+breakout.video_episodes_generation_configuration.minimal_number_videos = 50
 
 # Trajectory Dataset Generation
 breakout.trajectory_dataset_generation_configuration.number_environment_runners = 1

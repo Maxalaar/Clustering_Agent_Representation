@@ -12,7 +12,10 @@ gym.register_envs(ale_py)
 
 class Atari(gym.Env):
     def __init__(self, environment_configuration: Optional[dict] = None):
-        self.metadata = {'render_modes': ['rgb_array']}
+        self.metadata = {
+            'render_modes': ['rgb_array'],
+            'render_fps': environment_configuration.get('render_fps', 120),
+        }
 
         self.render_mode = environment_configuration.get('render_mode', None)
         self.game_name: str = environment_configuration.get('game_name')
