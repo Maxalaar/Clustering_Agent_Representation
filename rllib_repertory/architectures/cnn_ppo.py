@@ -57,6 +57,7 @@ class CNNPPO(TorchRLModule, ValueFunctionAPI):
         # Dynamically compute CNN output size
         dummy_input = torch.zeros(32, *self.observation_space.shape)
         cnn_output_size = self.actor_cnn(dummy_input).shape[1]
+        print('Observation Space shape : ' + str(self.observation_space.shape))
         print(f'CNN output size: {cnn_output_size}')
 
         self.output_size = self.get_inference_action_dist_cls().required_input_dim(space=self.action_space)
