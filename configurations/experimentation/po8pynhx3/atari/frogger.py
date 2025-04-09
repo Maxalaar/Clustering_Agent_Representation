@@ -9,8 +9,7 @@ frogger = ExperimentationConfiguration(
 )
 frogger.environment_configuration = {
     'game_name': 'Frogger-v5',
-    'repeat_action_probability': 0.0,
-    'frameskip': 4,
+    'repeat_action_probability': 0.25,
 }
 frogger.ray_local_mode = False
 

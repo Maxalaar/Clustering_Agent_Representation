@@ -10,8 +10,6 @@ space_invaders = ExperimentationConfiguration(
 space_invaders.environment_configuration = {
     'game_name': 'SpaceInvaders-v5',
     'repeat_action_probability': 0.25,
-    'frameskip': 2,
-    'frame_stack_size': 4,
 }
 
 space_invaders.ray_local_mode = False
