@@ -11,8 +11,6 @@ breakout = ExperimentationConfiguration(
 breakout.environment_configuration = {
     'game_name': 'Breakout-v5',
     'repeat_action_probability': 0.25,
-    'frameskip': 2,
-    'frame_stack_size': 4,
 }
 
 breakout.ray_local_mode = False

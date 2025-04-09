@@ -1,8 +1,12 @@
+from datetime import timedelta
+
 from ray.rllib.core.rl_module.default_model_config import DefaultModelConfig
 from torch.nn import LeakyReLU, SiLU, ReLU
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
 from configurations.structure.surrogate_policy_training_configuration import SurrogatePolicyTrainingConfiguration
+from lightning_repertory.architectures.cnn_surrogate_policy import CNNSurrogatePolicy
+from lightning_repertory.clustering_loss.sparse_autoencoder_loss import SparseAutoencoderLoss
 from rllib_repertory.architectures.cnn_ppo import CNNPPO
 
 pong = ExperimentationConfiguration(
@@ -12,8 +16,6 @@ pong = ExperimentationConfiguration(
 pong.environment_configuration = {
     'game_name': 'Pong-v5',
     'repeat_action_probability': 0.25,
-    'frameskip': 1,
-    'frame_stack_size': 4,
 }
 pong.ray_local_mode = False
 
@@ -57,23 +59,49 @@ pong.trajectory_dataset_generation_configuration.number_iterations = 20
 pong.trajectory_dataset_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 10_000
 
 # Surrogate Policy Training Configuration
-# pong.surrogate_policy_training_configuration: SurrogatePolicyTrainingConfiguration = pong.surrogate_policy_training_configuration
-pong.surrogate_policy_training_configuration.training_name = 'surrogate_cnn_no_clustering_loss'
+pong.surrogate_policy_training_configuration.training_name = 'new_kmeans_clustering_function'
+pong.surrogate_policy_training_configuration.architecture_type = CNNSurrogatePolicy
 pong.surrogate_policy_training_configuration.architecture_configuration = {
     # 'indexes_latent_space_to_clusterize': [3,],
 }
 pong.surrogate_policy_training_configuration.clustering_function_configuration.update({
     'number_cluster': 4,
+    'memory_size': 0, #20_000,
 })
 pong.surrogate_policy_training_configuration.clustering_loss_configuration.update({
-    'number_centroids_repulsion': 3,
+    'number_centroids_repulsion': 1,
 })
-pong.surrogate_policy_training_configuration.use_clustering_loss = False
-pong.surrogate_policy_training_configuration.clustering_loss_coefficient = 0.0
+pong.surrogate_policy_training_configuration.use_clustering_loss = True
+pong.surrogate_policy_training_configuration.clustering_loss_coefficient = 0.001
 pong.surrogate_policy_training_configuration.batch_size = 5_000
-# pong.surrogate_policy_training_configuration.data_loader_number_workers = 1
+pong.surrogate_policy_training_configuration.data_loader_number_workers = 1
+pong.surrogate_policy_training_configuration.number_surrogate_policies_to_train = 3
+pong.surrogate_policy_training_configuration.maximum_training_time_by_policy = timedelta(minutes=60 * 3)
 # pong.surrogate_policy_training_configuration.number_mini_chunks = 1
-# pong.surrogate_policy_training_configuration.mini_chunk_size = 10000 #pong.surrogate_policy_training_configuration.batch_size * 30
+# pong.surrogate_policy_training_configuration.mini_chunk_size = 10000  # pong.surrogate_policy_training_configuration.batch_size * 30
+
+# # Surrogate Policy Training Configuration
+# pong.surrogate_policy_training_configuration.training_name = 'sparse_autoencoder_loss'
+# pong.surrogate_policy_training_configuration.clustering_loss = SparseAutoencoderLoss
+# pong.surrogate_policy_training_configuration.architecture_type = CNNSurrogatePolicy
+# pong.surrogate_policy_training_configuration.architecture_configuration = {
+#     'activation_function_class': ReLU,
+#     'indexes_latent_space_to_clusterize': [12]
+# }
+#
+# pong.surrogate_policy_training_configuration.use_clustering_loss = True
+# pong.surrogate_policy_training_configuration.clustering_loss_coefficient = 0.001
+# pong.surrogate_policy_training_configuration.batch_size = 8_000
+# pong.surrogate_policy_training_configuration.data_loader_number_workers = 1
+
+# pong.surrogate_policy_training_configuration.number_surrogate_policies_to_train = 2
+# pong.surrogate_policy_training_configuration.maximum_training_time_by_policy = timedelta(minutes=60 * 2)
+# pong.surrogate_policy_training_configuration.number_mini_chunks = 1
+# pong.surrogate_policy_training_configuration.mini_chunk_size = 10000
+
+# Surrogate Policy Evaluation
+pong.surrogate_policy_evaluation_configuration.evaluation_duration = 5
+
 
 # Latent Space Analysis Configuration
 pong.latent_space_analysis_configuration.number_data = 10_000
