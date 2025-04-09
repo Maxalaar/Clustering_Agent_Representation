@@ -4,19 +4,17 @@ from configurations.structure.experimentation_configuration import Experimentati
 from rllib_repertory.architectures.cnn_ppo import CNNPPO
 
 space_invaders = ExperimentationConfiguration(
-    experimentation_name='atari/pong_atari',
+    experimentation_name='atari/space_invaders',
     environment_name='AtariRllib',
 )
 space_invaders.environment_configuration = {
     'game_name': 'SpaceInvaders-v5',
     'repeat_action_probability': 0.25,
-    'frameskip': 1,
-    'frame_stack_size': 4,
 }
 
 space_invaders.ray_local_mode = False
 
-space_invaders.reinforcement_learning_configuration.training_name = 'custom_architecture_0.25_action_probability'
+space_invaders.reinforcement_learning_configuration.training_name = 'base'
 space_invaders.reinforcement_learning_configuration.flatten_observations = False
 space_invaders.reinforcement_learning_configuration.evaluation_duration = 10
 space_invaders.reinforcement_learning_configuration.compress_observations = True
@@ -49,8 +47,3 @@ space_invaders.reinforcement_learning_configuration.architecture_configuration =
     'use_layer_normalization_cnn': False,
     'use_unified_cnn': True,
 }
-
-# Trajectory Dataset Generation
-space_invaders.trajectory_dataset_generation_configuration.number_environment_runners = 1
-space_invaders.trajectory_dataset_generation_configuration.number_iterations = 100
-space_invaders.trajectory_dataset_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 10_000
