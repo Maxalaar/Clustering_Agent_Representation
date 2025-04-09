@@ -14,7 +14,7 @@ class Atari(gym.Env):
     def __init__(self, environment_configuration: Optional[dict] = None):
         self.metadata = {
             'render_modes': ['rgb_array'],
-            'render_fps': environment_configuration.get('render_fps', 120),
+            'render_fps': environment_configuration.get('render_fps', 30),
         }
 
         self.render_mode = environment_configuration.get('render_mode', None)
@@ -23,7 +23,7 @@ class Atari(gym.Env):
             'ALE/' + self.game_name,
             render_mode=self.render_mode,
             repeat_action_probability=environment_configuration.get('repeat_action_probability', 0.25),
-            frameskip=environment_configuration.get('frameskip', 4),
+            frameskip=1,
             full_action_space=environment_configuration.get('full_action_space', False),
         )
         self.environment = ResizeObservation(self.environment, (64, 64))
