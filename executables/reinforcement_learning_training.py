@@ -15,6 +15,7 @@ from ray.rllib.core.rl_module.rl_module import RLModuleSpec
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
 from environments.register_environments import register_environments
+from utilities.create_reinforcement_learning_path import create_reinforcement_learning_path
 from utilities.get_configuration_class import get_configuration_class
 
 
@@ -145,33 +146,25 @@ def reinforcement_learning_training(experimentation_configuration: Experimentati
         enable_env_runner_and_connector_v2=True,
     )
 
-    tuner_save_path = os.path.join(str(experimentation_configuration.reinforcement_learning_storage_path), reinforcement_learning_configuration.training_name, 'tuner.pkl')
-    if os.path.exists(tuner_save_path):
-        tuner = tune.Tuner.restore(
-            os.path.dirname(tuner_save_path),
-            trainable=algorithm,
-            resume_unfinished=True,
-            resume_errored=True,
-            restart_errored=True,
-        )
-    else:
-        tuner = tune.Tuner(
-            trainable=algorithm,
-            param_space=algorithm_configuration,
-            run_config=air.RunConfig(
-                name=experimentation_configuration.reinforcement_learning_configuration.training_name,
-                storage_path=str(experimentation_configuration.reinforcement_learning_storage_path),
-                stop=reinforcement_learning_configuration.stopping_criterion,
-                checkpoint_config=air.CheckpointConfig(
-                    num_to_keep=reinforcement_learning_configuration.number_checkpoint_to_keep,
-                    checkpoint_score_attribute=reinforcement_learning_configuration.checkpoint_score_attribute,
-                    checkpoint_score_order=reinforcement_learning_configuration.checkpoint_score_order,
-                    checkpoint_frequency=reinforcement_learning_configuration.checkpoint_frequency,
-                    checkpoint_at_end=True,
-                ),
-                # callbacks=[WandbLoggerCallback(project="Optimization_Project")]
+    storage_path = create_reinforcement_learning_path(experimentation_configuration.reinforcement_learning_storage_path, reinforcement_learning_configuration.training_name)
+
+    tuner = tune.Tuner(
+        trainable=algorithm,
+        param_space=algorithm_configuration,
+        run_config=air.RunConfig(
+            name=experimentation_configuration.reinforcement_learning_configuration.training_name,
+            storage_path=str(storage_path),
+            stop=reinforcement_learning_configuration.stopping_criterion,
+            checkpoint_config=air.CheckpointConfig(
+                num_to_keep=reinforcement_learning_configuration.number_checkpoint_to_keep,
+                checkpoint_score_attribute=reinforcement_learning_configuration.checkpoint_score_attribute,
+                checkpoint_score_order=reinforcement_learning_configuration.checkpoint_score_order,
+                checkpoint_frequency=reinforcement_learning_configuration.checkpoint_frequency,
+                checkpoint_at_end=True,
             ),
-        )
+            # callbacks=[WandbLoggerCallback(project="Optimization_Project")]
+        ),
+    )
 
     tuner.fit()
 
