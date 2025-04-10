@@ -1,15 +1,14 @@
 from typing import Optional
 import gymnasium as gym
-import minigrid
 import numpy as np
-from gymnasium.wrappers import ResizeObservation, GrayscaleObservation, DtypeObservation, RescaleObservation, \
-    AddRenderObservation
-from gymnasium.wrappers import TransformObservation
+from gymnasium.wrappers import ResizeObservation, GrayscaleObservation, DtypeObservation, RescaleObservation
 from gymnasium.wrappers import FrameStackObservation
-from minigrid.wrappers import RGBImgPartialObsWrapper, ImgObsWrapper, RGBImgObsWrapper
-from ray.rllib.env.wrappers.atari_wrappers import wrap_atari_for_new_api_stack, FrameStack
 
-
+try:
+    import minigrid
+    from minigrid.wrappers import RGBImgPartialObsWrapper, ImgObsWrapper, RGBImgObsWrapper
+except ImportError:
+    print('cuml is not installed')
 
 
 class MiniGrid(gym.Env):

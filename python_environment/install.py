@@ -44,6 +44,7 @@ if __name__ == '__main__':
     #     'pip install tetris-gymnasium',
     # ]
 
+
     commands = [
         'pip install "ray[data,train,tune,serve]"==2.39.0',
         'pip install dm_tree',
@@ -71,6 +72,9 @@ if __name__ == '__main__':
         'pip install ale-py',
         'pip install minigrid',
         # 'pip install minihack',
+
+        # 'conda install -c conda-forge pyopengl',
+        # 'conda install -c conda-forge glew',
     ]
 
     # Execute conda commands

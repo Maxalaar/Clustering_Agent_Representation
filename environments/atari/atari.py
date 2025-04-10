@@ -17,6 +17,8 @@ class Atari(gym.Env):
             'render_fps': environment_configuration.get('render_fps', 30),
         }
 
+        self.observation_type: str = environment_configuration.get('observation_type', 'rgb')
+
         self.render_mode = environment_configuration.get('render_mode', None)
         self.game_name: str = environment_configuration.get('game_name')
         self.environment = gym.make(
@@ -25,16 +27,21 @@ class Atari(gym.Env):
             repeat_action_probability=environment_configuration.get('repeat_action_probability', 0.25),
             frameskip=1,
             full_action_space=environment_configuration.get('full_action_space', False),
+            obs_type=self.observation_type,
         )
-        self.environment = ResizeObservation(self.environment, (64, 64))
-        self.environment = GrayscaleObservation(self.environment, keep_dim=False)
-        self.environment = FrameStackObservation(self.environment, stack_size=environment_configuration.get('frame_stack_size', 4))
-        self.environment = DtypeObservation(self.environment, dtype=np.float32)
-        self.environment = RescaleObservation(
-            self.environment,
-            min_obs=np.full(self.environment.observation_space.shape, fill_value=-1, dtype=np.float32),
-            max_obs=np.full(self.environment.observation_space.shape, fill_value=1, dtype=np.float32),
-        )
+
+        if self.observation_type == 'rgb':
+            self.environment = ResizeObservation(self.environment, (64, 64))
+            self.environment = GrayscaleObservation(self.environment, keep_dim=False)
+            self.environment = FrameStackObservation(self.environment, stack_size=environment_configuration.get('frame_stack_size', 4))
+            self.environment = DtypeObservation(self.environment, dtype=np.float32)
+            self.environment = RescaleObservation(
+                self.environment,
+                min_obs=np.full(self.environment.observation_space.shape, fill_value=-1, dtype=np.float32),
+                max_obs=np.full(self.environment.observation_space.shape, fill_value=1, dtype=np.float32),
+            )
+        elif self.observation_type == 'ram':
+            self.environment = DtypeObservation(self.environment, dtype=np.float32)
 
         self.observation_space = self.environment.observation_space
         self.action_space = self.environment.action_space

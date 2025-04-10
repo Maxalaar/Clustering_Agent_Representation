@@ -6,8 +6,8 @@ import torch.nn as nn
 try:
     from cuml import KMeans
     from cuml.metrics.cluster import silhouette_score
-except Exception as e:
-    warnings.warn('Error: Unable to import cuml.')
+except ImportError:
+    print('cuml is not installed')
 
 
 class Kmeans(nn.Module):
