@@ -26,7 +26,7 @@ space_invaders.reinforcement_learning_configuration.number_cpus_per_learner = 1
 space_invaders.reinforcement_learning_configuration.number_gpus_per_environment_runners = 0
 space_invaders.reinforcement_learning_configuration.evaluation_num_environment_runners = 2
 
-space_invaders.reinforcement_learning_configuration.train_batch_size = 4000
+space_invaders.reinforcement_learning_configuration.train_batch_size = 16000
 space_invaders.reinforcement_learning_configuration.minibatch_size = 128
 space_invaders.reinforcement_learning_configuration.lambda_gae = 0.95
 space_invaders.reinforcement_learning_configuration.kullback_leibler_coefficient = 0.5
