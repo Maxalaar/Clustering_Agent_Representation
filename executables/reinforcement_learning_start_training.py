@@ -15,7 +15,7 @@ from ray.rllib.core.rl_module.rl_module import RLModuleSpec
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
 from environments.register_environments import register_environments
-from utilities.create_reinforcement_learning_path import create_reinforcement_learning_path
+from utilities.get_reinforcement_learning_version_number import get_reinforcement_learning_version_number
 from utilities.get_configuration_class import get_configuration_class
 
 
@@ -23,7 +23,6 @@ def reinforcement_learning_training(experimentation_configuration: Experimentati
     ray.init(local_mode=experimentation_configuration.ray_local_mode)
 
     reinforcement_learning_configuration = experimentation_configuration.reinforcement_learning_configuration
-    reinforcement_learning_configuration.to_yaml_file(experimentation_configuration.reinforcement_learning_storage_path / experimentation_configuration.reinforcement_learning_configuration.training_name)
 
     register_environments()
 
@@ -146,13 +145,15 @@ def reinforcement_learning_training(experimentation_configuration: Experimentati
         enable_env_runner_and_connector_v2=True,
     )
 
-    storage_path = create_reinforcement_learning_path(experimentation_configuration.reinforcement_learning_storage_path, reinforcement_learning_configuration.training_name)
+    storage_path = experimentation_configuration.reinforcement_learning_storage_path / reinforcement_learning_configuration.training_name
+    version_name = 'version_' + str(get_reinforcement_learning_version_number(storage_path))
+    reinforcement_learning_configuration.to_yaml_file(storage_path / version_name)
 
     tuner = tune.Tuner(
         trainable=algorithm,
         param_space=algorithm_configuration,
         run_config=air.RunConfig(
-            name=experimentation_configuration.reinforcement_learning_configuration.training_name,
+            name=version_name,
             storage_path=str(storage_path),
             stop=reinforcement_learning_configuration.stopping_criterion,
             checkpoint_config=air.CheckpointConfig(

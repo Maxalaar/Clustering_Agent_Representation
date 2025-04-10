@@ -2,13 +2,18 @@ import argparse
 import os
 from pathlib import Path
 
+import ray
 from ray import tune
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
+from environments.register_environments import register_environments
 from utilities.get_configuration_class import get_configuration_class
 
 
 def reinforcement_learning_training(experimentation_configuration: ExperimentationConfiguration, reinforcement_learning_path: Path):
+    ray.init(local_mode=experimentation_configuration.ray_local_mode)
+    register_environments()
+
     tuner_save_path = os.path.join(str(reinforcement_learning_path), 'tuner.pkl')
     if os.path.exists(tuner_save_path):
         tuner = tune.Tuner.restore(
