@@ -4,6 +4,8 @@ from typing import Optional
 
 import yaml
 
+from lightning_repertory.architectures.base_surrogate_policy import BaseSurrogatePolicy
+from lightning_repertory.architectures.dense_surrogate_policy import DenseSurrogatePolicy
 from lightning_repertory.clustering_function.kmeans import Kmeans
 from lightning_repertory.clustering_loss.distance_centroid_loss import DistanceCentroidLoss
 
@@ -11,8 +13,9 @@ from lightning_repertory.clustering_loss.distance_centroid_loss import DistanceC
 class SurrogatePolicyTrainingConfiguration:
     def __init__(self):
         self.training_name: str = 'base'
+        self.architecture_type: BaseSurrogatePolicy = DenseSurrogatePolicy
         self.architecture_configuration: dict = {
-            'shape_layers': [128, 64, 32, 32, 64, 128],
+            'configuration_hidden_layers': [128, 64, 32, 32, 64, 128],
             'indexes_latent_space_to_clusterize': [5, 7],
         }
         self.learning_rate: float = 1e-4

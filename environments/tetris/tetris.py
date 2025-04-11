@@ -19,7 +19,7 @@ class Tetris(gym.Env):
             self.environment.observation_space.high[:] = 255
             self.environment = gym.wrappers.GrayscaleObservation(self.environment)
             self.environment = gym.wrappers.ResizeObservation(self.environment, (64, 64))
-            self.environment = gym.wrappers.FrameStackObservation(self.environment, 4)
+            self.environment = gym.wrappers.FrameStackObservation(self.environment, 3)
             self.environment = DtypeObservation(self.environment, dtype=np.float32)
             self.environment = RescaleObservation(
                 self.environment,

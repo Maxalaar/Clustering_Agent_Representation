@@ -44,7 +44,7 @@ slime_volley.trajectory_dataset_with_rending_generation_configuration.minimal_st
 # slime_volley.surrogate_policy_training_configuration.training_name = 'new_architecture_0.0005_clusterization_loss'
 # slime_volley.surrogate_policy_training_configuration.clustering_loss_coefficient = 0.0005
 # slime_volley.surrogate_policy_training_configuration.architecture_configuration = {
-#     'shape_layers': [64, 64],
+#     'configuration_hidden_layers': [64, 64],
 #     'indexes_latent_space_to_clusterize': [1, 3],
 # }
 # slime_volley.surrogate_policy_training_configuration.clustering_function_configuration.update({

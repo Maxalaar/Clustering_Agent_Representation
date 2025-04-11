@@ -11,7 +11,8 @@ def latent_space_projection_2d(embeddings: torch.Tensor, cluster_labels, save_pa
     sample_cluster_labels = cluster_labels[sample_indices]
 
     projector_2d = TSNE(n_components=2)
-    projection_2d = projector_2d.fit_transform(sample_embeddings)
+    flattened_sample_embeddings = sample_embeddings.view(sample_embeddings.size(0), -1)
+    projection_2d = projector_2d.fit_transform(flattened_sample_embeddings)
 
     min_value = sample_cluster_labels.min()
     max_value = sample_cluster_labels.max()

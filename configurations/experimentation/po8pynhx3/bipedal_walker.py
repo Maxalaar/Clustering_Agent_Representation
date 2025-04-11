@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from torch.nn import LeakyReLU
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
 from rllib_repertory.architectures.dense_ppo import DensePPO
@@ -37,13 +39,21 @@ bipedal_walker.trajectory_dataset_with_rending_generation_configuration.number_i
 bipedal_walker.trajectory_dataset_with_rending_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 100
 
 # Surrogate Policy Training
-bipedal_walker.surrogate_policy_training_configuration.training_name = '4_cluster_1_repulsion'
+bipedal_walker.surrogate_policy_training_configuration.training_name = 'mass_no_clustering_loss_v2'
+bipedal_walker.surrogate_policy_training_configuration.architecture_configuration = {
+    'configuration_hidden_layers': [64, 64, 64],
+    'indexes_latent_space_to_clusterize': [3],
+}
+bipedal_walker.surrogate_policy_training_configuration.clustering_loss_coefficient = 0
+bipedal_walker.surrogate_policy_training_configuration.use_clustering_loss = False
 bipedal_walker.surrogate_policy_training_configuration.clustering_function_configuration.update({
     'number_cluster': 4,
 })
 bipedal_walker.surrogate_policy_training_configuration.clustering_loss_configuration.update({
-    'number_centroids_repulsion': 1,
+    'number_centroids_repulsion': 2,
 })
+bipedal_walker.surrogate_policy_training_configuration.number_surrogate_policies_to_train = 3
+bipedal_walker.surrogate_policy_training_configuration.maximum_training_time_by_policy = timedelta(minutes=20)
 
 # Surrogate Policy Evaluation
 bipedal_walker.surrogate_policy_evaluation_configuration.evaluation_duration = 200

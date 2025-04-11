@@ -59,20 +59,21 @@ pong.trajectory_dataset_generation_configuration.number_iterations = 20
 pong.trajectory_dataset_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 10_000
 
 # Surrogate Policy Training Configuration
-pong.surrogate_policy_training_configuration.training_name = 'new_kmeans_clustering_function'
+pong.surrogate_policy_training_configuration.training_name = 'true_0.1_clustering_loss'
 pong.surrogate_policy_training_configuration.architecture_type = CNNSurrogatePolicy
 pong.surrogate_policy_training_configuration.architecture_configuration = {
     # 'indexes_latent_space_to_clusterize': [3,],
 }
 pong.surrogate_policy_training_configuration.clustering_function_configuration.update({
     'number_cluster': 4,
-    'memory_size': 0, #20_000,
+    'memory_size': 100_000,
 })
 pong.surrogate_policy_training_configuration.clustering_loss_configuration.update({
-    'number_centroids_repulsion': 1,
+    'number_centroids_repulsion': 2,
+    'margin_between_clusters': 2.0,
 })
 pong.surrogate_policy_training_configuration.use_clustering_loss = True
-pong.surrogate_policy_training_configuration.clustering_loss_coefficient = 0.001
+pong.surrogate_policy_training_configuration.clustering_loss_coefficient = 0.1
 pong.surrogate_policy_training_configuration.batch_size = 5_000
 pong.surrogate_policy_training_configuration.data_loader_number_workers = 1
 pong.surrogate_policy_training_configuration.number_surrogate_policies_to_train = 3

@@ -1,24 +1,16 @@
 import os
 
 import numpy as np
-import torch
 from pathlib import Path
-from lightning_repertory.surrogate_policy import SurrogatePolicy
-from utilities.latent_space_analysis.projection_clustered_latent_space import projection_clustered_latent_space
 from PIL import Image
 
 
 def representation_clusters(
-        observations,
+        embeddings,
         renderings,
         save_path: Path,
-        surrogate_policy: SurrogatePolicy,
         clusterization_model,
 ):
-    embeddings = projection_clustered_latent_space(
-        observations=observations,
-        surrogate_policy=surrogate_policy,
-    )
     cluster_labels = clusterization_model.predict(embeddings)
     unique_cluster_labels = np.unique(cluster_labels)
 

@@ -54,7 +54,7 @@ bipedal_walker.reinforcement_learning_configuration.clip_policy_parameter = 0.02
 # bipedal_walker.surrogate_policy_training_configuration.mini_chunk_size = 100_000
 # bipedal_walker.surrogate_policy_training_configuration.number_mini_chunks = 2
 # bipedal_walker.surrogate_policy_training_configuration.architecture_configuration = {
-#     'shape_layers': [128, 64, 32, 32, 64, 128],
+#     'configuration_hidden_layers': [128, 64, 32, 32, 64, 128],
 #     'indexes_latent_space_to_clusterize': [5, 7],
 # }
 # bipedal_walker.surrogate_policy_training_configuration.clustering_function_configuration.update({

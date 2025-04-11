@@ -8,6 +8,7 @@ import torch
 from torch.utils.data import DataLoader, Dataset, Subset
 
 from lightning_repertory.h5_mini_chunk_dataset import H5MiniChunkDataset
+from lightning_repertory.h5_random_dataset import H5RandomDataset
 
 
 class H5DataModule(pl.LightningDataModule):
@@ -24,10 +25,10 @@ class H5DataModule(pl.LightningDataModule):
     ):
         super().__init__()
 
-        if mini_chunk_size < batch_size:
-            raise ValueError(
-                f"mini_chunk_size ({mini_chunk_size}) must be >= batch_size ({batch_size})."
-            )
+        # if mini_chunk_size < batch_size:
+        #     raise ValueError(
+        #         f"mini_chunk_size ({mini_chunk_size}) must be >= batch_size ({batch_size})."
+        #     )
         if not dataset_names:
             raise ValueError("dataset_names cannot be empty.")
 
@@ -54,7 +55,15 @@ class H5DataModule(pl.LightningDataModule):
                 self.output_shape = h5_file[self.dataset_names[1]].shape[1:]
 
         # Initialize the full dataset
-        self.full_dataset = H5MiniChunkDataset(
+        # self.full_dataset = H5MiniChunkDataset(
+        #     file_path=self.h5_file_path,
+        #     dataset_names=self.dataset_names,
+        #     mini_chunk_size=self.mini_chunk_size,
+        #     number_mini_chunk=self.number_mini_chunks,
+        #     shuffle=self.shuffle,
+        # )
+
+        self.full_dataset = H5RandomDataset(
             file_path=self.h5_file_path,
             dataset_names=self.dataset_names,
             mini_chunk_size=self.mini_chunk_size,

@@ -20,7 +20,10 @@ def trajectory_dataset_generation(experimentation_configuration: Experimentation
 
     register_environments()
 
-    path_file: Path = experimentation_configuration.dataset_path / reinforcement_learning_path.name / experimentation_configuration.trajectory_dataset_generation_configuration.file_name
+    if save_rendering:
+        path_file: Path = experimentation_configuration.dataset_path / reinforcement_learning_path.name / experimentation_configuration.trajectory_dataset_with_rending_generation_configuration.file_name
+    else:
+        path_file: Path = experimentation_configuration.dataset_path / reinforcement_learning_path.name / experimentation_configuration.trajectory_dataset_generation_configuration.file_name
 
     def create_save_trajectory_callback():
         return SaveTrajectoryCallback(
@@ -33,6 +36,12 @@ def trajectory_dataset_generation(experimentation_configuration: Experimentation
     best_checkpoints_path: Path = find_best_reinforcement_learning_checkpoint_path(reinforcement_learning_path)
     algorithm_configuration = get_checkpoint_algorithm_configuration(best_checkpoints_path)
 
+    if save_rendering:
+        algorithm_configuration.env_config.update({'render_mode': 'rgb_array'})
+        trajectory_dataset_generation_configuration = experimentation_configuration.trajectory_dataset_with_rending_generation_configuration
+    else:
+        trajectory_dataset_generation_configuration = experimentation_configuration.trajectory_dataset_generation_configuration
+
     algorithm_configuration.rl_module(
         model_config=algorithm_configuration.model_config | {'recorder_mode': True}
     )
@@ -42,16 +51,16 @@ def trajectory_dataset_generation(experimentation_configuration: Experimentation
         num_cpus_per_learner=0,
     )
     algorithm_configuration.env_runners(
-        explore=experimentation_configuration.trajectory_dataset_generation_configuration.explore,
+        explore=trajectory_dataset_generation_configuration.explore,
         num_env_runners=0,
-        num_envs_per_env_runner=experimentation_configuration.trajectory_dataset_generation_configuration.number_environment_per_environment_runners,
-        num_cpus_per_env_runner=experimentation_configuration.trajectory_dataset_generation_configuration.number_cpus_per_environment_runners,
-        num_gpus_per_env_runner=experimentation_configuration.trajectory_dataset_generation_configuration.number_gpus_per_environment_runners,
+        num_envs_per_env_runner=trajectory_dataset_generation_configuration.number_environment_per_environment_runners,
+        num_cpus_per_env_runner=trajectory_dataset_generation_configuration.number_cpus_per_environment_runners,
+        num_gpus_per_env_runner=trajectory_dataset_generation_configuration.number_gpus_per_environment_runners,
     )
     algorithm_configuration.evaluation(
-        evaluation_num_env_runners=experimentation_configuration.trajectory_dataset_generation_configuration.number_environment_runners,
+        evaluation_num_env_runners=trajectory_dataset_generation_configuration.number_environment_runners,
         evaluation_duration_unit='timesteps',
-        evaluation_duration=experimentation_configuration.trajectory_dataset_generation_configuration.minimal_steps_per_iteration_per_environment_runners,
+        evaluation_duration=trajectory_dataset_generation_configuration.minimal_steps_per_iteration_per_environment_runners,
     )
 
     algorithm_configuration.callbacks(create_save_trajectory_callback)
@@ -59,7 +68,7 @@ def trajectory_dataset_generation(experimentation_configuration: Experimentation
 
     algorithm.restore(str(best_checkpoints_path))
 
-    for i in range(experimentation_configuration.trajectory_dataset_generation_configuration.number_iterations):
+    for i in range(trajectory_dataset_generation_configuration.number_iterations):
         algorithm.evaluate()
         print('iteration: ' + str(i))
 

@@ -51,8 +51,8 @@ class SaveTrajectoryCallback(DefaultCallbacks):
             # add_value(data_dictionary, 'episodes_id', np.full(episode.get_actions().shape[0], episode.id_))
             add_value(data_dictionary, 'rewards', episode.get_rewards())
 
-            if type(episode.get_extra_model_outputs('critic_values')) is not type([]):
-                add_value(data_dictionary, 'critic_values', episode.get_extra_model_outputs('critic_values'))
+            if type(episode.get_extra_model_outputs('activations')) is not type([]):
+                # add_value(data_dictionary, 'critic_values', episode.get_extra_model_outputs('critic_values'))
                 activations = episode.get_extra_model_outputs('activations')
                 for activations_key in activations.keys():
                     add_value(data_dictionary, activations_key, activations[activations_key])
@@ -74,6 +74,7 @@ class SaveTrajectoryCallback(DefaultCallbacks):
         with lock:
             with h5py.File(self.h5_file_path, "a") as h5_file:
                 for key, array in data_dictionary.items():
+                    # if array.shape[0] > 0:
                     if key in h5_file:
                         h5_file[key].resize((h5_file[key].shape[0] + array.shape[0]), axis=0)
                         h5_file[key][-array.shape[0]:] = array

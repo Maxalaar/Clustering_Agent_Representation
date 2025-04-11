@@ -46,7 +46,7 @@ ant.surrogate_policy_training_configuration.batch_size = 20_000
 ant.surrogate_policy_training_configuration.mini_chunk_size = 100_000
 ant.surrogate_policy_training_configuration.number_mini_chunks = 2
 ant.surrogate_policy_training_configuration.architecture_configuration = {
-    'shape_layers': [128, 64, 32, 16, 32, 64, 128],
+    'configuration_hidden_layers': [128, 64, 32, 16, 32, 64, 128],
     'latent_space_to_clusterize': [False, False, True, True, True, False, False],
 }
 ant.surrogate_policy_training_configuration.clustering_loss_configuration.update({

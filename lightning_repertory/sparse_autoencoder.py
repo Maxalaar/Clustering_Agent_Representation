@@ -40,7 +40,7 @@ class SparseAutoencoder(pl.LightningModule):
 
         self.encoder = create_dense_architecture(
             input_dimension=input_dimension,
-            shape_layers=[32, 32],
+            configuration_hidden_layers=[32, 32],
             output_dimension=latent_dimension,
             activation_function_class=nn.LeakyReLU,
         )

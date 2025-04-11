@@ -10,4 +10,5 @@ activation_functions = (
     nn.Sigmoid,
     nn.Tanh,
     nn.Softmax,
+    nn.SiLU,
 )

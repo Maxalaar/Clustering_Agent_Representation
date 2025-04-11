@@ -12,7 +12,6 @@ from pytorch_lightning.callbacks import ModelCheckpoint
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
 from lightning_repertory.h5_data_module import H5DataModule
-from lightning_repertory.surrogate_policy import SurrogatePolicy
 from utilities.display_h5_file_information import display_h5_file_information
 from utilities.get_configuration_class import get_configuration_class
 
@@ -48,9 +47,9 @@ def surrogate_policy_training(
             print(
                 f"Starting training of surrogate policy {policy_id + 1}/{surrogate_policy_training_configuration.number_surrogate_policies_to_train}")
 
-            surrogate_policy = SurrogatePolicy(
-                input_dimension=np.prod(data_module.input_shape),
-                output_dimension=np.prod(data_module.output_shape),
+            surrogate_policy = surrogate_policy_training_configuration.architecture_type(
+                input_shape=data_module.input_shape,
+                output_shape=data_module.output_shape,
                 learning_rate=surrogate_policy_training_configuration.learning_rate,
                 use_clustering_loss=surrogate_policy_training_configuration.use_clustering_loss,
                 clustering_function=surrogate_policy_training_configuration.clustering_function,

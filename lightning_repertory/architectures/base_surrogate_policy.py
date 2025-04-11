@@ -1,77 +1,70 @@
-from typing import Optional, List
-
+from abc import abstractmethod
+from typing import Optional, List, Dict
 import numpy as np
 import torch
 import pytorch_lightning as pl
 from torch import nn
 from torch.optim import Adam
-
+from utilities.create_cnn_architecture import create_cnn_architecture
 from utilities.create_dense_architecture import create_dense_architecture
 
 
-class SurrogatePolicy(pl.LightningModule):
+class BaseSurrogatePolicy(pl.LightningModule):
     def __init__(
             self,
-            input_dimension,
-            output_dimension,
-            shape_layers=None,
-            activation_function_class=nn.LeakyReLU,
+            input_shape,
+            output_shape,
+            activation_function_class: nn.Module = nn.LeakyReLU,
             learning_rate: float = 1e-4,
             use_clustering_loss: bool = False,
             clustering_function=None,
-            clustering_function_configuration: dict = {},
+            clustering_function_configuration: Dict = {},
             clustering_loss: Optional[nn.Module] = None,
-            clustering_loss_configuration: dict = {},
-            indexes_latent_space_to_clusterize: List[int] = None,
+            clustering_loss_configuration: Dict = {},
+            indexes_latent_space_to_clusterize: Optional[List[int]] = None,
             action_loss_coefficient: float = 1.0,
             clustering_loss_coefficient: float = 1.0,
     ):
-        super(SurrogatePolicy, self).__init__()
-
-        if shape_layers is None:
-            shape_layers = [64, 64]
-
+        super().__init__()
         self.save_hyperparameters()
 
-        self.model = create_dense_architecture(
-            input_dimension=input_dimension,
-            shape_layers=shape_layers,
-            output_dimension=output_dimension,
-            activation_function_class=activation_function_class,
-        )
-        self.embeddings_in_clustering_space = []
+        self.input_shape = input_shape
+        self.output_shape = output_shape
+        self.activation_function_class = activation_function_class
         self.learning_rate = learning_rate
+        self.use_clustering_loss = use_clustering_loss
+        self.clustering_function_configuration = clustering_function_configuration
+        self.clustering_loss_configuration = clustering_loss_configuration
+        self.indexes_latent_space_to_clusterize = indexes_latent_space_to_clusterize
+        self.action_loss_coefficient = action_loss_coefficient
+        self.clustering_loss_coefficient = clustering_loss_coefficient
+
+        self.model = self._create_model()
+        self.embeddings_in_clustering_space = []
         self.prediction_loss_function = nn.MSELoss()
 
-        self.use_clustering_loss = use_clustering_loss
         if self.use_clustering_loss:
             self.hook_count = 0
             self.clustering_function = clustering_function(logger=self.log, **clustering_function_configuration)
             self.clustering_loss = clustering_loss(logger=self.log, **clustering_loss_configuration)
-            self.indexes_latent_space_to_clusterize = np.array(indexes_latent_space_to_clusterize)
             self._register_hooks()
 
-        self.action_loss_coefficient = action_loss_coefficient
-        self.clustering_loss_coefficient = clustering_loss_coefficient
+    @abstractmethod
+    def _create_model(self) -> nn.Module:
+        pass
 
     def _register_hooks(self):
         if self.indexes_latent_space_to_clusterize is not None:
-            print()
-            print('Surrogate policy Architecture:')
+            print('\nSurrogate policy Architecture:')
             print(self.model)
-
-            print()
-            print('Latent spaces to clusterize:')
+            print('\nLatent spaces to clusterize:')
             for index in self.indexes_latent_space_to_clusterize:
-                print(str(index) + ': ' + str(self.model[index]))
+                print(f'{index}: {self.model[index]}')
             print()
 
             children = list(self.model.children())
             for child in children:
                 child.register_forward_hook(self._hook_fn)
-
-    def forward(self, x):
-        return self.model(x)
 
     def _hook_fn(self, module, input, output):
         if self.hook_count in self.indexes_latent_space_to_clusterize:
@@ -84,6 +77,13 @@ class SurrogatePolicy(pl.LightningModule):
         self.embeddings_in_clustering_space = []
         return clustered_space_activations
 
+    def forward(self, x):
+        x = self._preprocess_input(x)
+        return self.model(x)
+
+    def _preprocess_input(self, x):
+        return x
+
     def training_step(self, batch, batch_idx):
         x, y = batch
 
@@ -91,6 +91,7 @@ class SurrogatePolicy(pl.LightningModule):
         y = y.to(y_hat.device)
         action_loss = self.prediction_loss_function(y_hat, y)
 
+        clustering_loss = 0.0
         if self.use_clustering_loss:
             embeddings_in_clustering_space = self.get_embeddings_in_clustering_space()
             cluster_result = self.clustering_function(embeddings_in_clustering_space)
@@ -98,8 +99,6 @@ class SurrogatePolicy(pl.LightningModule):
                 embeddings=embeddings_in_clustering_space,
                 **cluster_result,
             )
-        else:
-            clustering_loss = 0.0
 
         total_loss = self.action_loss_coefficient * action_loss + self.clustering_loss_coefficient * clustering_loss
 
@@ -116,6 +115,7 @@ class SurrogatePolicy(pl.LightningModule):
         y = y.to(y_hat.device)
         action_loss = self.prediction_loss_function(y_hat, y)
 
+        clustering_loss = 0.0
         if self.use_clustering_loss:
             embeddings_in_clustering_space = self.get_embeddings_in_clustering_space()
             cluster_result = self.clustering_function(embeddings_in_clustering_space)
@@ -123,8 +123,6 @@ class SurrogatePolicy(pl.LightningModule):
                 embeddings=embeddings_in_clustering_space,
                 **cluster_result,
             )
-        else:
-            clustering_loss = 0.0
 
         total_loss = self.action_loss_coefficient * action_loss + self.clustering_loss_coefficient * clustering_loss
 
@@ -142,5 +140,6 @@ class SurrogatePolicy(pl.LightningModule):
             return self.get_embeddings_in_clustering_space()
         else:
             raise RuntimeError(
-                'Projection into the clustering space requires \'use_clustering_loss\' to be enabled. Make sure this option is correctly set before calling this method.'
+                'Projection into the clustering space requires \'use_clustering_loss\' to be enabled. '
+                'Make sure this option is correctly set before calling this method.'
             )

@@ -64,6 +64,7 @@ def train_observations_clusters_decision_tree(
             file.write(information)
 
         plt.figure(figsize=(12, 12))
+        plt.close()
         plot_tree(decision_tree, filled=True, feature_names=feature_names, class_names=class_names)
         plt.savefig(save_path / ('cluster_' + str(label) + '_decision_tree.png'), bbox_inches='tight', dpi=300)
         matplotlib.pyplot.close()

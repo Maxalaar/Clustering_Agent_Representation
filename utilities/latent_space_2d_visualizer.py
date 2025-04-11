@@ -2,13 +2,14 @@ import tkinter as tk
 from pathlib import Path
 import torch
 import cupy as cp
-from cuml import UMAP, KMeans, PCA, TruncatedSVD, GaussianRandomProjection, SparseRandomProjection
+from cuml import KMeans, PCA
 import numpy as np
 from PIL import Image, ImageTk
 
-from lightning_repertory.surrogate_policy import SurrogatePolicy
+from lightning_repertory.architectures.dense_surrogate_policy import DenseSurrogatePolicy
 from utilities.latent_space_analysis.get_data import get_data
 from utilities.latent_space_analysis.projection_clustered_latent_space import projection_clustered_latent_space
+from utilities.load_surrogate_policies import load_surrogate_policies
 
 
 class LatentSpace2DVisualizer:
@@ -114,7 +115,7 @@ class LatentSpace2DVisualizer:
     def load_surrogate_policy(self, surrogate_policy_path):
         """Charge la politique substitutive avec gestion des erreurs."""
         try:
-            return SurrogatePolicy.load_from_checkpoint(surrogate_policy_path)
+            return load_surrogate_policies([surrogate_policy_path])
         except Exception as e:
             raise RuntimeError(f"Erreur lors du chargement de la politique substitutive: {e}")
 

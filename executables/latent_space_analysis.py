@@ -1,6 +1,4 @@
 import argparse
-import os
-import shutil
 
 import numpy as np
 import ray
@@ -9,9 +7,9 @@ import torch
 from typing import List
 from pathlib import Path
 from ray.tune.registry import _Registry
+
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
 from environments.register_environments import register_environments
-from lightning_repertory.surrogate_policy import SurrogatePolicy
 
 from utilities.get_configuration_class import get_configuration_class
 from utilities.get_last_directory_name import get_last_directory_name
@@ -23,14 +21,9 @@ from utilities.latent_space_analysis.distribute_actions_by_cluster import distri
 from utilities.latent_space_analysis.get_data import get_data
 from utilities.latent_space_analysis.kmeans_latent_space import kmeans_latent_space
 from utilities.latent_space_analysis.latent_space_projection_2d import latent_space_projection_2d
-from utilities.latent_space_analysis.projection_clustered_latent_space import \
-    projection_clustered_latent_space
+from utilities.latent_space_analysis.projection_clustered_latent_space import projection_clustered_latent_space
 from utilities.latent_space_analysis.representation_clusters import representation_clusters
 from utilities.latent_space_analysis.silhouette_score_latent_space import silhouette_score_latent_space
-from utilities.latent_space_analysis.train_observations_actions_decision_tree import \
-    train_observations_actions_decision_tree
-from utilities.latent_space_analysis.train_observations_clusters_decision_tree import \
-    train_observations_clusters_decision_tree
 from utilities.load_surrogate_policies import load_surrogate_policies
 from utilities.process_surrogate_policy_checkpoint_paths import process_surrogate_policy_checkpoint_paths
 from utilities.save_dictionary_to_file import save_dictionary_to_file
@@ -74,11 +67,35 @@ def latent_space_analysis(
         device=device,
     )
 
+    # observations, embeddings, actions = get_data(
+    #     dataset_names=['observations', 'actor_layers.3_SiLU()', 'actions'],
+    #     data_number=experimentation_configuration.latent_space_analysis_configuration.number_data,
+    #     trajectory_dataset_file_path=trajectory_dataset_path,
+    #     device=device,
+    # )
+    #
+    #
+    # observations_with_rending, embeddings_with_rending, actions_with_rending, renderings = get_data(
+    #     dataset_names=['observations', 'actor_layers.3_SiLU()', 'actions', 'renderings',],
+    #     data_number=experimentation_configuration.latent_space_analysis_configuration.number_data_with_rending,
+    #     trajectory_dataset_file_path=trajectory_dataset_with_rending_path,
+    #     device=device,
+    # )
+
     for latent_space_analysis_storage_path, surrogate_policy in zip(latent_space_analysis_storage_paths, surrogate_policies):
+        # embeddings = observations
+        # embeddings_with_rending = observations_with_rending
+
         embeddings = projection_clustered_latent_space(
             observations=observations,
             surrogate_policy=surrogate_policy,
         )
+
+        embeddings_with_rending = projection_clustered_latent_space(
+            observations=observations_with_rending,
+            surrogate_policy=surrogate_policy,
+        )
+
         cluster_labels, kmeans = kmeans_latent_space(
             embeddings=embeddings,
             number_cluster=surrogate_policy.clustering_function.number_cluster,
@@ -98,16 +115,16 @@ def latent_space_analysis(
             save_path=latent_space_analysis_storage_path,
             number_data=experimentation_configuration.latent_space_analysis_configuration.number_data_projection_2d,
         )
-        observations_cluster_accuracies.append(
-            train_observations_clusters_decision_tree(
-                observations=observations,
-                cluster_labels=cluster_labels,
-                feature_names=getattr(environment, 'observation_labels', None),
-                save_path=latent_space_analysis_storage_path,
-                tree_max_depth_observations_to_all_clusters=experimentation_configuration.latent_space_analysis_configuration.tree_max_depth_observations_to_all_clusters,
-                tree_max_depth_observations_to_cluster=experimentation_configuration.latent_space_analysis_configuration.tree_max_depth_observations_to_cluster,
-            )
-        )
+        # observations_cluster_accuracies.append(
+        #     train_observations_clusters_decision_tree(
+        #         observations=observations,
+        #         cluster_labels=cluster_labels,
+        #         feature_names=getattr(environment, 'observation_labels', None),
+        #         save_path=latent_space_analysis_storage_path,
+        #         tree_max_depth_observations_to_all_clusters=experimentation_configuration.latent_space_analysis_configuration.tree_max_depth_observations_to_all_clusters,
+        #         tree_max_depth_observations_to_cluster=experimentation_configuration.latent_space_analysis_configuration.tree_max_depth_observations_to_cluster,
+        #     )
+        # )
 
         distribution_actions_by_cluster(
             observations=observations,
@@ -116,35 +133,34 @@ def latent_space_analysis(
             save_path=latent_space_analysis_storage_path,
             class_names=getattr(environment, 'action_labels', None),
         )
-        train_observations_actions_decision_tree(
-            observations=observations,
-            actions=actions,
-            cluster_labels=cluster_labels,
-            feature_names=getattr(environment, 'observation_labels', None),
-            class_names=getattr(environment, 'action_labels', None),
-            save_path=latent_space_analysis_storage_path,
-            tree_max_depth_observations_to_actions=experimentation_configuration.latent_space_analysis_configuration.tree_max_depth_observations_to_actions,
-        )
+        # train_observations_actions_decision_tree(
+        #     observations=observations,
+        #     actions=actions,
+        #     cluster_labels=cluster_labels,
+        #     feature_names=getattr(environment, 'observation_labels', None),
+        #     class_names=getattr(environment, 'action_labels', None),
+        #     save_path=latent_space_analysis_storage_path,
+        #     tree_max_depth_observations_to_actions=experimentation_configuration.latent_space_analysis_configuration.tree_max_depth_observations_to_actions,
+        # )
 
         representation_clusters(
-            observations=observations_with_rending,
+            embeddings=embeddings_with_rending,
             renderings=renderings,
             save_path=latent_space_analysis_storage_path,
-            surrogate_policy=surrogate_policy,
             clusterization_model=kmeans,
         )
 
     information = {}
 
-    if len(surrogate_policies) > 0:
+    if len(surrogate_policies) > 1:
         information['clustering_between_surrogate_policies'] = compare_clustering_between_surrogate_policies(
             surrogate_policies_cluster_labels=surrogate_policies_cluster_labels,
         )
 
-    information['observations_clusters_decision_tree'] = {
-        'observations_clusters_decision_tree_mean': np.array(observations_cluster_accuracies).mean(),
-        'observations_clusters_decision_tree_standard_deviation': np.array(observations_cluster_accuracies).std()
-    }
+    # information['observations_clusters_decision_tree'] = {
+    #     'observations_clusters_decision_tree_mean': np.array(observations_cluster_accuracies).mean(),
+    #     'observations_clusters_decision_tree_standard_deviation': np.array(observations_cluster_accuracies).std()
+    # }
 
     information['silhouette_scores'] = {
         'silhouette_scores_mean': np.array(silhouette_scores).mean(),
