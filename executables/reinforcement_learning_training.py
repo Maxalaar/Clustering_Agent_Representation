@@ -1,5 +1,6 @@
 import argparse
 import os
+from pathlib import Path
 
 import ray
 from ray import air, tune
@@ -19,12 +20,26 @@ from utilities.get_reinforcement_learning_version_number import get_reinforcemen
 from utilities.get_configuration_class import get_configuration_class
 
 
-def reinforcement_learning_training(experimentation_configuration: ExperimentationConfiguration):
+def reinforcement_learning_training(experimentation_configuration: ExperimentationConfiguration, reinforcement_learning_path: Path = None):
     ray.init(local_mode=experimentation_configuration.ray_local_mode)
-
+    register_environments()
     reinforcement_learning_configuration = experimentation_configuration.reinforcement_learning_configuration
 
-    register_environments()
+    if reinforcement_learning_path is not None:
+        tuner_save_path = os.path.join(str(reinforcement_learning_path), 'tuner.pkl')
+        if os.path.exists(tuner_save_path):
+            tuner = tune.Tuner.restore(
+                os.path.dirname(tuner_save_path),
+                trainable=reinforcement_learning_configuration.algorithm_name,
+                resume_unfinished=True,
+                resume_errored=True,
+                restart_errored=True,
+            )
+
+            tuner.fit()
+            return
+        else:
+            raise FileNotFoundError(f"Tuner checkpoint not found at: {tuner_save_path}. Make sure training was run at least once or the path is correct.")
 
     algorithm: Algorithm
     algorithm_configuration: AlgorithmConfig
@@ -177,8 +192,20 @@ if __name__ == '__main__':
         type=str,
         help="The path of the experimentation configuration file (e.g., './configurations/experimentation/cartpole.py')"
     )
+    parser.add_argument(
+        '--reinforcement_learning_path',
+        type=str,
+        help="Optional argument that allows resuming reinforcement learning training (e.g., './experiments/cartpole/reinforcement_learning/base/version_0/"
+    )
 
     arguments = parser.parse_args()
     configuration_class = get_configuration_class(arguments.experimentation_configuration_file)
 
-    reinforcement_learning_training(configuration_class)
+    if arguments.reinforcement_learning_path is not None:
+        reinforcement_learning_path = Path(arguments.reinforcement_learning_path)
+        if not reinforcement_learning_path.is_absolute():
+            reinforcement_learning_path = Path.cwd() / reinforcement_learning_path
+    else:
+        reinforcement_learning_path = None
+
+    reinforcement_learning_training(configuration_class, reinforcement_learning_path)
