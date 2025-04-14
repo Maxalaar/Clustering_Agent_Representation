@@ -1,7 +1,7 @@
 from ray.rllib.core.rl_module.default_model_config import DefaultModelConfig
 from ray.rllib.utils.exploration import Random
 from ray.rllib.utils.replay_buffers import PrioritizedEpisodeReplayBuffer
-from torch.nn import LeakyReLU
+from torch.nn import LeakyReLU, ReLU
 from ray.rllib.algorithms.dqn.dqn_rainbow_rl_module import DQNRainbowRLModule
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
@@ -22,20 +22,26 @@ tetris_ppo_cnn.reinforcement_learning_configuration.number_environment_per_envir
 tetris_ppo_cnn.reinforcement_learning_configuration.number_gpus_per_environment_runners = 0
 tetris_ppo_cnn.reinforcement_learning_configuration.number_gpus_per_learner = 1
 
-tetris_ppo_cnn.reinforcement_learning_configuration.training_name = 'rllib_model'
+tetris_ppo_cnn.reinforcement_learning_configuration.training_name = 'base'
 tetris_ppo_cnn.reinforcement_learning_configuration.algorithm_name = 'PPO'
 
-tetris_ppo_cnn.reinforcement_learning_configuration.flatten_observations = False
-tetris_ppo_cnn.reinforcement_learning_configuration.compress_observations = True
-tetris_ppo_cnn.reinforcement_learning_configuration.use_generalized_advantage_estimator = True
-tetris_ppo_cnn.reinforcement_learning_configuration.train_batch_size = 2048
-tetris_ppo_cnn.reinforcement_learning_configuration.minibatch_size = 256
-tetris_ppo_cnn.reinforcement_learning_configuration.number_epochs = 10
-tetris_ppo_cnn.reinforcement_learning_configuration.batch_mode = 'complete_episodes'
-tetris_ppo_cnn.reinforcement_learning_configuration.learning_rate = 1e-5
-tetris_ppo_cnn.reinforcement_learning_configuration.clip_policy_parameter = 0.1
+tetris_ppo_cnn.reinforcement_learning_configuration.architecture = CNNPPO
+tetris_ppo_cnn.reinforcement_learning_configuration.architecture_configuration = {
+    'configuration_cnn': [(16, 4, 2), (32, 4, 2), (64, 4, 2), (128, 4, 2)],
+    'configuration_hidden_layers': [256],
+    'activation_function_class': ReLU,
+    'use_layer_normalization_cnn': False,
+    'use_unified_cnn': True,
+}
 
-# tetris_ppo_cnn.reinforcement_learning_configuration.architecture = CNNPPO #TetrisPPOCNN
-# tetris_ppo_cnn.reinforcement_learning_configuration.architecture_configuration = {
-#     'configuration_hidden_layers': [1024, 512], #[1024, 512, 256, 128],
-# }
+tetris_ppo_cnn.reinforcement_learning_configuration.train_batch_size = 4000
+tetris_ppo_cnn.reinforcement_learning_configuration.minibatch_size = 128
+tetris_ppo_cnn.reinforcement_learning_configuration.lambda_gae = 0.95
+tetris_ppo_cnn.reinforcement_learning_configuration.kullback_leibler_coefficient = 0.5
+tetris_ppo_cnn.reinforcement_learning_configuration.clip_policy_parameter = 0.1
+tetris_ppo_cnn.reinforcement_learning_configuration.clip_value_function_parameter = 10
+tetris_ppo_cnn.reinforcement_learning_configuration.entropy_coefficient = 0.01
+tetris_ppo_cnn.reinforcement_learning_configuration.number_epochs = 10
+tetris_ppo_cnn.reinforcement_learning_configuration.learning_rate = 0.00015
+tetris_ppo_cnn.reinforcement_learning_configuration.gradient_clip = 100.0
+tetris_ppo_cnn.reinforcement_learning_configuration.gradient_clip_by = 'global_norm'
