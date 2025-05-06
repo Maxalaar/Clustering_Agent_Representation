@@ -17,7 +17,7 @@ class Tetris(gym.Env):
         # }
 
         self.metadata = self.environment.metadata
-        self.metadata['render_fps'] = 1
+        self.metadata['render_fps'] = 15
 
         self.observation_in_rgb = environment_configuration.get('observation_in_rgb', False)
         if self.observation_in_rgb:
