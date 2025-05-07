@@ -9,6 +9,18 @@ from utilities.activation_functions import activation_functions
 from utilities.create_cnn_architecture import create_cnn_architecture
 from utilities.create_dense_architecture import create_dense_architecture
 
+# 64*64
+# 'configuration_cnn': [(16, 4, 2), (32, 4, 2), (64, 4, 2), (128, 4, 2)],
+
+# 128*128
+# 'configuration_cnn': [
+#     (16, 4, 2),  # 63x63
+#     (32, 4, 2),  # 30x30
+#     (64, 4, 2),  # 14x14
+#     (128, 4, 2), # 6x6
+#     (256, 4, 2)  # 2x2 → Flatten → 256*2*2 = 1024
+# ],
+
 class CNNPPO(TorchRLModule, ValueFunctionAPI):
     def setup(self):
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -23,12 +35,16 @@ class CNNPPO(TorchRLModule, ValueFunctionAPI):
         self.use_layer_normalization_cnn = self.model_config.get("use_layer_normalization_cnn", False)
         self.use_unified_cnn = self.model_config.get("use_unified_cnn", False)  # Option uu
         self.recorder_mode = self.model_config.get('recorder_mode', False)
+        self.channel_last = self.model_config.get('channel_last', False)
 
         self.activations = {}
         print('Observation space : ' + str(self.observation_space))
 
         # Determine input channels for CNN
-        in_channels = self.observation_space.shape[0] if len(self.observation_space.shape) == 3 else 1
+        if self.channel_last:
+            in_channels = self.observation_space.shape[-1]
+        else:
+            in_channels = self.observation_space.shape[0] if len(self.observation_space.shape) == 3 else 1
 
         # Use shared CNN for both actor and critic if `use_unified_cnn` is True
         if self.use_unified_cnn:
@@ -56,6 +72,8 @@ class CNNPPO(TorchRLModule, ValueFunctionAPI):
 
         # Dynamically compute CNN output size
         dummy_input = torch.zeros(32, *self.observation_space.shape)
+        if self.channel_last:
+            dummy_input = dummy_input.permute(0, 3, 1, 2)  # Convert to (batch, channels, x, y)
         cnn_output_size = self.actor_cnn(dummy_input).shape[1]
         print('Observation Space shape : ' + str(self.observation_space.shape))
         print(f'CNN output size: {cnn_output_size}')
@@ -103,6 +121,8 @@ class CNNPPO(TorchRLModule, ValueFunctionAPI):
 
     def _forward(self, batch, **kwargs):
         obs = batch[Columns.OBS].to(self.device)
+        if self.channel_last:
+            obs = obs.permute(0, 3, 1, 2)  # Convert to (batch, channels, x, y)
         cnn_features = self.actor_cnn(obs)
         action_distribution_inputs = self.actor_layers(cnn_features)
 
@@ -117,5 +137,7 @@ class CNNPPO(TorchRLModule, ValueFunctionAPI):
 
     def compute_values(self, batch: Dict[str, Any], embeddings: Optional[Any] = None) -> Tensor:
         obs = batch[Columns.OBS].to(self.device)
+        if self.channel_last:
+            obs = obs.permute(0, 3, 1, 2)  # Convert to (batch, channels, x, y)
         cnn_features = self.critic_cnn(obs)
         return self.critic_layers(cnn_features).squeeze(-1)
