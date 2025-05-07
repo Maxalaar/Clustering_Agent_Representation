@@ -8,6 +8,8 @@ try:
     from cuml.metrics.cluster import silhouette_score
 except ImportError:
     print('cuml is not installed')
+except Exception as e:
+    print(f'An error occurred: {e}')
 
 
 class Kmeans(nn.Module):
