@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
+from lightning_repertory.clustering_loss.deep_embedding_clustering import DeepEmbeddingClustering
 
 lunar_lander = ExperimentationConfiguration(
     experimentation_name='lunar_lander',
@@ -41,18 +42,21 @@ lunar_lander.trajectory_dataset_with_rending_generation_configuration.number_ite
 lunar_lander.trajectory_dataset_with_rending_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 1000
 
 # Surrogate Policy Training
-lunar_lander.surrogate_policy_training_configuration.training_name = 'mass_4_cluster_1_repulsion'
-lunar_lander.surrogate_policy_training_configuration.number_surrogate_policies_to_train = 4
-lunar_lander.surrogate_policy_training_configuration.maximum_training_time_by_policy = timedelta(minutes=15)
-
-# lunar_lander.surrogate_policy_training_configuration.training_name = '0.05_clusterization_loss_V1'
-# lunar_lander.surrogate_policy_training_configuration.clustering_loss_coefficient = 0.05
-lunar_lander.surrogate_policy_training_configuration.clustering_function_configuration.update({
-    'number_cluster': 4,
-})
-lunar_lander.surrogate_policy_training_configuration.clustering_loss_configuration.update({
-    'number_centroids_repulsion': 1,
-})
+lunar_lander.surrogate_policy_training_configuration.number_surrogate_policies_to_train = 2
+lunar_lander.surrogate_policy_training_configuration.maximum_training_time_by_policy = timedelta(minutes=20)
+lunar_lander.surrogate_policy_training_configuration.model_checkpoint_time_interval = timedelta(minutes=2)
+lunar_lander.surrogate_policy_training_configuration.clustering_loss = DeepEmbeddingClustering
+lunar_lander.surrogate_policy_training_configuration.number_epochs_before_use_clustering_loss = 800
+lunar_lander.surrogate_policy_training_configuration.clustering_loss_coefficient = 1.0
+lunar_lander.surrogate_policy_training_configuration.architecture_configuration = {
+    'configuration_hidden_layers': [64, 32, 32, 64],
+    'indexes_latent_space_to_clusterize': [3, 5],
+}
+lunar_lander.surrogate_policy_training_configuration.clustering_loss_configuration = {
+    'number_clusters': 4,
+    'number_samples_for_use_kmeans_initialisation': 100_000,
+}
+lunar_lander.surrogate_policy_training_configuration.training_name = 'more_pretrain_new_architecture_4_clusters_v2'
 
 # Surrogate Policy Evaluation
 lunar_lander.surrogate_policy_evaluation_configuration.evaluation_duration = 100

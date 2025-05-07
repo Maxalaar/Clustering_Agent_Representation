@@ -63,7 +63,7 @@ pong.surrogate_policy_training_configuration.architecture_configuration = {
     # 'indexes_latent_space_to_clusterize': [3,],
 }
 pong.surrogate_policy_training_configuration.clustering_function_configuration.update({
-    'number_cluster': 4,
+    'number_clusters': 4,
 })
 pong.surrogate_policy_training_configuration.clustering_loss_configuration.update({
     'number_centroids_repulsion': 3,

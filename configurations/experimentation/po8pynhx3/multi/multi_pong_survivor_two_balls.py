@@ -25,7 +25,7 @@ for number_cluster in [2, 3, 4, 5, 6]:
     surrogate_policy_training_configuration.number_surrogate_policies_to_train = 3
     surrogate_policy_training_configuration.maximum_training_time_by_policy = timedelta(minutes=60)
     surrogate_policy_training_configuration.clustering_function_configuration.update({
-        'number_cluster': number_cluster,
+        'number_clusters': number_cluster,
     })
     surrogate_policy_training_configuration.clustering_loss_coefficient = 0.0
     surrogate_policy_training_configuration.use_clustering_loss = False

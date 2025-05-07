@@ -48,7 +48,7 @@ slime_volley.trajectory_dataset_with_rending_generation_configuration.minimal_st
 #     'indexes_latent_space_to_clusterize': [1, 3],
 # }
 # slime_volley.surrogate_policy_training_configuration.clustering_function_configuration.update({
-#     'number_cluster': 4,
+#     'number_clusters': 4,
 # })
 # slime_volley.surrogate_policy_training_configuration.clustering_loss_configuration.update({
 #     'number_centroids_repulsion': 1,
@@ -58,7 +58,7 @@ slime_volley.trajectory_dataset_with_rending_generation_configuration.minimal_st
 # slime_volley.surrogate_policy_training_configuration.training_name = '0.0005_clusterization_loss'
 # slime_volley.surrogate_policy_training_configuration.clustering_loss_coefficient = 0.0005
 # slime_volley.surrogate_policy_training_configuration.clustering_function_configuration.update({
-#     'number_cluster': 4,
+#     'number_clusters': 4,
 # })
 # slime_volley.surrogate_policy_training_configuration.clustering_loss_configuration.update({
 #     'number_centroids_repulsion': 1,
@@ -67,7 +67,7 @@ slime_volley.trajectory_dataset_with_rending_generation_configuration.minimal_st
 # slime_volley.surrogate_policy_training_configuration.training_name = '4_cluster_2_repulsion_0.05_clusterization_loss'
 # slime_volley.surrogate_policy_training_configuration.clustering_loss_coefficient = 0.05
 # slime_volley.surrogate_policy_training_configuration.clustering_function_configuration.update({
-#     'number_cluster': 8,
+#     'number_clusters': 8,
 # })
 # slime_volley.surrogate_policy_training_configuration.clustering_loss_configuration.update({
 #     'number_centroids_repulsion': 2,
@@ -76,7 +76,7 @@ slime_volley.trajectory_dataset_with_rending_generation_configuration.minimal_st
 slime_volley.surrogate_policy_training_configuration.training_name = 'mass_0.0005_clusterization_loss'
 slime_volley.surrogate_policy_training_configuration.clustering_loss_coefficient = 0.0005
 slime_volley.surrogate_policy_training_configuration.clustering_function_configuration.update({
-    'number_cluster': 4,
+    'number_clusters': 4,
 })
 slime_volley.surrogate_policy_training_configuration.clustering_loss_configuration.update({
     'number_centroids_repulsion': 1,

@@ -50,6 +50,6 @@ ant.surrogate_policy_training_configuration.architecture_configuration = {
     'latent_space_to_clusterize': [False, False, True, True, True, False, False],
 }
 ant.surrogate_policy_training_configuration.clustering_loss_configuration.update({
-    'number_cluster': 4,
+    'number_clusters': 4,
     'margin_between_clusters': 10.0,
 })

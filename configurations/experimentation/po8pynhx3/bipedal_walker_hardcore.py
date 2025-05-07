@@ -50,7 +50,7 @@ bipedal_walker_hardcore.trajectory_dataset_with_rending_generation_configuration
 # Surrogate Policy Training
 bipedal_walker_hardcore.surrogate_policy_training_configuration.training_name = '4_cluster_2_repulsion'
 bipedal_walker_hardcore.surrogate_policy_training_configuration.clustering_function_configuration.update({
-    'number_cluster': 4,
+    'number_clusters': 4,
 })
 bipedal_walker_hardcore.surrogate_policy_training_configuration.clustering_loss_configuration.update({
     'number_centroids_repulsion': 2,
