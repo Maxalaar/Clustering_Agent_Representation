@@ -40,6 +40,6 @@ pong_survivor_one_ball.surrogate_policy_training_configuration.mini_chunk_size =
 pong_survivor_one_ball.surrogate_policy_training_configuration.number_mini_chunks = 2
 pong_survivor_one_ball.surrogate_policy_training_configuration.clustering_loss_coefficient = 1.0
 pong_survivor_one_ball.surrogate_policy_training_configuration.clustering_loss_configuration.update({
-    'number_cluster': 4,
+    'number_clusters': 4,
 })
 

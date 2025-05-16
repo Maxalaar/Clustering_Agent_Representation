@@ -52,7 +52,7 @@ flappy_bird.trajectory_dataset_with_rending_generation_configuration.minimal_ste
 #     'indexes_latent_space_to_clusterize': [1, 3],
 # }
 # flappy_bird.surrogate_policy_training_configuration.clustering_function_configuration.update({
-#     'number_cluster': 2,
+#     'number_clusters': 2,
 # })
 # flappy_bird.surrogate_policy_training_configuration.clustering_loss_configuration.update({
 #     'number_centroids_repulsion': 1,
@@ -61,7 +61,7 @@ flappy_bird.trajectory_dataset_with_rending_generation_configuration.minimal_ste
 # flappy_bird.surrogate_policy_training_configuration.training_name = '4_cluster_2_repulsion_0.05_clusterization_loss'
 # flappy_bird.surrogate_policy_training_configuration.clustering_loss_coefficient = 0.05
 # flappy_bird.surrogate_policy_training_configuration.clustering_function_configuration.update({
-#     'number_cluster': 4,
+#     'number_clusters': 4,
 # })
 # flappy_bird.surrogate_policy_training_configuration.clustering_loss_configuration.update({
 #     'number_centroids_repulsion': 2,
@@ -71,7 +71,7 @@ flappy_bird.surrogate_policy_training_configuration.training_name = 'mass_no_clu
 flappy_bird.surrogate_policy_training_configuration.clustering_loss_coefficient = 0
 flappy_bird.surrogate_policy_training_configuration.use_clustering_loss = False
 flappy_bird.surrogate_policy_training_configuration.clustering_function_configuration.update({
-    'number_cluster': 4,
+    'number_clusters': 4,
 })
 flappy_bird.surrogate_policy_training_configuration.clustering_loss_configuration.update({
     'number_centroids_repulsion': 2,

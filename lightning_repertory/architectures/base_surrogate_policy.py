@@ -16,9 +16,10 @@ class BaseSurrogatePolicy(pl.LightningModule):
             output_shape,
             activation_function_class: nn.Module = nn.LeakyReLU,
             learning_rate: float = 1e-4,
-            use_clustering_loss: bool = False,
-            clustering_function=None,
-            clustering_function_configuration: Dict = {},
+            # use_clustering_loss: bool = False,
+            number_epochs_before_use_clustering_loss: int = 0,
+            # clustering_function=None,
+            # clustering_function_configuration: Dict = {},
             clustering_loss: Optional[nn.Module] = None,
             clustering_loss_configuration: Dict = {},
             indexes_latent_space_to_clusterize: Optional[List[int]] = None,
@@ -32,8 +33,9 @@ class BaseSurrogatePolicy(pl.LightningModule):
         self.output_shape = output_shape
         self.activation_function_class = activation_function_class
         self.learning_rate = learning_rate
-        self.use_clustering_loss = use_clustering_loss
-        self.clustering_function_configuration = clustering_function_configuration
+        self.use_clustering_loss = clustering_loss is not None
+        self.number_epochs_before_use_clustering_loss = number_epochs_before_use_clustering_loss
+        # self.clustering_function_configuration = clustering_function_configuration
         self.clustering_loss_configuration = clustering_loss_configuration
         self.indexes_latent_space_to_clusterize = indexes_latent_space_to_clusterize
         self.action_loss_coefficient = action_loss_coefficient
@@ -43,17 +45,26 @@ class BaseSurrogatePolicy(pl.LightningModule):
         self.embeddings_in_clustering_space = []
         self.prediction_loss_function = nn.MSELoss()
 
+        self.current_number_samples = 0
+        self.hooks_initialisation_done = False
+
         if self.use_clustering_loss:
-            self.hook_count = 0
-            self.clustering_function = clustering_function(logger=self.log, **clustering_function_configuration)
-            self.clustering_loss = clustering_loss(logger=self.log, **clustering_loss_configuration)
-            self._register_hooks()
+            self._hooks_initialisation()
+
+            dummy_input = torch.zeros((32, *self.input_shape)).to(self.device)
+            self.forward(dummy_input)
+            dummy_embeddings = self.get_embeddings_in_clustering_space()
+            # self.clustering_function = clustering_function(logger=self.log, **clustering_function_configuration)
+            self.clustering_loss = clustering_loss(logger=self.log, embeddings_shape=dummy_embeddings.shape, **clustering_loss_configuration)
+        else:
+            self.clustering_loss = None
 
     @abstractmethod
     def _create_model(self) -> nn.Module:
         pass
 
-    def _register_hooks(self):
+    def _hooks_initialisation(self):
+        self.hook_count = 0
         if self.indexes_latent_space_to_clusterize is not None:
             print('\nSurrogate policy Architecture:')
             print(self.model)
@@ -65,6 +76,8 @@ class BaseSurrogatePolicy(pl.LightningModule):
             children = list(self.model.children())
             for child in children:
                 child.register_forward_hook(self._hook_fn)
+
+            self.hooks_initialisation_done = True
 
     def _hook_fn(self, module, input, output):
         if self.hook_count in self.indexes_latent_space_to_clusterize:
@@ -79,12 +92,13 @@ class BaseSurrogatePolicy(pl.LightningModule):
 
     def forward(self, x):
         x = self._preprocess_input(x)
-        return self.model(x)
+        return self.model(x.to(self.device))
 
     def _preprocess_input(self, x):
         return x
 
     def training_step(self, batch, batch_idx):
+        self.current_number_samples += batch[0].size(0)
         x, y = batch
 
         y_hat = self(x)
@@ -92,12 +106,12 @@ class BaseSurrogatePolicy(pl.LightningModule):
         action_loss = self.prediction_loss_function(y_hat, y)
 
         clustering_loss = 0.0
-        if self.use_clustering_loss:
+        if self.use_clustering_loss and self.current_epoch > self.number_epochs_before_use_clustering_loss:
             embeddings_in_clustering_space = self.get_embeddings_in_clustering_space()
-            cluster_result = self.clustering_function(embeddings_in_clustering_space)
+            # cluster_result = self.clustering_function(embeddings_in_clustering_space)
             clustering_loss = self.clustering_loss(
                 embeddings=embeddings_in_clustering_space,
-                **cluster_result,
+                # **cluster_result,
             )
 
         total_loss = self.action_loss_coefficient * action_loss + self.clustering_loss_coefficient * clustering_loss
@@ -116,12 +130,12 @@ class BaseSurrogatePolicy(pl.LightningModule):
         action_loss = self.prediction_loss_function(y_hat, y)
 
         clustering_loss = 0.0
-        if self.use_clustering_loss:
+        if self.use_clustering_loss and self.current_epoch > self.number_epochs_before_use_clustering_loss:
             embeddings_in_clustering_space = self.get_embeddings_in_clustering_space()
-            cluster_result = self.clustering_function(embeddings_in_clustering_space)
+            # cluster_result = self.clustering_function(embeddings_in_clustering_space)
             clustering_loss = self.clustering_loss(
                 embeddings=embeddings_in_clustering_space,
-                **cluster_result,
+                # **cluster_result,
             )
 
         total_loss = self.action_loss_coefficient * action_loss + self.clustering_loss_coefficient * clustering_loss
@@ -135,11 +149,18 @@ class BaseSurrogatePolicy(pl.LightningModule):
         return optimizer
 
     def projection_clustering_space(self, x):
-        if self.use_clustering_loss:
-            self(x)
-            return self.get_embeddings_in_clustering_space()
-        else:
-            raise RuntimeError(
-                'Projection into the clustering space requires \'use_clustering_loss\' to be enabled. '
-                'Make sure this option is correctly set before calling this method.'
-            )
+        # if self.use_clustering_loss:
+        #     self(x)
+        #     return self.get_embeddings_in_clustering_space()
+        # else:
+        #     self._hooks_initialisation()
+        #     # raise RuntimeError(
+        #     #     'Projection into the clustering space requires \'use_clustering_loss\' to be enabled. '
+        #     #     'Make sure this option is correctly set before calling this method.'
+        #     # )
+
+        if not self.hooks_initialisation_done:
+            self._hooks_initialisation()
+
+        self(x)
+        return self.get_embeddings_in_clustering_space()

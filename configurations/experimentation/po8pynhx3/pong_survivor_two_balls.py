@@ -45,7 +45,7 @@ pong_survivor_two_balls.trajectory_dataset_with_rending_generation_configuration
 # Surrogate Policy Training
 pong_survivor_two_balls.surrogate_policy_training_configuration.training_name = '4_cluster_1_repulsion'
 pong_survivor_two_balls.surrogate_policy_training_configuration.clustering_function_configuration.update({
-    'number_cluster': 4,
+    'number_clusters': 4,
 })
 pong_survivor_two_balls.surrogate_policy_training_configuration.clustering_loss_configuration.update({
     'number_centroids_repulsion': 1,

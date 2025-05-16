@@ -20,18 +20,21 @@ class SurrogatePolicyTrainingConfiguration:
         }
         self.learning_rate: float = 1e-4
         self.batch_size: int = 20_000
-        self.use_clustering_loss = True
-        self.clustering_function = Kmeans
-        self.clustering_function_configuration: dict = {
-            'number_cluster': 4,
-            'number_points_for_silhouette_score': 1_000,
-            'memory_size': 100_000,
-        }
-        self.clustering_loss = DistanceCentroidLoss
-        self.clustering_loss_configuration: dict = {
-            'margin_between_clusters': 10.0,
-            'number_centroids_repulsion': 1,
-        }
+        # self.use_clustering_loss = False
+        # self.clustering_function = Kmeans
+        # self.clustering_function_configuration: dict = {
+        #     'number_clusters': 4,
+        #     'number_points_for_silhouette_score': 1_000,
+        #     'memory_size': 100_000,
+        # }
+        # self.clustering_loss = DistanceCentroidLoss
+        # self.clustering_loss_configuration: dict = {
+        #     'margin_between_clusters': 10.0,
+        #     'number_centroids_repulsion': 1,
+        # }
+        self.clustering_loss = None
+        self.number_epochs_before_use_clustering_loss: int = 0
+        self.clustering_loss_configuration: dict = {}
         self.action_loss_coefficient: float = 1.0
         self.clustering_loss_coefficient: float = 1.0
 

@@ -47,7 +47,7 @@ bipedal_walker.surrogate_policy_training_configuration.architecture_configuratio
 bipedal_walker.surrogate_policy_training_configuration.clustering_loss_coefficient = 0
 bipedal_walker.surrogate_policy_training_configuration.use_clustering_loss = False
 bipedal_walker.surrogate_policy_training_configuration.clustering_function_configuration.update({
-    'number_cluster': 4,
+    'number_clusters': 4,
 })
 bipedal_walker.surrogate_policy_training_configuration.clustering_loss_configuration.update({
     'number_centroids_repulsion': 2,

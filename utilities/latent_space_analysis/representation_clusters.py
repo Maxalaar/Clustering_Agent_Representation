@@ -1,6 +1,7 @@
 import os
 
 import numpy as np
+import torch
 from pathlib import Path
 from PIL import Image
 
@@ -9,16 +10,17 @@ def representation_clusters(
         embeddings,
         renderings,
         save_path: Path,
-        clusterization_model,
+        clustering_function,
 ):
-    cluster_labels = clusterization_model.predict(embeddings)
-    unique_cluster_labels = np.unique(cluster_labels)
+    cluster_labels: torch.Tensor = torch.Tensor(clustering_function(embeddings))
+    unique_cluster_labels: torch.Tensor = torch.unique(cluster_labels)
 
     for label in unique_cluster_labels:
-        cluster_path: Path = save_path / ('cluster_' + str(label))
+        cluster_path: Path = save_path / ('cluster_' + str(label.item()))
         os.makedirs(cluster_path, exist_ok=True)
-        ixd_points_current_cluster = np.where(cluster_labels == label)[0]
-        renderings_current_cluster = renderings[ixd_points_current_cluster.get()]
+
+        ixd_points_current_cluster = torch.where(cluster_labels == label)[0]
+        renderings_current_cluster = renderings[ixd_points_current_cluster]
 
         for i in range(len(renderings_current_cluster)):
             image = Image.fromarray(renderings_current_cluster[i].cpu().numpy())

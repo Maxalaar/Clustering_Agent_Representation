@@ -141,7 +141,7 @@ class LatentSpace2DVisualizer:
 
     def clusterize_embeddings(self, embeddings):
         """Effectue un clustering (KMeans) accéléré par GPU."""
-        kmeans = KMeans(n_clusters=self.surrogate_policy.clustering_function.number_cluster)
+        kmeans = KMeans(n_clusters=self.surrogate_policy.clustering_function.number_clusters)
         return kmeans.fit_predict(cp.asarray(embeddings)).get()
 
     def compute_projection(self, embeddings):

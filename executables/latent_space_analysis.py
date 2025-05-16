@@ -19,7 +19,7 @@ from utilities.latent_space_analysis.create_latent_space_analysis_directories im
     create_latent_space_analysis_directories
 from utilities.latent_space_analysis.distribute_actions_by_cluster import distribution_actions_by_cluster
 from utilities.latent_space_analysis.get_data import get_data
-from utilities.latent_space_analysis.kmeans_latent_space import kmeans_latent_space
+from utilities.latent_space_analysis.clustering_in_latent_space import clustering_in_latent_space
 from utilities.latent_space_analysis.latent_space_projection_2d import latent_space_projection_2d
 from utilities.latent_space_analysis.projection_clustered_latent_space import projection_clustered_latent_space
 from utilities.latent_space_analysis.representation_clusters import representation_clusters
@@ -96,9 +96,10 @@ def latent_space_analysis(
             surrogate_policy=surrogate_policy,
         )
 
-        cluster_labels, kmeans = kmeans_latent_space(
+        cluster_labels, clustering_function = clustering_in_latent_space(
             embeddings=embeddings,
-            number_cluster=surrogate_policy.clustering_function.number_cluster,
+            surrogate_policy=surrogate_policy,
+            number_clusters=surrogate_policy.clustering_loss.number_clusters,
         )
         silhouette_scores.append(
             silhouette_score_latent_space(
@@ -147,7 +148,7 @@ def latent_space_analysis(
             embeddings=embeddings_with_rending,
             renderings=renderings,
             save_path=latent_space_analysis_storage_path,
-            clusterization_model=kmeans,
+            clustering_function=clustering_function,
         )
 
     information = {}

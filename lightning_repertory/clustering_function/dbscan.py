@@ -53,7 +53,7 @@ class Dbscan(nn.Module):
         unique_labels = torch.unique(all_cluster_labels)
         # Log the number of clusters
         print(unique_labels.size(0))
-        self.logger('number_cluster', unique_labels.size(0), on_epoch=True)
+        self.logger('number_clusters', unique_labels.size(0), on_epoch=True)
 
         centroids = []
         for label in unique_labels:
