@@ -61,6 +61,7 @@ if __name__ == "__main__":
         'ray/tune/env_runners/episode_return_mean',
         'ray/tune/learners/default_policy/gradients_default_optimizer_global_norm',
         'ray/tune/env_runners/episode_len_mean',
+        'ray/tune/num_agent_steps_sampled_lifetime/default_agent',
         # PPO
         'ray/tune/learners/default_policy/policy_loss',
         'ray/tune/learners/default_policy/vf_loss',

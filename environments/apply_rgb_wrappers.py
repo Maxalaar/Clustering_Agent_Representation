@@ -16,13 +16,15 @@ def merge_rgb_frame_stack(observation):
     frames, channels, height, width = observation.shape
     return observation.reshape(frames * channels, height, width)
 
+def transpose_observation(array):
+    return np.transpose(array, (2, 1, 0))
 
 def apply_rgb_wrappers(env, env_config):
     """Applies preprocessing wrappers to an RGB Gymnasium environment."""
     convert_to_grayscale = env_config.get('convert_to_grayscale', True)
     frame_stack_size = env_config.get('frame_stack_size', 4)
 
-    # Resize to (64, 64)
+    # Resize
     env = ResizeObservation(env, env_config.get('resize_observation_shape', (64, 64)))
 
     # Optional grayscale
@@ -35,8 +37,8 @@ def apply_rgb_wrappers(env, env_config):
     # Convert to float32
     env = DtypeObservation(env, dtype=np.float32)
 
-    # Normalize to [-1, 1]
-    min_obs = np.full(env.observation_space.shape, -1, dtype=np.float32)
+    # # Normalize to [-1, 1]
+    min_obs = np.full(env.observation_space.shape, 0, dtype=np.float32)
     max_obs = np.full(env.observation_space.shape, 1, dtype=np.float32)
     env = RescaleObservation(env, min_obs=min_obs, max_obs=max_obs)
 
@@ -48,7 +50,17 @@ def apply_rgb_wrappers(env, env_config):
             obs_space.shape[1],
             obs_space.shape[2],
         )
-        new_observation_space = Box(low=-1.0, high=1.0, shape=new_obs_shape, dtype=np.float32)
+        new_observation_space = Box(low=0.0, high=1.0, shape=new_obs_shape, dtype=np.float32)
         env = TransformObservation(env, merge_rgb_frame_stack, observation_space=new_observation_space)
+
+    if env_config.get('transpose_observation', False):
+        obs_space = env.observation_space
+        new_obs_shape = (
+            obs_space.shape[2],
+            obs_space.shape[1],
+            obs_space.shape[0],
+        )
+        new_observation_space = Box(low=0.0, high=1.0, shape=new_obs_shape, dtype=np.float32)
+        env = TransformObservation(env, transpose_observation, new_observation_space)
 
     return env
