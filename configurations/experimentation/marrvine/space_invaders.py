@@ -11,7 +11,8 @@ space_invaders = ExperimentationConfiguration(
 space_invaders.environment_configuration = {
     'game_name': 'SpaceInvaders-v5',
     'repeat_action_probability': 0.0,
-    # 'resize_observation_shape': (64, 64),
+    # 'resize_observation_shape': (128, 128),
+    # 'resize_observation_shape': 128,
 }
 
 space_invaders.ray_local_mode = False
@@ -21,31 +22,32 @@ from ray.rllib.algorithms.ppo.torch.ppo_torch_rl_module import (
     PPOTorchRLModule
 )
 
-space_invaders.reinforcement_learning_configuration.training_name = 'new_env'
+space_invaders.reinforcement_learning_configuration.training_name = 'new'
 space_invaders.reinforcement_learning_configuration.flatten_observations = False
 space_invaders.reinforcement_learning_configuration.evaluation_duration = 10
 space_invaders.reinforcement_learning_configuration.compress_observations = True
 
 space_invaders.reinforcement_learning_configuration.number_gpus_per_learner = 1
-space_invaders.reinforcement_learning_configuration.number_environment_runners = 10
+space_invaders.reinforcement_learning_configuration.number_environment_runners = 4
+space_invaders.reinforcement_learning_configuration.number_cpus_per_environment_runners = 1
 space_invaders.reinforcement_learning_configuration.number_cpus_per_learner = 1
 space_invaders.reinforcement_learning_configuration.number_gpus_per_environment_runners = 0
-space_invaders.reinforcement_learning_configuration.evaluation_num_environment_runners = 2
+space_invaders.reinforcement_learning_configuration.evaluation_num_environment_runners = 4
 
 space_invaders.reinforcement_learning_configuration.batch_mode = 'complete_episodes'
-
-space_invaders.reinforcement_learning_configuration.train_batch_size = 4000
-space_invaders.reinforcement_learning_configuration.minibatch_size = 128
+space_invaders.reinforcement_learning_configuration.train_batch_size = 16_000
+space_invaders.reinforcement_learning_configuration.minibatch_size = 256
 space_invaders.reinforcement_learning_configuration.lambda_gae = 0.95
 space_invaders.reinforcement_learning_configuration.kullback_leibler_coefficient = 0.5
 space_invaders.reinforcement_learning_configuration.clip_policy_parameter = 0.1
 space_invaders.reinforcement_learning_configuration.clip_value_function_parameter = 10
-# space_invaders.reinforcement_learning_configuration.entropy_coefficient = 0.01
-space_invaders.reinforcement_learning_configuration.entropy_coefficient = 0.0
+space_invaders.reinforcement_learning_configuration.entropy_coefficient = 0.01
 space_invaders.reinforcement_learning_configuration.number_epochs = 10
 space_invaders.reinforcement_learning_configuration.learning_rate = 0.00015
 space_invaders.reinforcement_learning_configuration.gradient_clip = 100.0
 space_invaders.reinforcement_learning_configuration.gradient_clip_by = 'global_norm'
+
+space_invaders.reinforcement_learning_configuration.evaluation_duration = 10
 
 space_invaders.reinforcement_learning_configuration.architecture = CNNPPO
 space_invaders.reinforcement_learning_configuration.architecture_configuration = {
@@ -61,7 +63,7 @@ space_invaders.reinforcement_learning_configuration.architecture_configuration =
     'activation_function_class': ReLU,
     'use_layer_normalization_cnn': False,
     'use_unified_cnn': True,
-    'channel_last': True,
+    # 'channel_last': True,
 }
 
 # space_invaders.reinforcement_learning_configuration.architecture_configuration = DefaultModelConfig(
