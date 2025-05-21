@@ -12,6 +12,7 @@ from pytorch_lightning.callbacks import ModelCheckpoint
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
 from lightning_repertory.h5_data_module import H5DataModule
+from lightning_repertory.new_h5_data_module import NewH5DataModule
 from utilities.display_h5_file_information import display_h5_file_information
 from utilities.get_configuration_class import get_configuration_class
 
@@ -33,14 +34,23 @@ def surrogate_policy_training(
         experimentation_configuration.surrogate_policy_training_configuration = [experimentation_configuration.surrogate_policy_training_configuration]
 
     for surrogate_policy_training_configuration in experimentation_configuration.surrogate_policy_training_configuration:
-        data_module = H5DataModule(
-            h5_file_path=trajectory_dataset_file_path,
-            dataset_names=['observations', 'action_distribution_inputs'],
+        # data_module = H5DataModule(
+        #     h5_file_path=trajectory_dataset_file_path,
+        #     dataset_names=['observations', 'action_distribution_inputs'],
+        #     batch_size=surrogate_policy_training_configuration.batch_size,
+        #     mini_chunk_size=surrogate_policy_training_configuration.mini_chunk_size,
+        #     number_mini_chunks=surrogate_policy_training_configuration.number_mini_chunks,
+        #     number_workers=surrogate_policy_training_configuration.data_loader_number_workers,
+        # )
+
+        data_module = NewH5DataModule(
+            h5_path=str(trajectory_dataset_file_path),
+            data_key='observations',
+            target_key='action_distribution_inputs',
             batch_size=surrogate_policy_training_configuration.batch_size,
-            mini_chunk_size=surrogate_policy_training_configuration.mini_chunk_size,
-            number_mini_chunks=surrogate_policy_training_configuration.number_mini_chunks,
-            number_workers=surrogate_policy_training_configuration.data_loader_number_workers,
+            num_workers=surrogate_policy_training_configuration.data_loader_number_workers,
         )
+
         data_module.setup()
 
         for policy_id in range(surrogate_policy_training_configuration.number_surrogate_policies_to_train):

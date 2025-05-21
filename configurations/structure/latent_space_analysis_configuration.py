@@ -1,3 +1,4 @@
+from typing import Optional
 
 
 class LatentSpaceAnalysisConfiguration:
@@ -11,3 +12,4 @@ class LatentSpaceAnalysisConfiguration:
         self.tree_max_depth_observations_to_cluster = 2
 
         self.tree_max_depth_observations_to_actions: int = 2
+        self.no_clustering_loss_number_clusters: Optional[int] = None
