@@ -1,6 +1,6 @@
 from datetime import timedelta
 from pathlib import Path
-from typing import Optional
+from typing import Optional, Union
 
 import yaml
 
@@ -8,6 +8,7 @@ from lightning_repertory.architectures.base_surrogate_policy import BaseSurrogat
 from lightning_repertory.architectures.dense_surrogate_policy import DenseSurrogatePolicy
 from lightning_repertory.clustering_function.kmeans import Kmeans
 from lightning_repertory.clustering_loss.distance_centroid_loss import DistanceCentroidLoss
+from lightning_repertory.scheduler import Scheduler
 
 
 class SurrogatePolicyTrainingConfiguration:
@@ -36,7 +37,7 @@ class SurrogatePolicyTrainingConfiguration:
         self.number_epochs_before_use_clustering_loss: int = 0
         self.clustering_loss_configuration: dict = {}
         self.action_loss_coefficient: float = 1.0
-        self.clustering_loss_coefficient: float = 1.0
+        self.clustering_loss_coefficient: Union[float, Scheduler] = 1.0
 
         self.number_mini_chunks: int = 2
         self.mini_chunk_size: int = 100_000

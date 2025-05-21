@@ -51,6 +51,7 @@ def compare_clustering_between_surrogate_policies(surrogate_policies_cluster_lab
     results = {}
     for name, values in metrics.items():
         arr = np.array(values)
+        results[f'{name}'] = arr
         results[f'{name}_mean'] = arr.mean()
         results[f'{name}_std'] = arr.std()
 

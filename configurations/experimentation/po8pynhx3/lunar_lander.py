@@ -2,6 +2,7 @@ from datetime import timedelta
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
 from lightning_repertory.clustering_loss.deep_embedding_clustering import DeepEmbeddingClustering
+from lightning_repertory.scheduler import Scheduler
 
 lunar_lander = ExperimentationConfiguration(
     experimentation_name='lunar_lander',
@@ -43,22 +44,34 @@ lunar_lander.trajectory_dataset_with_rending_generation_configuration.minimal_st
 
 # Surrogate Policy Training
 lunar_lander.surrogate_policy_training_configuration.number_surrogate_policies_to_train = 2
-lunar_lander.surrogate_policy_training_configuration.maximum_training_time_by_policy = timedelta(minutes=20)
+lunar_lander.surrogate_policy_training_configuration.maximum_training_time_by_policy = timedelta(minutes=30)
 lunar_lander.surrogate_policy_training_configuration.model_checkpoint_time_interval = timedelta(minutes=2)
 lunar_lander.surrogate_policy_training_configuration.clustering_loss = DeepEmbeddingClustering
-lunar_lander.surrogate_policy_training_configuration.number_epochs_before_use_clustering_loss = 800
+lunar_lander.surrogate_policy_training_configuration.number_epochs_before_use_clustering_loss = 200
 lunar_lander.surrogate_policy_training_configuration.clustering_loss_coefficient = 1.0
+# lunar_lander.surrogate_policy_training_configuration.clustering_loss_coefficient = Scheduler(
+#     start_epoch=lunar_lander.surrogate_policy_training_configuration.number_epochs_before_use_clustering_loss,
+#     end_epoch=1000,
+#     start_value=0.0,
+#     end_value=0.5,
+# )
+# lunar_lander.sparse_autoencoder_training_configuration.batch_size = 1024
 lunar_lander.surrogate_policy_training_configuration.architecture_configuration = {
-    'configuration_hidden_layers': [64, 32, 32, 64],
-    'indexes_latent_space_to_clusterize': [3, 5],
+    'configuration_hidden_layers': [64, 128, 16, 128, 64],
+    'indexes_latent_space_to_clusterize': [5],
 }
 lunar_lander.surrogate_policy_training_configuration.clustering_loss_configuration = {
-    'number_clusters': 4,
-    'number_samples_for_use_kmeans_initialisation': 100_000,
+    'number_clusters': 3,
+    # 'number_samples_for_use_kmeans_initialisation': 1_000_000,
+    'max_buffer_size': 1_000_000,
+    'alpha': 0.1,
 }
-lunar_lander.surrogate_policy_training_configuration.training_name = 'more_pretrain_new_architecture_4_clusters_v2'
+lunar_lander.surrogate_policy_training_configuration.training_name = '3_clusters_0.1_alpha_v1'
 
 # Surrogate Policy Evaluation
 lunar_lander.surrogate_policy_evaluation_configuration.evaluation_duration = 100
 lunar_lander.surrogate_policy_evaluation_configuration.number_environment_runners = 10
 lunar_lander.surrogate_policy_evaluation_configuration.number_gpus_per_environment_runners = 0.1
+
+# Latent Space Analysis
+lunar_lander.latent_space_analysis_configuration.no_clustering_loss_number_clusters = 2

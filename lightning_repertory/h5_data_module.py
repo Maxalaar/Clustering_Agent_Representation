@@ -55,21 +55,21 @@ class H5DataModule(pl.LightningDataModule):
                 self.output_shape = h5_file[self.dataset_names[1]].shape[1:]
 
         # Initialize the full dataset
-        # self.full_dataset = H5MiniChunkDataset(
-        #     file_path=self.h5_file_path,
-        #     dataset_names=self.dataset_names,
-        #     mini_chunk_size=self.mini_chunk_size,
-        #     number_mini_chunk=self.number_mini_chunks,
-        #     shuffle=self.shuffle,
-        # )
-
-        self.full_dataset = H5RandomDataset(
+        self.full_dataset = H5MiniChunkDataset(
             file_path=self.h5_file_path,
             dataset_names=self.dataset_names,
             mini_chunk_size=self.mini_chunk_size,
             number_mini_chunk=self.number_mini_chunks,
             shuffle=self.shuffle,
         )
+
+        # self.full_dataset = H5RandomDataset(
+        #     file_path=self.h5_file_path,
+        #     dataset_names=self.dataset_names,
+        #     mini_chunk_size=self.mini_chunk_size,
+        #     number_mini_chunk=self.number_mini_chunks,
+        #     shuffle=self.shuffle,
+        # )
 
         # Split into train and validation
         dataset_size = len(self.full_dataset)

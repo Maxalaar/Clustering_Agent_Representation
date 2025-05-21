@@ -1,10 +1,12 @@
 from abc import abstractmethod
-from typing import Optional, List, Dict
+from typing import Optional, List, Dict, Union
 import numpy as np
 import torch
 import pytorch_lightning as pl
 from torch import nn
 from torch.optim import Adam
+
+from lightning_repertory.scheduler import Scheduler
 from utilities.create_cnn_architecture import create_cnn_architecture
 from utilities.create_dense_architecture import create_dense_architecture
 
@@ -24,7 +26,7 @@ class BaseSurrogatePolicy(pl.LightningModule):
             clustering_loss_configuration: Dict = {},
             indexes_latent_space_to_clusterize: Optional[List[int]] = None,
             action_loss_coefficient: float = 1.0,
-            clustering_loss_coefficient: float = 1.0,
+            clustering_loss_coefficient: Union[float, Scheduler] = 1.0,
     ):
         super().__init__()
         self.save_hyperparameters()
@@ -39,7 +41,7 @@ class BaseSurrogatePolicy(pl.LightningModule):
         self.clustering_loss_configuration = clustering_loss_configuration
         self.indexes_latent_space_to_clusterize = indexes_latent_space_to_clusterize
         self.action_loss_coefficient = action_loss_coefficient
-        self.clustering_loss_coefficient = clustering_loss_coefficient
+        self.clustering_loss_coefficient: Union[float, Scheduler] = clustering_loss_coefficient
 
         self.model = self._create_model()
         self.embeddings_in_clustering_space = []
@@ -97,52 +99,94 @@ class BaseSurrogatePolicy(pl.LightningModule):
     def _preprocess_input(self, x):
         return x
 
+    # def training_step(self, batch, batch_idx):
+    #     self.current_number_samples += batch[0].size(0)
+    #     x, y = batch
+    #
+    #     y_hat = self(x)
+    #     y = y.to(y_hat.device)
+    #     action_loss = self.prediction_loss_function(y_hat, y)
+    #
+    #     clustering_loss = 0.0
+    #     if self.use_clustering_loss and self.current_epoch > self.number_epochs_before_use_clustering_loss:
+    #         embeddings_in_clustering_space = self.get_embeddings_in_clustering_space()
+    #         # cluster_result = self.clustering_function(embeddings_in_clustering_space)
+    #         clustering_loss = self.clustering_loss(
+    #             embeddings=embeddings_in_clustering_space,
+    #             # **cluster_result,
+    #         )
+    #
+    #     if type(self.clustering_loss_coefficient) is Scheduler:
+    #         actual_clustering_loss_coefficient = self.clustering_loss_coefficient.step(self.current_epoch)
+    #     else:
+    #         actual_clustering_loss_coefficient = self.clustering_loss_coefficient
+    #
+    #     total_loss = self.action_loss_coefficient * action_loss + actual_clustering_loss_coefficient * clustering_loss
+    #
+    #     self.log('action_loss_train', action_loss, on_epoch=True)
+    #     self.log('clustering_loss_train', clustering_loss, on_epoch=True)
+    #     self.log('total_loss_train', total_loss, on_epoch=True)
+    #
+    #     return total_loss
+    #
+    # def validation_step(self, batch, batch_idx):
+    #     x, y = batch
+    #
+    #     y_hat = self(x)
+    #     y = y.to(y_hat.device)
+    #     action_loss = self.prediction_loss_function(y_hat, y)
+    #
+    #     clustering_loss = 0.0
+    #     if self.use_clustering_loss and self.current_epoch > self.number_epochs_before_use_clustering_loss:
+    #         embeddings_in_clustering_space = self.get_embeddings_in_clustering_space()
+    #         # cluster_result = self.clustering_function(embeddings_in_clustering_space)
+    #         clustering_loss = self.clustering_loss(
+    #             embeddings=embeddings_in_clustering_space,
+    #             # **cluster_result,
+    #         )
+    #
+    #     total_loss = self.action_loss_coefficient * action_loss + self.clustering_loss_coefficient * clustering_loss
+    #
+    #     self.log('action_loss_validation', action_loss, on_epoch=True)
+    #     self.log('clustering_loss_validation', clustering_loss, on_epoch=True)
+    #     self.log('total_loss_validation', total_loss, on_epoch=True)
+
     def training_step(self, batch, batch_idx):
         self.current_number_samples += batch[0].size(0)
-        x, y = batch
-
-        y_hat = self(x)
-        y = y.to(y_hat.device)
-        action_loss = self.prediction_loss_function(y_hat, y)
-
-        clustering_loss = 0.0
-        if self.use_clustering_loss and self.current_epoch > self.number_epochs_before_use_clustering_loss:
-            embeddings_in_clustering_space = self.get_embeddings_in_clustering_space()
-            # cluster_result = self.clustering_function(embeddings_in_clustering_space)
-            clustering_loss = self.clustering_loss(
-                embeddings=embeddings_in_clustering_space,
-                # **cluster_result,
-            )
-
-        total_loss = self.action_loss_coefficient * action_loss + self.clustering_loss_coefficient * clustering_loss
-
-        self.log('action_loss_train', action_loss, on_epoch=True)
-        self.log('clustering_loss_train', clustering_loss, on_epoch=True)
-        self.log('total_loss_train', total_loss, on_epoch=True)
-
-        return total_loss
+        return self._common_step(batch, batch_idx, 'train')
 
     def validation_step(self, batch, batch_idx):
+        return self._common_step(batch, batch_idx, 'validation')
+
+    def _common_step(self, batch, batch_idx, step_type):
         x, y = batch
 
         y_hat = self(x)
+        embeddings_in_clustering_space = self.get_embeddings_in_clustering_space()
+
         y = y.to(y_hat.device)
         action_loss = self.prediction_loss_function(y_hat, y)
 
         clustering_loss = 0.0
-        if self.use_clustering_loss and self.current_epoch > self.number_epochs_before_use_clustering_loss:
-            embeddings_in_clustering_space = self.get_embeddings_in_clustering_space()
+        if self.use_clustering_loss and self.current_epoch >= self.number_epochs_before_use_clustering_loss:
             # cluster_result = self.clustering_function(embeddings_in_clustering_space)
             clustering_loss = self.clustering_loss(
                 embeddings=embeddings_in_clustering_space,
                 # **cluster_result,
             )
 
-        total_loss = self.action_loss_coefficient * action_loss + self.clustering_loss_coefficient * clustering_loss
+        if type(self.clustering_loss_coefficient) is Scheduler:
+            actual_clustering_loss_coefficient = self.clustering_loss_coefficient.step(self.current_epoch)
+        else:
+            actual_clustering_loss_coefficient = self.clustering_loss_coefficient
 
-        self.log('action_loss_validation', action_loss, on_epoch=True)
-        self.log('clustering_loss_validation', clustering_loss, on_epoch=True)
-        self.log('total_loss_validation', total_loss, on_epoch=True)
+        total_loss = self.action_loss_coefficient * action_loss + actual_clustering_loss_coefficient * clustering_loss
+
+        self.log(f'action_loss_{step_type}', action_loss, on_epoch=True)
+        self.log(f'clustering_loss_{step_type}', clustering_loss, on_epoch=True)
+        self.log(f'total_loss_{step_type}', total_loss, on_epoch=True)
+
+        return total_loss
 
     def configure_optimizers(self):
         optimizer = Adam(self.parameters(), lr=self.learning_rate)

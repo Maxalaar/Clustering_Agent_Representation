@@ -24,6 +24,10 @@ from utilities.latent_space_analysis.latent_space_projection_2d import latent_sp
 from utilities.latent_space_analysis.projection_clustered_latent_space import projection_clustered_latent_space
 from utilities.latent_space_analysis.representation_clusters import representation_clusters
 from utilities.latent_space_analysis.silhouette_score_latent_space import silhouette_score_latent_space
+from utilities.latent_space_analysis.train_observations_actions_decision_tree import \
+    train_observations_actions_decision_tree
+from utilities.latent_space_analysis.train_observations_clusters_decision_tree import \
+    train_observations_clusters_decision_tree
 from utilities.load_surrogate_policies import load_surrogate_policies
 from utilities.process_surrogate_policy_checkpoint_paths import process_surrogate_policy_checkpoint_paths
 from utilities.save_dictionary_to_file import save_dictionary_to_file
@@ -96,10 +100,15 @@ def latent_space_analysis(
             surrogate_policy=surrogate_policy,
         )
 
+        if surrogate_policy.clustering_loss is not None :
+            number_clusters = surrogate_policy.clustering_loss.number_clusters
+        else:
+            number_clusters = experimentation_configuration.latent_space_analysis_configuration.no_clustering_loss_number_clusters
+
         cluster_labels, clustering_function = clustering_in_latent_space(
             embeddings=embeddings,
             surrogate_policy=surrogate_policy,
-            number_clusters=surrogate_policy.clustering_loss.number_clusters,
+            number_clusters=number_clusters,
         )
         silhouette_scores.append(
             silhouette_score_latent_space(
@@ -116,16 +125,16 @@ def latent_space_analysis(
             save_path=latent_space_analysis_storage_path,
             number_data=experimentation_configuration.latent_space_analysis_configuration.number_data_projection_2d,
         )
-        # observations_cluster_accuracies.append(
-        #     train_observations_clusters_decision_tree(
-        #         observations=observations,
-        #         cluster_labels=cluster_labels,
-        #         feature_names=getattr(environment, 'observation_labels', None),
-        #         save_path=latent_space_analysis_storage_path,
-        #         tree_max_depth_observations_to_all_clusters=experimentation_configuration.latent_space_analysis_configuration.tree_max_depth_observations_to_all_clusters,
-        #         tree_max_depth_observations_to_cluster=experimentation_configuration.latent_space_analysis_configuration.tree_max_depth_observations_to_cluster,
-        #     )
-        # )
+        observations_cluster_accuracies.append(
+            train_observations_clusters_decision_tree(
+                observations=observations,
+                cluster_labels=cluster_labels,
+                feature_names=getattr(environment, 'observation_labels', None),
+                save_path=latent_space_analysis_storage_path,
+                tree_max_depth_observations_to_all_clusters=experimentation_configuration.latent_space_analysis_configuration.tree_max_depth_observations_to_all_clusters,
+                tree_max_depth_observations_to_cluster=experimentation_configuration.latent_space_analysis_configuration.tree_max_depth_observations_to_cluster,
+            )
+        )
 
         distribution_actions_by_cluster(
             observations=observations,
@@ -134,15 +143,15 @@ def latent_space_analysis(
             save_path=latent_space_analysis_storage_path,
             class_names=getattr(environment, 'action_labels', None),
         )
-        # train_observations_actions_decision_tree(
-        #     observations=observations,
-        #     actions=actions,
-        #     cluster_labels=cluster_labels,
-        #     feature_names=getattr(environment, 'observation_labels', None),
-        #     class_names=getattr(environment, 'action_labels', None),
-        #     save_path=latent_space_analysis_storage_path,
-        #     tree_max_depth_observations_to_actions=experimentation_configuration.latent_space_analysis_configuration.tree_max_depth_observations_to_actions,
-        # )
+        train_observations_actions_decision_tree(
+            observations=observations,
+            actions=actions,
+            cluster_labels=cluster_labels,
+            feature_names=getattr(environment, 'observation_labels', None),
+            class_names=getattr(environment, 'action_labels', None),
+            save_path=latent_space_analysis_storage_path,
+            tree_max_depth_observations_to_actions=experimentation_configuration.latent_space_analysis_configuration.tree_max_depth_observations_to_actions,
+        )
 
         representation_clusters(
             embeddings=embeddings_with_rending,
