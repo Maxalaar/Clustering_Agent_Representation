@@ -60,4 +60,4 @@ class DenseSurrogatePolicy(BaseSurrogatePolicy):
         )
 
     def _preprocess_input(self, x):
-        return x.flatten(start_dim=1)
+        return x.flatten(start_dim=1).to(self.device)

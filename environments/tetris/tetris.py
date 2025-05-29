@@ -5,6 +5,8 @@ from gymnasium.wrappers import RescaleObservation, DtypeObservation
 from tetris_gymnasium.envs.tetris import Tetris
 from tetris_gymnasium.wrappers.observation import RgbObservation
 
+from environments.apply_rgb_wrappers import apply_rgb_wrappers
+
 
 class Tetris(gym.Env):
     def __init__(self, environment_configuration: Optional[dict] = None):
@@ -25,15 +27,18 @@ class Tetris(gym.Env):
             self.environment.render_scaling_factor = 10
 
             self.environment.observation_space.high[:] = 255
-            self.environment = gym.wrappers.GrayscaleObservation(self.environment)
-            self.environment = gym.wrappers.ResizeObservation(self.environment, (64, 64))
-            self.environment = gym.wrappers.FrameStackObservation(self.environment, 4)
-            self.environment = DtypeObservation(self.environment, dtype=np.float32)
-            self.environment = RescaleObservation(
-                self.environment,
-                min_obs=np.full(self.environment.observation_space.shape, fill_value=-1, dtype=np.float32),
-                max_obs=np.full(self.environment.observation_space.shape, fill_value=1, dtype=np.float32),
-            )
+            self.environment = apply_rgb_wrappers(self.environment, environment_configuration)
+
+            # self.environment.observation_space.high[:] = 255
+            # self.environment = gym.wrappers.GrayscaleObservation(self.environment)
+            # self.environment = gym.wrappers.ResizeObservation(self.environment, (64, 64))
+            # self.environment = gym.wrappers.FrameStackObservation(self.environment, 4)
+            # self.environment = DtypeObservation(self.environment, dtype=np.float32)
+            # self.environment = RescaleObservation(
+            #     self.environment,
+            #     min_obs=np.full(self.environment.observation_space.shape, fill_value=-1, dtype=np.float32),
+            #     max_obs=np.full(self.environment.observation_space.shape, fill_value=1, dtype=np.float32),
+            # )
 
             self.observation_space = self.environment.observation_space
             self.action_space = self.environment.action_space

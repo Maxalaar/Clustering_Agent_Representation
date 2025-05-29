@@ -21,6 +21,7 @@ from utilities.create_dense_architecture import create_dense_architecture
 #     (256, 4, 2)  # 2x2 → Flatten → 256*2*2 = 1024
 # ],
 
+
 class CNNPPO(TorchRLModule, ValueFunctionAPI):
     def setup(self):
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
