@@ -4,7 +4,8 @@
 #SBATCH --time 24:00:00
 #SBATCH --mem-per-gpu 50000
 
-#SBATCH --partition gpu:a100_3g.40gb
+#SBATCH --partition hpda_mig
+#SBATCH --gres gpu:a100_3g.40gb
 #SBATCH --gres gpu:1
 
 #SBATCH --nodes 1
