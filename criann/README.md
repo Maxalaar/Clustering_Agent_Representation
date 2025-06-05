@@ -46,6 +46,8 @@ To submit a job using a submission script:
 sbatch <submission_script>
 ```
 
+The available partitions are detailed at https://services.criann.fr/services/hpc/cluster-austral/guide/#les-partitions-classes-de-soumission
+
 ### **Check Active Jobs**
 View your active jobs:
 ```bash

@@ -51,6 +51,7 @@ if __name__ == "__main__":
         'ray/tune/perf/cpu_util_percent',
         'ray/tune/perf/gpu_util_percent0',
         'ray/tune/perf/ram_util_percent',
+        'ray/tune/perf/vram_util_percent0',
         'ray/tune/env_runners/episode_duration_sec_mean',
         'ray/tune/timers/evaluation_iteration_time_sec',
         'ray/tune/timers/training_iteration_time_sec',

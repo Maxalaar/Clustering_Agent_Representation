@@ -64,7 +64,7 @@ if __name__ == '__main__':
         'pip install selenium',
         'pip install imbalanced-learn',
         'pip install gymnasium==1.0.0',
-        #'pip install gymnasium[box2d]',
+        # 'pip install gymnasium[box2d]',
         'pip install Box2D',
         'pip install gymnasium[mujoco]',
         'pip install flappy-bird-gymnasium',

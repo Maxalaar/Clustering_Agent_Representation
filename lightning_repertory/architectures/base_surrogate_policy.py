@@ -97,7 +97,7 @@ class BaseSurrogatePolicy(pl.LightningModule):
         return self.model(x.to(self.device))
 
     def _preprocess_input(self, x):
-        return x
+        return x.to(self.device)
 
     def training_step(self, batch, batch_idx):
         self.current_number_samples += batch[0].size(0)

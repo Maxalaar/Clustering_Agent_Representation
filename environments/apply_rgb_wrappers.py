@@ -16,8 +16,10 @@ def merge_rgb_frame_stack(observation):
     frames, channels, height, width = observation.shape
     return observation.reshape(frames * channels, height, width)
 
+
 def transpose_observation(array):
     return np.transpose(array, (2, 1, 0))
+
 
 def apply_rgb_wrappers(env, env_config):
     """Applies preprocessing wrappers to an RGB Gymnasium environment."""
@@ -25,7 +27,7 @@ def apply_rgb_wrappers(env, env_config):
     frame_stack_size = env_config.get('frame_stack_size', 4)
 
     # Resize
-    env = ResizeObservation(env, env_config.get('resize_observation_shape', (64, 64)))
+    env = ResizeObservation(env, tuple(env_config.get('resize_observation_shape', (64, 64))))
 
     # Optional grayscale
     if convert_to_grayscale:

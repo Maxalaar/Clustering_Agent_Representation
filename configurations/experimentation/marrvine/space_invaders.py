@@ -10,7 +10,7 @@ space_invaders = ExperimentationConfiguration(
 )
 space_invaders.environment_configuration = {
     'game_name': 'SpaceInvaders-v5',
-    'repeat_action_probability': 0.0,
+    'repeat_action_probability': 0.05,
     # 'resize_observation_shape': (128, 128),
     # 'resize_observation_shape': 128,
 }
@@ -22,21 +22,21 @@ from ray.rllib.algorithms.ppo.torch.ppo_torch_rl_module import (
     PPOTorchRLModule
 )
 
-space_invaders.reinforcement_learning_configuration.training_name = 'new'
+space_invaders.reinforcement_learning_configuration.training_name = 'repeat_action_probability'
 space_invaders.reinforcement_learning_configuration.flatten_observations = False
 space_invaders.reinforcement_learning_configuration.evaluation_duration = 10
 space_invaders.reinforcement_learning_configuration.compress_observations = True
 
 space_invaders.reinforcement_learning_configuration.number_gpus_per_learner = 1
-space_invaders.reinforcement_learning_configuration.number_environment_runners = 4
+space_invaders.reinforcement_learning_configuration.number_environment_runners = 8
 space_invaders.reinforcement_learning_configuration.number_cpus_per_environment_runners = 1
 space_invaders.reinforcement_learning_configuration.number_cpus_per_learner = 1
 space_invaders.reinforcement_learning_configuration.number_gpus_per_environment_runners = 0
 space_invaders.reinforcement_learning_configuration.evaluation_num_environment_runners = 4
 
-space_invaders.reinforcement_learning_configuration.batch_mode = 'complete_episodes'
+# space_invaders.reinforcement_learning_configuration.batch_mode = 'complete_episodes'
 space_invaders.reinforcement_learning_configuration.train_batch_size = 16_000
-space_invaders.reinforcement_learning_configuration.minibatch_size = 256
+space_invaders.reinforcement_learning_configuration.minibatch_size = 512
 space_invaders.reinforcement_learning_configuration.lambda_gae = 0.95
 space_invaders.reinforcement_learning_configuration.kullback_leibler_coefficient = 0.5
 space_invaders.reinforcement_learning_configuration.clip_policy_parameter = 0.1
