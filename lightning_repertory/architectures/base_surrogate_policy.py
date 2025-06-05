@@ -99,58 +99,6 @@ class BaseSurrogatePolicy(pl.LightningModule):
     def _preprocess_input(self, x):
         return x
 
-    # def training_step(self, batch, batch_idx):
-    #     self.current_number_samples += batch[0].size(0)
-    #     x, y = batch
-    #
-    #     y_hat = self(x)
-    #     y = y.to(y_hat.device)
-    #     action_loss = self.prediction_loss_function(y_hat, y)
-    #
-    #     clustering_loss = 0.0
-    #     if self.use_clustering_loss and self.current_epoch > self.number_epochs_before_use_clustering_loss:
-    #         embeddings_in_clustering_space = self.get_embeddings_in_clustering_space()
-    #         # cluster_result = self.clustering_function(embeddings_in_clustering_space)
-    #         clustering_loss = self.clustering_loss(
-    #             embeddings=embeddings_in_clustering_space,
-    #             # **cluster_result,
-    #         )
-    #
-    #     if type(self.clustering_loss_coefficient) is Scheduler:
-    #         actual_clustering_loss_coefficient = self.clustering_loss_coefficient.step(self.current_epoch)
-    #     else:
-    #         actual_clustering_loss_coefficient = self.clustering_loss_coefficient
-    #
-    #     total_loss = self.action_loss_coefficient * action_loss + actual_clustering_loss_coefficient * clustering_loss
-    #
-    #     self.log('action_loss_train', action_loss, on_epoch=True)
-    #     self.log('clustering_loss_train', clustering_loss, on_epoch=True)
-    #     self.log('total_loss_train', total_loss, on_epoch=True)
-    #
-    #     return total_loss
-    #
-    # def validation_step(self, batch, batch_idx):
-    #     x, y = batch
-    #
-    #     y_hat = self(x)
-    #     y = y.to(y_hat.device)
-    #     action_loss = self.prediction_loss_function(y_hat, y)
-    #
-    #     clustering_loss = 0.0
-    #     if self.use_clustering_loss and self.current_epoch > self.number_epochs_before_use_clustering_loss:
-    #         embeddings_in_clustering_space = self.get_embeddings_in_clustering_space()
-    #         # cluster_result = self.clustering_function(embeddings_in_clustering_space)
-    #         clustering_loss = self.clustering_loss(
-    #             embeddings=embeddings_in_clustering_space,
-    #             # **cluster_result,
-    #         )
-    #
-    #     total_loss = self.action_loss_coefficient * action_loss + self.clustering_loss_coefficient * clustering_loss
-    #
-    #     self.log('action_loss_validation', action_loss, on_epoch=True)
-    #     self.log('clustering_loss_validation', clustering_loss, on_epoch=True)
-    #     self.log('total_loss_validation', total_loss, on_epoch=True)
-
     def training_step(self, batch, batch_idx):
         self.current_number_samples += batch[0].size(0)
         return self._common_step(batch, batch_idx, 'train')
@@ -162,18 +110,20 @@ class BaseSurrogatePolicy(pl.LightningModule):
         x, y = batch
 
         y_hat = self(x)
-        embeddings_in_clustering_space = self.get_embeddings_in_clustering_space()
 
         y = y.to(y_hat.device)
         action_loss = self.prediction_loss_function(y_hat, y)
 
         clustering_loss = 0.0
-        if self.use_clustering_loss and self.current_epoch >= self.number_epochs_before_use_clustering_loss:
-            # cluster_result = self.clustering_function(embeddings_in_clustering_space)
-            clustering_loss = self.clustering_loss(
-                embeddings=embeddings_in_clustering_space,
-                # **cluster_result,
-            )
+        if self.use_clustering_loss:
+            embeddings_in_clustering_space = self.get_embeddings_in_clustering_space()
+
+            if self.current_epoch >= self.number_epochs_before_use_clustering_loss:
+                # cluster_result = self.clustering_function(embeddings_in_clustering_space)
+                clustering_loss = self.clustering_loss(
+                    embeddings=embeddings_in_clustering_space,
+                    # **cluster_result,
+                )
 
         if type(self.clustering_loss_coefficient) is Scheduler:
             actual_clustering_loss_coefficient = self.clustering_loss_coefficient.step(self.current_epoch)
@@ -193,16 +143,6 @@ class BaseSurrogatePolicy(pl.LightningModule):
         return optimizer
 
     def projection_clustering_space(self, x):
-        # if self.use_clustering_loss:
-        #     self(x)
-        #     return self.get_embeddings_in_clustering_space()
-        # else:
-        #     self._hooks_initialisation()
-        #     # raise RuntimeError(
-        #     #     'Projection into the clustering space requires \'use_clustering_loss\' to be enabled. '
-        #     #     'Make sure this option is correctly set before calling this method.'
-        #     # )
-
         if not self.hooks_initialisation_done:
             self._hooks_initialisation()
 

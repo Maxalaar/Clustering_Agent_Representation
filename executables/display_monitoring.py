@@ -83,12 +83,7 @@ if __name__ == "__main__":
         'pytorch_lightning/-embedding_centroid_mean_epoch',
         'pytorch_lightning/-min_element_cluster_ratio_epoch',
         'pytorch_lightning/-max_element_cluster_ratio_epoch',
-        'pytorch_lightning/-min_distance_centroids_epoch',
-        'pytorch_lightning/-mean_distance_intra_cluster_epoch',
         'pytorch_lightning/-silhouette_score_epoch',
-        'pytorch_lightning/-average_distance_centroids_epoch',
-        'pytorch_lightning/-number_cluster_step',
-        'pytorch_lightning/-number_cluster_label_in_batch_epoch'
     ]
 
     list_sparse_autoencoder = [

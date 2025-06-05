@@ -1,6 +1,6 @@
 import argparse
 from pathlib import Path
-from typing import Optional
+from typing import Optional, List
 
 import numpy as np
 import pytorch_lightning as pl
@@ -15,6 +15,7 @@ from lightning_repertory.h5_data_module import H5DataModule
 from lightning_repertory.new_h5_data_module import NewH5DataModule
 from utilities.display_h5_file_information import display_h5_file_information
 from utilities.get_configuration_class import get_configuration_class
+from utilities.process_surrogate_policy_checkpoint_paths import process_surrogate_policy_checkpoint_paths
 
 
 def surrogate_policy_training(
@@ -53,17 +54,22 @@ def surrogate_policy_training(
 
         data_module.setup()
 
+        surrogate_policy_checkpoint_paths: List[Path] = [None] * surrogate_policy_training_configuration.number_surrogate_policies_to_train
+        if surrogate_policy_checkpoint_path is not None:
+            surrogate_policy_checkpoint_paths: List[Path] = process_surrogate_policy_checkpoint_paths(surrogate_policy_checkpoint_path)
+            if len(surrogate_policy_checkpoint_paths) < surrogate_policy_training_configuration.number_surrogate_policies_to_train:
+                raise ValueError('')
+
+        # Dans la boucle for policy_id...
         for policy_id in range(surrogate_policy_training_configuration.number_surrogate_policies_to_train):
             print(
                 f"Starting training of surrogate policy {policy_id + 1}/{surrogate_policy_training_configuration.number_surrogate_policies_to_train}")
 
+            # Création du modèle
             surrogate_policy = surrogate_policy_training_configuration.architecture_type(
                 input_shape=data_module.input_shape,
                 output_shape=data_module.output_shape,
                 learning_rate=surrogate_policy_training_configuration.learning_rate,
-                # use_clustering_loss=surrogate_policy_training_configuration.use_clustering_loss,
-                # clustering_function=surrogate_policy_training_configuration.clustering_function,
-                # clustering_function_configuration=surrogate_policy_training_configuration.clustering_function_configuration,
                 clustering_loss=surrogate_policy_training_configuration.clustering_loss,
                 number_epochs_before_use_clustering_loss=surrogate_policy_training_configuration.number_epochs_before_use_clustering_loss,
                 clustering_loss_configuration=surrogate_policy_training_configuration.clustering_loss_configuration,
@@ -72,6 +78,12 @@ def surrogate_policy_training(
                 clustering_loss_coefficient=surrogate_policy_training_configuration.clustering_loss_coefficient,
             )
 
+            # Chargement manuel du checkpoint si disponible
+            if surrogate_policy_checkpoint_paths[policy_id] is not None:
+                checkpoint = torch.load(surrogate_policy_checkpoint_paths[policy_id])
+                surrogate_policy.load_state_dict(checkpoint['state_dict'], strict=False)
+
+            # Configuration du logger et autres...
             logger = TensorBoardLogger(
                 save_dir=experimentation_configuration.surrogate_policy_storage_path,
                 prefix='pytorch_lightning/',
@@ -92,11 +104,11 @@ def surrogate_policy_training(
                 callbacks=[checkpoint_callback],
             )
 
+            # Entraînement sans spécifier ckpt_path
             trainer.fit(
                 model=surrogate_policy,
                 train_dataloaders=data_module.train_dataloader(),
                 val_dataloaders=data_module.validation_dataloader(),
-                ckpt_path=surrogate_policy_checkpoint_path,
             )
 
 
