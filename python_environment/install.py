@@ -72,6 +72,7 @@ if __name__ == '__main__':
         'pip install ale-py',
         'pip install minigrid',
         'pip install pytorch-metric-learning',
+        'pip install clustpy[full]',
         # 'pip install minihack',
 
         # 'conda install -c conda-forge pyopengl',
