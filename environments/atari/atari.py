@@ -6,7 +6,7 @@ import cv2  # Import OpenCV
 import time  # Pour contrôler le FPS
 from gymnasium.spaces import Box
 from gymnasium.wrappers import TransformReward
-from ray.rllib.env.wrappers.atari_wrappers import wrap_atari_for_new_api_stack, EpisodicLifeEnv
+from ray.rllib.env.wrappers.atari_wrappers import wrap_atari_for_new_api_stack, EpisodicLifeEnv, ClipRewardEnv, NoopResetEnv, WarpFrame
 
 from environments.apply_rgb_wrappers import apply_rgb_wrappers
 
@@ -37,7 +37,7 @@ class Atari(gym.Env):
 
         self.environment = apply_rgb_wrappers(self.environment, environment_configuration)
         self.environment = EpisodicLifeEnv(self.environment)
-        self.environment = TransformReward(self.environment, lambda r: r/10)
+        self.environment = TransformReward(self.environment, lambda r: environment_configuration.get('reward_scale_factor', 0.1) * r)
 
 
         # self.environment = wrap_atari_for_new_api_stack(
@@ -66,10 +66,42 @@ class Atari(gym.Env):
         return observation, reward, done, truncated, information
 
     def _display_observation(self, observation):
-        observation = np.transpose(observation, (2, 1, 0))
-        observation = np.mean(observation, axis=2, keepdims=True)
-        observation = self._scale_observation(observation)
-        cv2.imshow('Observation', observation)
+        C, H, W = observation.shape
+
+        # Normalize each channel independently to [0, 255]
+        if observation.dtype != np.uint8:
+            observation = 255 * observation
+            observation = observation.astype(np.uint8)
+
+        # Create grid layout
+        n_cols = min(3, C)  # Maximum 3 columns
+        n_rows = (C + n_cols - 1) // n_cols
+
+        # Create grid with visible borders (white separator)
+        border = 2
+        grid = np.full((
+            n_rows * (H + border) - border,
+            n_cols * (W + border) - border,
+        ), 255, dtype=np.uint8)  # White background for borders
+
+        # Place each channel in the grid
+        for i in range(C):
+            row = i // n_cols
+            col = i % n_cols
+            y = row * (H + border)
+            x = col * (W + border)
+            grid[y:y + H, x:x + W] = observation[i]
+
+        # Apply scaling
+        scale_factor = self.debug_scale_factor
+        if scale_factor != 1:
+            new_width = int(grid.shape[1] * scale_factor)
+            new_height = int(grid.shape[0] * scale_factor)
+            grid = cv2.resize(grid, (new_width, new_height),
+                              interpolation=cv2.INTER_NEAREST)
+
+        # Display with window title
+        cv2.imshow(f'Observation: {self.game_name} ({C} channels)', grid)
         cv2.waitKey(int(1000 / self.debug_fps))
 
     def _scale_observation(self, obs):

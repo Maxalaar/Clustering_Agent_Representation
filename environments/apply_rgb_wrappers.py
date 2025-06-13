@@ -37,10 +37,12 @@ def apply_rgb_wrappers(env, env_config):
     # Convert to float32
     env = DtypeObservation(env, dtype=np.float32)
 
-    # # Normalize to [-1, 1]
+    # # Normalize to [0, 1]
     min_obs = np.full(env.observation_space.shape, 0, dtype=np.float32)
     max_obs = np.full(env.observation_space.shape, 1, dtype=np.float32)
     env = RescaleObservation(env, min_obs=min_obs, max_obs=max_obs)
+
+    # env = TransformObservation(env, lambda obs: obs/255, Box(low=0.0, high=1.0, shape=env.observation_space.shape, dtype=np.float32))
 
     # Merge RGB frames if not grayscale
     if not convert_to_grayscale:
