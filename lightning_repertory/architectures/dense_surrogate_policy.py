@@ -16,6 +16,7 @@ class DenseSurrogatePolicy(BaseSurrogatePolicy):
             input_shape,
             output_shape,
             configuration_hidden_layers: Optional[List[int]] = None,
+            configuration_layer_normalizations: Optional[List[bool]] = None,
             activation_function_class: nn.Module = nn.LeakyReLU,
             learning_rate: float = 1e-4,
             # use_clustering_loss: bool = False,
@@ -27,13 +28,17 @@ class DenseSurrogatePolicy(BaseSurrogatePolicy):
             indexes_latent_space_to_clusterize: Optional[List[int]] = None,
             action_loss_coefficient: float = 1.0,
             clustering_loss_coefficient: float = 1.0,
+            dropout=None,
     ):
         if configuration_hidden_layers is None:
             configuration_hidden_layers = [64, 64]
 
+        self.configuration_layer_normalizations = configuration_layer_normalizations
+
         self.input_size = np.prod(input_shape)
         self.output_size = np.prod(output_shape)
         self.configuration_hidden_layers = configuration_hidden_layers
+        self.dropout = dropout
 
         super().__init__(
             input_shape=input_shape,
@@ -55,8 +60,10 @@ class DenseSurrogatePolicy(BaseSurrogatePolicy):
         return create_dense_architecture(
             input_dimension=self.input_size,
             configuration_hidden_layers=self.configuration_hidden_layers,
+            configuration_layer_normalizations=self.configuration_layer_normalizations,
             output_dimension=self.output_size,
             activation_function_class=self.activation_function_class,
+            dropout=self.dropout,
         )
 
     def _preprocess_input(self, x):

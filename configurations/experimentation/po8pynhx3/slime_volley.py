@@ -41,45 +41,13 @@ slime_volley.trajectory_dataset_with_rending_generation_configuration.number_ite
 slime_volley.trajectory_dataset_with_rending_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 100
 
 # Surrogate Policy Training
-# slime_volley.surrogate_policy_training_configuration.training_name = 'new_architecture_0.0005_clusterization_loss'
-# slime_volley.surrogate_policy_training_configuration.clustering_loss_coefficient = 0.0005
-# slime_volley.surrogate_policy_training_configuration.architecture_configuration = {
-#     'configuration_hidden_layers': [64, 64],
-#     'indexes_latent_space_to_clusterize': [1, 3],
-# }
-# slime_volley.surrogate_policy_training_configuration.clustering_function_configuration.update({
-#     'number_clusters': 4,
-# })
-# slime_volley.surrogate_policy_training_configuration.clustering_loss_configuration.update({
-#     'number_centroids_repulsion': 1,
-# })
+slime_volley.surrogate_policy_training_configuration.number_surrogate_policies_to_train = 3
+slime_volley.surrogate_policy_training_configuration.maximum_training_time_by_policy = timedelta(minutes=20)
+slime_volley.surrogate_policy_training_configuration.model_checkpoint_time_interval = timedelta(minutes=2)
+slime_volley.surrogate_policy_training_configuration.architecture_configuration = {
+    'configuration_hidden_layers': [32, 128, 16, 128, 32],
+    'indexes_latent_space_to_clusterize': [5, ],
+}
 
-
-# slime_volley.surrogate_policy_training_configuration.training_name = '0.0005_clusterization_loss'
-# slime_volley.surrogate_policy_training_configuration.clustering_loss_coefficient = 0.0005
-# slime_volley.surrogate_policy_training_configuration.clustering_function_configuration.update({
-#     'number_clusters': 4,
-# })
-# slime_volley.surrogate_policy_training_configuration.clustering_loss_configuration.update({
-#     'number_centroids_repulsion': 1,
-# })
-
-# slime_volley.surrogate_policy_training_configuration.training_name = '4_cluster_2_repulsion_0.05_clusterization_loss'
-# slime_volley.surrogate_policy_training_configuration.clustering_loss_coefficient = 0.05
-# slime_volley.surrogate_policy_training_configuration.clustering_function_configuration.update({
-#     'number_clusters': 8,
-# })
-# slime_volley.surrogate_policy_training_configuration.clustering_loss_configuration.update({
-#     'number_centroids_repulsion': 2,
-# })
-
-slime_volley.surrogate_policy_training_configuration.training_name = 'mass_0.0005_clusterization_loss'
-slime_volley.surrogate_policy_training_configuration.clustering_loss_coefficient = 0.0005
-slime_volley.surrogate_policy_training_configuration.clustering_function_configuration.update({
-    'number_clusters': 4,
-})
-slime_volley.surrogate_policy_training_configuration.clustering_loss_configuration.update({
-    'number_centroids_repulsion': 1,
-})
-slime_volley.surrogate_policy_training_configuration.number_surrogate_policies_to_train = 5
-slime_volley.surrogate_policy_training_configuration.maximum_training_time_by_policy = timedelta(hours=2, minutes=0)
+# Latent Space Analysis
+slime_volley.latent_space_analysis_configuration.no_clustering_loss_number_clusters = 4

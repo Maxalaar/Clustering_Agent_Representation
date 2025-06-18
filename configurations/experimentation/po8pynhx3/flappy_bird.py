@@ -83,47 +83,4 @@ flappy_bird.surrogate_policy_evaluation_configuration.number_environment_runners
 flappy_bird.surrogate_policy_evaluation_configuration.number_gpus_per_environment_runners = 0.1
 
 # Latent Space Analysis
-flappy_bird.latent_space_analysis_configuration.no_clustering_loss_number_clusters = 2
-
-
-
-
-
-
-
-
-
-
-# flappy_bird.surrogate_policy_training_configuration.training_name = 'new_architecture_1.0_clusterization_loss_2_cluster_1_repulsion'
-# flappy_bird.surrogate_policy_training_configuration.clustering_loss_coefficient = 1.0
-# flappy_bird.surrogate_policy_training_configuration.architecture_configuration = {
-#     'configuration_hidden_layers': [64, 64],
-#     'indexes_latent_space_to_clusterize': [1, 3],
-# }
-# flappy_bird.surrogate_policy_training_configuration.clustering_function_configuration.update({
-#     'number_clusters': 2,
-# })
-# flappy_bird.surrogate_policy_training_configuration.clustering_loss_configuration.update({
-#     'number_centroids_repulsion': 1,
-# })
-
-# flappy_bird.surrogate_policy_training_configuration.training_name = '4_cluster_2_repulsion_0.05_clusterization_loss'
-# flappy_bird.surrogate_policy_training_configuration.clustering_loss_coefficient = 0.05
-# flappy_bird.surrogate_policy_training_configuration.clustering_function_configuration.update({
-#     'number_clusters': 4,
-# })
-# flappy_bird.surrogate_policy_training_configuration.clustering_loss_configuration.update({
-#     'number_centroids_repulsion': 2,
-# })
-
-# flappy_bird.surrogate_policy_training_configuration.training_name = 'mass_no_clustering_loss'
-# flappy_bird.surrogate_policy_training_configuration.clustering_loss_coefficient = 0
-# flappy_bird.surrogate_policy_training_configuration.use_clustering_loss = False
-# flappy_bird.surrogate_policy_training_configuration.clustering_function_configuration.update({
-#     'number_clusters': 4,
-# })
-# flappy_bird.surrogate_policy_training_configuration.clustering_loss_configuration.update({
-#     'number_centroids_repulsion': 2,
-# })
-# flappy_bird.surrogate_policy_training_configuration.number_surrogate_policies_to_train = 3
-# flappy_bird.surrogate_policy_training_configuration.maximum_training_time_by_policy = timedelta(minutes=30)
+flappy_bird.latent_space_analysis_configuration.no_clustering_loss_number_clusters = 6

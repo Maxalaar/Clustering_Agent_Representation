@@ -121,9 +121,12 @@ class BaseSurrogatePolicy(pl.LightningModule):
             if self.current_epoch >= self.number_epochs_before_use_clustering_loss:
                 # cluster_result = self.clustering_function(embeddings_in_clustering_space)
                 clustering_loss = self.clustering_loss(
+                    surrogate_policy=self,
                     embeddings=embeddings_in_clustering_space,
                     # **cluster_result,
                 )
+                if clustering_loss == 0.0:
+                    action_loss = torch.tensor(0., device='cuda:0', requires_grad=True)
 
         if type(self.clustering_loss_coefficient) is Scheduler:
             actual_clustering_loss_coefficient = self.clustering_loss_coefficient.step(self.current_epoch)

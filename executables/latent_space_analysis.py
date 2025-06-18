@@ -10,6 +10,7 @@ from ray.tune.registry import _Registry
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
 from environments.register_environments import register_environments
+from temporary.state_coloring import state_coloring
 
 from utilities.get_configuration_class import get_configuration_class
 from utilities.get_last_directory_name import get_last_directory_name
@@ -119,39 +120,43 @@ def latent_space_analysis(
             )
         )
         surrogate_policies_cluster_labels.append(cluster_labels)
+
         latent_space_projection_2d(
             embeddings=embeddings,
             cluster_labels=cluster_labels,
+            # cluster_labels=actions,
+            # cluster_labels=state_coloring(observations),
             save_path=latent_space_analysis_storage_path,
             number_data=experimentation_configuration.latent_space_analysis_configuration.number_data_projection_2d,
         )
-        observations_cluster_accuracies.append(
-            train_observations_clusters_decision_tree(
-                observations=observations,
-                cluster_labels=cluster_labels,
-                feature_names=getattr(environment, 'observation_labels', None),
-                save_path=latent_space_analysis_storage_path,
-                tree_max_depth_observations_to_all_clusters=experimentation_configuration.latent_space_analysis_configuration.tree_max_depth_observations_to_all_clusters,
-                tree_max_depth_observations_to_cluster=experimentation_configuration.latent_space_analysis_configuration.tree_max_depth_observations_to_cluster,
-            )
-        )
 
-        distribution_actions_by_cluster(
-            observations=observations,
-            cluster_labels=cluster_labels,
-            actions=actions,
-            save_path=latent_space_analysis_storage_path,
-            class_names=getattr(environment, 'action_labels', None),
-        )
-        train_observations_actions_decision_tree(
-            observations=observations,
-            actions=actions,
-            cluster_labels=cluster_labels,
-            feature_names=getattr(environment, 'observation_labels', None),
-            class_names=getattr(environment, 'action_labels', None),
-            save_path=latent_space_analysis_storage_path,
-            tree_max_depth_observations_to_actions=experimentation_configuration.latent_space_analysis_configuration.tree_max_depth_observations_to_actions,
-        )
+        # observations_cluster_accuracies.append(
+        #     train_observations_clusters_decision_tree(
+        #         observations=observations,
+        #         cluster_labels=cluster_labels,
+        #         feature_names=getattr(environment, 'observation_labels', None),
+        #         save_path=latent_space_analysis_storage_path,
+        #         tree_max_depth_observations_to_all_clusters=experimentation_configuration.latent_space_analysis_configuration.tree_max_depth_observations_to_all_clusters,
+        #         tree_max_depth_observations_to_cluster=experimentation_configuration.latent_space_analysis_configuration.tree_max_depth_observations_to_cluster,
+        #     )
+        # )
+
+        # distribution_actions_by_cluster(
+        #     observations=observations,
+        #     cluster_labels=cluster_labels,
+        #     actions=actions,
+        #     save_path=latent_space_analysis_storage_path,
+        #     class_names=getattr(environment, 'action_labels', None),
+        # )
+        # train_observations_actions_decision_tree(
+        #     observations=observations,
+        #     actions=actions,
+        #     cluster_labels=cluster_labels,
+        #     feature_names=getattr(environment, 'observation_labels', None),
+        #     class_names=getattr(environment, 'action_labels', None),
+        #     save_path=latent_space_analysis_storage_path,
+        #     tree_max_depth_observations_to_actions=experimentation_configuration.latent_space_analysis_configuration.tree_max_depth_observations_to_actions,
+        # )
 
         representation_clusters(
             embeddings=embeddings_with_rending,

@@ -28,7 +28,7 @@ from utilities.neural_network_visualizer import NeuralNetworkVisualizer
 if __name__ == "__main__":
     pygame.init()
     clock = pygame.time.Clock()
-    FPS = 50
+    FPS = 20
 
     root = tk.Tk()
     root.withdraw()
@@ -37,7 +37,7 @@ if __name__ == "__main__":
     left_agent_manual = False
     right_agent_manual = False
     use_neural_network_visualisation = True
-    use_latent_space_2d_visualisation = True
+    use_latent_space_2d_visualisation = False
     neural_network_visualizer: Optional[NeuralNetworkVisualizer] = None
     latent_space_2d_visualizer: Optional[LatentSpace2DVisualizer] = None
 

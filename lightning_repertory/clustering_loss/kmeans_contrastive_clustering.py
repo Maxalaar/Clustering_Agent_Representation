@@ -8,6 +8,8 @@ from pytorch_metric_learning.losses import SupConLoss
 from pytorch_metric_learning import losses, miners
 import torch.nn.functional as F
 
+from lightning_repertory.architectures.base_surrogate_policy import BaseSurrogatePolicy
+
 
 class KmeansContrastiveClustering(nn.Module):
     def __init__(
@@ -37,7 +39,7 @@ class KmeansContrastiveClustering(nn.Module):
         # self.miner = miners.MultiSimilarityMiner(epsilon=0.1)
         # self.miner = miners.TripletMarginMiner(margin=0.2, type_of_triplets="hard")
 
-    def forward(self, embeddings: torch.Tensor):
+    def forward(self, embeddings: torch.Tensor, surrogate_policy: BaseSurrogatePolicy = None):
         self.buffer_update(embeddings)
 
         cluster_labels, centroids = self.get_cluster_labels_centroids(embeddings.detach())
@@ -65,19 +67,15 @@ class KmeansContrastiveClustering(nn.Module):
         # Concaténer les embeddings de votre buffer
         all_embeddings = torch.cat(list(self.embedding_buffer), dim=0)
 
-        # Normaliser les embeddings pour qu'ils aient une norme L2 unitaire
-        all_embeddings_normalized = F.normalize(all_embeddings, p=2, dim=1)
-        embeddings_normalized = F.normalize(embeddings, p=2, dim=1)
-
         # Appliquer KMeans sur les embeddings normalisés
         kmeans = KMeans(n_clusters=self.number_clusters, random_state=42)
-        kmeans.fit(all_embeddings_normalized)
+        kmeans.fit(all_embeddings)
 
         # Convertir les centres des clusters en tenseurs PyTorch
         centroids = torch.tensor(kmeans.cluster_centers_)
 
         # Prédire les labels des clusters pour les nouveaux embeddings
-        cluster_labels = torch.tensor(kmeans.predict(embeddings_normalized))
+        cluster_labels = torch.tensor(kmeans.predict(embeddings))
 
         return cluster_labels, centroids
 
