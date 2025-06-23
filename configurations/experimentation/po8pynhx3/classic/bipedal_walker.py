@@ -2,20 +2,20 @@ from datetime import timedelta
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
 from configurations.structure.surrogate_policy_training_configuration import SurrogatePolicyTrainingConfiguration
 
-multi_bipedal_walker = ExperimentationConfiguration(
-    experimentation_name='multi/bipedal_walker',
+bipedal_walker = ExperimentationConfiguration(
+    experimentation_name='bipedal_walker',
     environment_name='BipedalWalkerRllib',
 )
 
 # Ray
-multi_bipedal_walker.ray_local_mode = False
+bipedal_walker.ray_local_mode = False
 
 # Surrogate Policy Training
 surrogate_policy_training_configurations = []
 for number_cluster in [2, 3, 4, 5, 6]:
     surrogate_policy_training_configuration = SurrogatePolicyTrainingConfiguration()
     surrogate_policy_training_configuration.clustering_loss_coefficient = 0.1
-    surrogate_policy_training_configuration.clustering_loss_configuration.update({
+    surrogate_policy_training_configuration.clustering_module_configuration.update({
         'number_centroids_repulsion': 2,
     })
     surrogate_policy_training_configuration.learning_rate = 1e-4
@@ -28,4 +28,4 @@ for number_cluster in [2, 3, 4, 5, 6]:
 
     surrogate_policy_training_configurations.append(surrogate_policy_training_configuration)
 
-multi_bipedal_walker.surrogate_policy_training_configuration = surrogate_policy_training_configurations
+bipedal_walker.surrogate_policy_training_configuration = surrogate_policy_training_configurations

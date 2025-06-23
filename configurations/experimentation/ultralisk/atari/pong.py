@@ -65,7 +65,7 @@ pong.surrogate_policy_training_configuration.architecture_configuration = {
 pong.surrogate_policy_training_configuration.clustering_function_configuration.update({
     'number_clusters': 4,
 })
-pong.surrogate_policy_training_configuration.clustering_loss_configuration.update({
+pong.surrogate_policy_training_configuration.clustering_module_configuration.update({
     'number_centroids_repulsion': 3,
 })
 pong.surrogate_policy_training_configuration.use_clustering_loss = False

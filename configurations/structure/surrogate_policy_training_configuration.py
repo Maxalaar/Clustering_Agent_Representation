@@ -1,14 +1,12 @@
 from datetime import timedelta
 from pathlib import Path
-from typing import Optional, Union
+from typing import Union
 
 import yaml
 
 from lightning_repertory.architectures.base_surrogate_policy import BaseSurrogatePolicy
 from lightning_repertory.architectures.dense_surrogate_policy import DenseSurrogatePolicy
-from lightning_repertory.clustering_function.kmeans import Kmeans
-from lightning_repertory.clustering_loss.distance_centroid_loss import DistanceCentroidLoss
-from lightning_repertory.scheduler import Scheduler
+from legacy.scheduler import Scheduler
 
 
 class SurrogatePolicyTrainingConfiguration:
@@ -16,33 +14,17 @@ class SurrogatePolicyTrainingConfiguration:
         self.training_name: str = 'base'
         self.architecture_type: BaseSurrogatePolicy = DenseSurrogatePolicy
         self.architecture_configuration: dict = {
-            'configuration_hidden_layers': [128, 64, 32, 32, 64, 128],
-            'indexes_latent_space_to_clusterize': [5, 7],
+            'configuration_hidden_layers': [128, 128],
+            'indexes_latent_space_to_clusterize': [],
         }
         self.learning_rate: float = 1e-4
-        self.batch_size: int = 20_000
-        # self.use_clustering_loss = False
-        # self.clustering_function = Kmeans
-        # self.clustering_function_configuration: dict = {
-        #     'number_clusters': 4,
-        #     'number_points_for_silhouette_score': 1_000,
-        #     'memory_size': 100_000,
-        # }
-        # self.clustering_loss = DistanceCentroidLoss
-        # self.clustering_loss_configuration: dict = {
-        #     'margin_between_clusters': 10.0,
-        #     'number_centroids_repulsion': 1,
-        # }
-        self.clustering_loss = None
-        self.number_epochs_before_use_clustering_loss: int = 0
-        self.clustering_loss_configuration: dict = {}
+        self.batch_size: int = 1024
+        self.clustering_module = None
+        self.clustering_module_configuration: dict = {}
         self.action_loss_coefficient: float = 1.0
         self.clustering_loss_coefficient: Union[float, Scheduler] = 1.0
 
-        self.number_mini_chunks: int = 2
-        self.mini_chunk_size: int = 100_000
         self.data_loader_number_workers: int = 2
-
         self.model_checkpoint_time_interval = timedelta(minutes=10)
         self.evaluation_every_n_epoch = 10
 

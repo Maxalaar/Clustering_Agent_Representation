@@ -29,7 +29,7 @@ def create_dense_architecture(
                 if configuration_layer_normalizations[i]:
                     layers.append(NormalizationLayer())
 
-            if dropout and i < len(configuration_hidden_layers) - 1:
+            if dropout and i < len(configuration_hidden_layers):
                 layers.append(nn.Dropout(p=0.2))
 
             current_input = hidden_size

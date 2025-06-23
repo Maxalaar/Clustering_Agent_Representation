@@ -1,11 +1,7 @@
 from datetime import timedelta
 
-from torch.nn import LeakyReLU
-
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
-from lightning_repertory.clustering_loss.deep_embedding_clustering import DeepEmbeddingClustering
-from lightning_repertory.clustering_loss.kmeans_contrastive_clustering import KmeansContrastiveClustering
-from lightning_repertory.clustering_loss.soft_assignment_clustering import SoftAssignmentClustering
+from legacy.clustering_loss.deep_embedding_clustering import DeepEmbeddingClustering
 from rllib_repertory.architectures.dense_ppo import DensePPO
 
 flappy_bird = ExperimentationConfiguration(
@@ -62,13 +58,13 @@ flappy_bird.surrogate_policy_training_configuration.architecture_configuration =
 }
 # flappy_bird.surrogate_policy_training_configuration.training_name = 'no_clustering_loss_v3'
 flappy_bird.surrogate_policy_training_configuration.training_name = '2_clusters_v1'
-flappy_bird.surrogate_policy_training_configuration.clustering_loss = DeepEmbeddingClustering
-# flappy_bird.surrogate_policy_training_configuration.clustering_loss = SoftAssignmentClustering
-# flappy_bird.surrogate_policy_training_configuration.clustering_loss = KmeansContrastiveClustering
-flappy_bird.surrogate_policy_training_configuration.number_epochs_before_use_clustering_loss = 200
+flappy_bird.surrogate_policy_training_configuration.clustering_module = DeepEmbeddingClustering
+# flappy_bird.surrogate_policy_training_configuration.clustering_module = SoftAssignmentClustering
+# flappy_bird.surrogate_policy_training_configuration.clustering_module = KmeansContrastiveClustering
+flappy_bird.surrogate_policy_training_configuration.number_epochs_before_use_clustering_module = 200
 flappy_bird.surrogate_policy_training_configuration.clustering_loss_coefficient = 1.0
 flappy_bird.surrogate_policy_training_configuration.batch_size = 1024 * 4
-flappy_bird.surrogate_policy_training_configuration.clustering_loss_configuration = {
+flappy_bird.surrogate_policy_training_configuration.clustering_module_configuration = {
     'number_clusters': 2,
     # 'max_buffer_size': 1024 * 30,
     # 'max_buffer_size': 1024,

@@ -18,7 +18,7 @@ def create_latent_space_analysis_directories(surrogate_policy_checkpoint_paths: 
         os.makedirs(latent_space_analysis_storage_path, exist_ok=True)
         latent_space_analysis_storage_paths.append(latent_space_analysis_storage_path)
 
-        # message = 'Surrogate policy checkpoint path: ' + str(surrogate_policy_checkpoint_path) + '\n'
+        # message = 'Surrogate policy checkpoint path: ' + str(surrogate_policy_checkpoint_path) + '\number_datas'
         # print(message)
         #
         # with open(latent_space_analysis_storage_path / 'information.txt', 'a') as file:

@@ -55,7 +55,7 @@ class H5MiniChunkDataset(Dataset):
         self.number_call_current_chunk = 0
 
     def load_data(self, data_number: int):
-        """Charge n données et les retourne sous forme de liste."""
+        """Charge number_datas données et les retourne sous forme de liste."""
         mini_chunks = [[] for _ in range(len(self.datasets))]
         loaded_data = 0
 

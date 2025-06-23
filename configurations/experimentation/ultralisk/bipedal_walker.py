@@ -63,7 +63,7 @@ bipedal_walker.reinforcement_learning_configuration.clip_policy_parameter = 0.02
 #     'memory_size': 100_000,
 # })
 # bipedal_walker.surrogate_policy_training_configuration.batch_size = 5_000
-# bipedal_walker.surrogate_policy_training_configuration.clustering_loss_configuration.update({
+# bipedal_walker.surrogate_policy_training_configuration.clustering_module_configuration.update({
 #     'margin_between_clusters': 10.0,
 # })
 

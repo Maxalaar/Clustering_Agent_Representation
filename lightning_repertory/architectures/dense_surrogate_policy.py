@@ -7,6 +7,7 @@ from torch import nn
 from torch.optim import Adam
 
 from lightning_repertory.architectures.base_surrogate_policy import BaseSurrogatePolicy
+from lightning_repertory.h5_data_module import H5DataModule
 from utilities.create_dense_architecture import create_dense_architecture
 
 
@@ -15,16 +16,13 @@ class DenseSurrogatePolicy(BaseSurrogatePolicy):
             self,
             input_shape,
             output_shape,
+            data_module: H5DataModule,
             configuration_hidden_layers: Optional[List[int]] = None,
             configuration_layer_normalizations: Optional[List[bool]] = None,
             activation_function_class: nn.Module = nn.LeakyReLU,
             learning_rate: float = 1e-4,
-            # use_clustering_loss: bool = False,
-            # clustering_function=None,
-            # clustering_function_configuration: Dict = {},
-            clustering_loss: Optional[nn.Module] = None,
-            number_epochs_before_use_clustering_loss: int = 0,
-            clustering_loss_configuration: Dict = {},
+            clustering_module: Optional[nn.Module] = None,
+            clustering_module_configuration: Dict = {},
             indexes_latent_space_to_clusterize: Optional[List[int]] = None,
             action_loss_coefficient: float = 1.0,
             clustering_loss_coefficient: float = 1.0,
@@ -37,20 +35,18 @@ class DenseSurrogatePolicy(BaseSurrogatePolicy):
 
         self.input_size = np.prod(input_shape)
         self.output_size = np.prod(output_shape)
+
         self.configuration_hidden_layers = configuration_hidden_layers
         self.dropout = dropout
 
         super().__init__(
             input_shape=input_shape,
             output_shape=output_shape,
+            data_module=data_module,
             activation_function_class=activation_function_class,
             learning_rate=learning_rate,
-            # use_clustering_loss=use_clustering_loss,
-            # clustering_function=clustering_function,
-            # clustering_function_configuration=clustering_function_configuration,
-            clustering_loss=clustering_loss,
-            number_epochs_before_use_clustering_loss=number_epochs_before_use_clustering_loss,
-            clustering_loss_configuration=clustering_loss_configuration,
+            clustering_module=clustering_module,
+            clustering_module_configuration=clustering_module_configuration,
             indexes_latent_space_to_clusterize=indexes_latent_space_to_clusterize,
             action_loss_coefficient=action_loss_coefficient,
             clustering_loss_coefficient=clustering_loss_coefficient,

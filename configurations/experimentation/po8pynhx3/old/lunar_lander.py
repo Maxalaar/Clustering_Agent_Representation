@@ -1,8 +1,6 @@
 from datetime import timedelta
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
-from lightning_repertory.clustering_loss.deep_embedding_clustering import DeepEmbeddingClustering
-from lightning_repertory.scheduler import Scheduler
 
 lunar_lander = ExperimentationConfiguration(
     experimentation_name='lunar_lander',
@@ -50,11 +48,11 @@ lunar_lander.surrogate_policy_training_configuration.architecture_configuration 
     'configuration_hidden_layers': [32, 128, 16, 128, 32],
     'indexes_latent_space_to_clusterize': [5,],
 }
-# lunar_lander.surrogate_policy_training_configuration.clustering_loss = DeepEmbeddingClustering
-# lunar_lander.surrogate_policy_training_configuration.number_epochs_before_use_clustering_loss = 200
+# lunar_lander.surrogate_policy_training_configuration.clustering_module = DeepEmbeddingClustering
+# lunar_lander.surrogate_policy_training_configuration.number_epochs_before_use_clustering_module = 200
 # lunar_lander.surrogate_policy_training_configuration.clustering_loss_coefficient = 1.0
 # lunar_lander.surrogate_policy_training_configuration.batch_size = 1024 * 4
-# lunar_lander.surrogate_policy_training_configuration.clustering_loss_configuration = {
+# lunar_lander.surrogate_policy_training_configuration.clustering_module_configuration = {
 #     'number_clusters': 2,
 #     'max_buffer_size': 1_000_000,
 # }

@@ -51,7 +51,7 @@ class KmeansContrastiveClustering(nn.Module):
         clustering_loss = self.contrastive_loss(embeddings, cluster_labels)
 
         # hard_triplets = self.miner(embeddings, cluster_labels)
-        # clustering_loss = self.contrastive_loss(embeddings, cluster_labels, hard_triplets)
+        # clustering_module = self.contrastive_loss(embeddings, cluster_labels, hard_triplets)
 
         return clustering_loss
 

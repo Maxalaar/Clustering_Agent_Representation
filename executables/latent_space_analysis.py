@@ -72,25 +72,7 @@ def latent_space_analysis(
         device=device,
     )
 
-    # observations, embeddings, actions = get_data(
-    #     dataset_names=['observations', 'actor_layers.3_SiLU()', 'actions'],
-    #     data_number=experimentation_configuration.latent_space_analysis_configuration.number_data,
-    #     trajectory_dataset_file_path=trajectory_dataset_path,
-    #     device=device,
-    # )
-    #
-    #
-    # observations_with_rending, embeddings_with_rending, actions_with_rending, renderings = get_data(
-    #     dataset_names=['observations', 'actor_layers.3_SiLU()', 'actions', 'renderings',],
-    #     data_number=experimentation_configuration.latent_space_analysis_configuration.number_data_with_rending,
-    #     trajectory_dataset_file_path=trajectory_dataset_with_rending_path,
-    #     device=device,
-    # )
-
     for latent_space_analysis_storage_path, surrogate_policy in zip(latent_space_analysis_storage_paths, surrogate_policies):
-        # embeddings = observations
-        # embeddings_with_rending = observations_with_rending
-
         embeddings = projection_clustered_latent_space(
             observations=observations,
             surrogate_policy=surrogate_policy,
@@ -101,10 +83,10 @@ def latent_space_analysis(
             surrogate_policy=surrogate_policy,
         )
 
-        if surrogate_policy.clustering_loss is not None :
-            number_clusters = surrogate_policy.clustering_loss.number_clusters
+        if surrogate_policy.clustering_module is not None :
+            number_clusters = surrogate_policy.clustering_module.number_clusters
         else:
-            number_clusters = experimentation_configuration.latent_space_analysis_configuration.no_clustering_loss_number_clusters
+            number_clusters = experimentation_configuration.latent_space_analysis_configuration.no_clustering_module_number_clusters
 
         cluster_labels, clustering_function = clustering_in_latent_space(
             embeddings=embeddings,

@@ -49,7 +49,7 @@ bipedal_walker.surrogate_policy_training_configuration.use_clustering_loss = Fal
 bipedal_walker.surrogate_policy_training_configuration.clustering_function_configuration.update({
     'number_clusters': 4,
 })
-bipedal_walker.surrogate_policy_training_configuration.clustering_loss_configuration.update({
+bipedal_walker.surrogate_policy_training_configuration.clustering_module_configuration.update({
     'number_centroids_repulsion': 2,
 })
 bipedal_walker.surrogate_policy_training_configuration.number_surrogate_policies_to_train = 3

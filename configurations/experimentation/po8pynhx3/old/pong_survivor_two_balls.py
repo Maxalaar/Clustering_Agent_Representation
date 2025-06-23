@@ -2,10 +2,7 @@ from datetime import timedelta
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
 from environments.pong_survivor.configurations import classic_two_balls
-from lightning_repertory.clustering_loss.deep_embedding_clustering import DeepEmbeddingClustering
-from lightning_repertory.clustering_loss.hard_assignment_clustering import HardAssignmentClustering
-from lightning_repertory.clustering_loss.soft_assignment_clustering import SoftAssignmentClustering
-from lightning_repertory.scheduler import Scheduler
+from legacy.clustering_loss.soft_assignment_clustering import SoftAssignmentClustering
 from rllib_repertory.architectures.dense_ppo import DensePPO
 
 pong_survivor_two_balls = ExperimentationConfiguration(
@@ -53,7 +50,7 @@ pong_survivor_two_balls.trajectory_dataset_with_rending_generation_configuration
 # pong_survivor_two_balls.surrogate_policy_training_configuration.clustering_function_configuration.update({
 #     'number_clusters': 4,
 # })
-# pong_survivor_two_balls.surrogate_policy_training_configuration.clustering_loss_configuration.update({
+# pong_survivor_two_balls.surrogate_policy_training_configuration.clustering_module_configuration.update({
 #     'number_centroids_repulsion': 1,
 # })
 
@@ -69,23 +66,23 @@ pong_survivor_two_balls.surrogate_policy_training_configuration.architecture_con
 # pong_survivor_two_balls.surrogate_policy_training_configuration.action_loss_coefficient = 1.0
 # # --surrogate_policy_checkpoint_path experiments/pong_survivor_two_balls/surrogate_policy/no_clustering_loss
 #
-# pong_survivor_two_balls.surrogate_policy_training_configuration.clustering_loss = DeepEmbeddingClustering
+# pong_survivor_two_balls.surrogate_policy_training_configuration.clustering_module = DeepEmbeddingClustering
 # pong_survivor_two_balls.surrogate_policy_training_configuration.clustering_loss_coefficient = 10.0
-# pong_survivor_two_balls.surrogate_policy_training_configuration.number_epochs_before_use_clustering_loss = 0
-# pong_survivor_two_balls.surrogate_policy_training_configuration.clustering_loss_configuration = {
+# pong_survivor_two_balls.surrogate_policy_training_configuration.number_epochs_before_use_clustering_module = 0
+# pong_survivor_two_balls.surrogate_policy_training_configuration.clustering_module_configuration = {
 #     'number_clusters': 4,
 #     'max_buffer_size': 1_000_000,
 #     'alpha': 1.0,
 #     'target_distribution_power': 4,
 # }
 
-pong_survivor_two_balls.surrogate_policy_training_configuration.clustering_loss = SoftAssignmentClustering
-# pong_survivor_two_balls.surrogate_policy_training_configuration.clustering_loss = DeepEmbeddingClustering
-# pong_survivor_two_balls.surrogate_policy_training_configuration.clustering_loss = HardAssignmentClustering
+pong_survivor_two_balls.surrogate_policy_training_configuration.clustering_module = SoftAssignmentClustering
+# pong_survivor_two_balls.surrogate_policy_training_configuration.clustering_module = DeepEmbeddingClustering
+# pong_survivor_two_balls.surrogate_policy_training_configuration.clustering_module = HardAssignmentClustering
 pong_survivor_two_balls.surrogate_policy_training_configuration.action_loss_coefficient = 1.0
 pong_survivor_two_balls.surrogate_policy_training_configuration.clustering_loss_coefficient = 10.0
-pong_survivor_two_balls.surrogate_policy_training_configuration.number_epochs_before_use_clustering_loss = 0
-pong_survivor_two_balls.surrogate_policy_training_configuration.clustering_loss_configuration = {
+pong_survivor_two_balls.surrogate_policy_training_configuration.number_epochs_before_use_clustering_module = 0
+pong_survivor_two_balls.surrogate_policy_training_configuration.clustering_module_configuration = {
     'number_clusters': 4,
     'max_buffer_size': 100_000,
     'alpha': 1.0,

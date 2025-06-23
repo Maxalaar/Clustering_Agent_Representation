@@ -55,7 +55,7 @@ pong_survivor_two_balls.surrogate_policy_training_configuration.architecture_con
 pong_survivor_two_balls.surrogate_policy_training_configuration.clustering_function_configuration.update({
     'number_cluster': 4,
 })
-pong_survivor_two_balls.surrogate_policy_training_configuration.clustering_loss_configuration.update({
+pong_survivor_two_balls.surrogate_policy_training_configuration.clustering_module_configuration.update({
     'number_centroids_repulsion': 2,
 })
 

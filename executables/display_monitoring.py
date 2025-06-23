@@ -77,13 +77,13 @@ if __name__ == "__main__":
         'pytorch_lightning/-total_loss_train_epoch',
         'pytorch_lightning/-action_loss_train_epoch',
         'pytorch_lightning/-clustering_loss_train_epoch',
-        'pytorch_lightning/-action_loss_validation_epoch',
-        'pytorch_lightning/-clustering_loss_validation_epoch',
-        'pytorch_lightning/-total_loss_validation_epoch',
+        # 'pytorch_lightning/-action_loss_validation',
+        # 'pytorch_lightning/-clustering_loss_validation',
+        # 'pytorch_lightning/-total_loss_validation',
         'pytorch_lightning/-centroid_pairwise_min_epoch',
         'pytorch_lightning/-embedding_centroid_mean_epoch',
-        'pytorch_lightning/-min_element_cluster_ratio_epoch',
-        'pytorch_lightning/-max_element_cluster_ratio_epoch',
+        'pytorch_lightning/-min_cluster_ratio_epoch',
+        'pytorch_lightning/-max_cluster_ratio_epoch',
         'pytorch_lightning/-silhouette_score_epoch',
     ]
 

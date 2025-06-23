@@ -2,9 +2,7 @@ from datetime import timedelta
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
 from configurations.structure.surrogate_policy_training_configuration import SurrogatePolicyTrainingConfiguration
-from lightning_repertory.clustering_loss.deep_clustering_network import DeepClusteringNetwork
-from lightning_repertory.clustering_loss.deep_embedding_clustering import DeepEmbeddingClustering
-from lightning_repertory.clustering_loss.soft_assignment_clustering import SoftAssignmentClustering
+from legacy.clustering_loss.soft_assignment_clustering import SoftAssignmentClustering
 
 multi_flappy_bird = ExperimentationConfiguration(
     experimentation_name='multi/flappy_bird',
@@ -26,16 +24,16 @@ surrogate_policy_training_configurations = []
 #         'configuration_hidden_layers': [32, 128, 16, 128, 32],
 #         'indexes_latent_space_to_clusterize': [5,],
 #     }
-#     # surrogate_policy_training_configuration.clustering_loss = DeepEmbeddingClustering
-#     # surrogate_policy_training_configuration.number_epochs_before_use_clustering_loss = 200
-#     # surrogate_policy_training_configuration.clustering_loss = DeepClusteringNetwork
-#     # surrogate_policy_training_configuration.number_epochs_before_use_clustering_loss = 0
-#     surrogate_policy_training_configuration.clustering_loss = SoftAssignmentClustering
-#     surrogate_policy_training_configuration.number_epochs_before_use_clustering_loss = 100
+#     # surrogate_policy_training_configuration.clustering_module = DeepEmbeddingClustering
+#     # surrogate_policy_training_configuration.number_epochs_before_use_clustering_module = 200
+#     # surrogate_policy_training_configuration.clustering_module = DeepClusteringNetwork
+#     # surrogate_policy_training_configuration.number_epochs_before_use_clustering_module = 0
+#     surrogate_policy_training_configuration.clustering_module = SoftAssignmentClustering
+#     surrogate_policy_training_configuration.number_epochs_before_use_clustering_module = 100
 #
 #     surrogate_policy_training_configuration.clustering_loss_coefficient = 1.0
 #     surrogate_policy_training_configuration.batch_size = 1024 * 4
-#     surrogate_policy_training_configuration.clustering_loss_configuration = {
+#     surrogate_policy_training_configuration.clustering_module_configuration = {
 #         'number_clusters': number_cluster,
 #         # 'max_buffer_size': 1_000_000,
 #         'max_buffer_size': 20_000,
@@ -52,12 +50,12 @@ surrogate_policy_training_configurations = []
 #     #     'configuration_hidden_layers': [32, 128, 16, 128, 32],
 #     #     'indexes_latent_space_to_clusterize': [5, ],
 #     # }
-#     # surrogate_policy_training_configuration.clustering_loss = DeepEmbeddingClustering
-#     # surrogate_policy_training_configuration.number_epochs_before_use_clustering_loss = 0
+#     # surrogate_policy_training_configuration.clustering_module = DeepEmbeddingClustering
+#     # surrogate_policy_training_configuration.number_epochs_before_use_clustering_module = 0
 #     # surrogate_policy_training_configuration.clustering_loss_coefficient = 1.0
 #     # surrogate_policy_training_configuration.action_loss_coefficient = 0.0
 #     # surrogate_policy_training_configuration.batch_size = 1024 * 4
-#     # surrogate_policy_training_configuration.clustering_loss_configuration = {
+#     # surrogate_policy_training_configuration.clustering_module_configuration = {
 #     #     'number_clusters': number_cluster,
 #     #     'max_buffer_size': 1_000_000,
 #     # }
@@ -82,13 +80,13 @@ for number_cluster in [4]:  # [2, 3, 4, 5, 6]
         'indexes_latent_space_to_clusterize': [1, 3],
     }
 
-    # surrogate_policy_training_configuration.clustering_loss = DeepEmbeddingClustering
-    surrogate_policy_training_configuration.clustering_loss = SoftAssignmentClustering
-    # surrogate_policy_training_configuration.clustering_loss = DeepClusteringNetwork
-    surrogate_policy_training_configuration.number_epochs_before_use_clustering_loss = 400
+    # surrogate_policy_training_configuration.clustering_module = DeepEmbeddingClustering
+    surrogate_policy_training_configuration.clustering_module = SoftAssignmentClustering
+    # surrogate_policy_training_configuration.clustering_module = DeepClusteringNetwork
+    surrogate_policy_training_configuration.number_epochs_before_use_clustering_module = 400
     surrogate_policy_training_configuration.clustering_loss_coefficient = 0.01
     surrogate_policy_training_configuration.batch_size = 2048
-    surrogate_policy_training_configuration.clustering_loss_configuration = {
+    surrogate_policy_training_configuration.clustering_module_configuration = {
         'number_clusters': number_cluster,
         # 'max_buffer_size': 1_000_000,
         'max_buffer_size': 2048 * 10,

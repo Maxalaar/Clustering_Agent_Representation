@@ -52,7 +52,7 @@ bipedal_walker_hardcore.surrogate_policy_training_configuration.training_name = 
 bipedal_walker_hardcore.surrogate_policy_training_configuration.clustering_function_configuration.update({
     'number_clusters': 4,
 })
-bipedal_walker_hardcore.surrogate_policy_training_configuration.clustering_loss_configuration.update({
+bipedal_walker_hardcore.surrogate_policy_training_configuration.clustering_module_configuration.update({
     'number_centroids_repulsion': 2,
 })
 
