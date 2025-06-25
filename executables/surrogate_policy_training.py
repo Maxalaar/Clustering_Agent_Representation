@@ -112,7 +112,7 @@ if __name__ == '__main__':
     )
 
     parser.add_argument(
-        '--surrogate_policy_directory',
+        '--surrogate_policy_checkpoint_path',
         type=str,
         help="Optional argument that allows resuming training by specifying a checkpoint of a substitute policy (e.g., './experiments/cartpole/surrogate_policy/base/version_[...]/checkpoints/[...].ckpt')"
     )
