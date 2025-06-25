@@ -8,8 +8,7 @@ from PIL import Image, ImageTk
 
 from lightning_repertory.architectures.dense_surrogate_policy import DenseSurrogatePolicy
 from utilities.latent_space_analysis.get_data import get_data
-from utilities.latent_space_analysis.projection_clustered_latent_space import projection_clustered_latent_space
-from utilities.load_surrogate_policies import load_surrogate_policies
+from utilities.load_surrogate_policy import load_surrogate_policy
 
 
 class LatentSpace2DVisualizer:
@@ -115,7 +114,7 @@ class LatentSpace2DVisualizer:
     def load_surrogate_policy(self, surrogate_policy_path):
         """Charge la politique substitutive avec gestion des erreurs."""
         try:
-            return load_surrogate_policies([surrogate_policy_path])
+            return load_surrogate_policy([surrogate_policy_path])
         except Exception as e:
             raise RuntimeError(f"Erreur lors du chargement de la politique substitutive: {e}")
 
@@ -141,7 +140,7 @@ class LatentSpace2DVisualizer:
 
     def clusterize_embeddings(self, embeddings):
         """Effectue un clustering (KMeans) accéléré par GPU."""
-        kmeans = KMeans(n_clusters=self.surrogate_policy.clustering_function.number_clusters)
+        kmeans = KMeans(n_clusters=self.surrogate_policy.clustering_function.numbers_clusters)
         return kmeans.fit_predict(cp.asarray(embeddings)).get()
 
     def compute_projection(self, embeddings):

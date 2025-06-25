@@ -44,7 +44,7 @@ flappy_bird.trajectory_dataset_with_rending_generation_configuration.number_iter
 flappy_bird.trajectory_dataset_with_rending_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 100
 
 # Surrogate Policy Training
-# --surrogate_policy_checkpoint_path experiments/flappy_bird/surrogate_policy/no_clustering_loss
+# --surrogate_policy_directory experiments/flappy_bird/surrogate_policy/no_clustering_loss
 flappy_bird.surrogate_policy_training_configuration.number_surrogate_policies_to_train = 6
 flappy_bird.surrogate_policy_training_configuration.maximum_training_time_by_policy = timedelta(minutes=30)
 flappy_bird.surrogate_policy_training_configuration.model_checkpoint_time_interval = timedelta(minutes=2)

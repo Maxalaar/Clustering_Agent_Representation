@@ -37,7 +37,7 @@ for number_cluster in [2, 3, 4, 5, 6]:  # [2, 3, 4, 5, 6]
     surrogate_policy_training_configuration.clustering_loss_coefficient = 0.001
     surrogate_policy_training_configuration.batch_size = 2048
     surrogate_policy_training_configuration.clustering_module_configuration = {
-        'number_clusters': number_cluster,
+        'numbers_clusters': number_cluster,
         # 'max_buffer_size': 1_000_000,
         'max_buffer_size': 2048 * 10,
         'reclustering_epoch_period': 20,

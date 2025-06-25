@@ -2,12 +2,14 @@ from datetime import timedelta
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
 from configurations.structure.surrogate_policy_training_configuration import SurrogatePolicyTrainingConfiguration
+from environments.pong_survivor.configurations import classic_two_balls
 from lightning_repertory.clustering_modules.deep_embedding_clustering import DeepEmbeddingClustering
 
 pong_survivor_two_balls = ExperimentationConfiguration(
     experimentation_name='pong_survivor_two_balls',
     environment_name='PongSurvivor',
 )
+pong_survivor_two_balls.environment_configuration = classic_two_balls
 
 # Ray
 pong_survivor_two_balls.ray_local_mode = False
@@ -36,14 +38,14 @@ for number_cluster in [4]: # [4, 5, 6, 2, 3]
     surrogate_policy_training_configuration.clustering_module = DeepEmbeddingClustering
     surrogate_policy_training_configuration.clustering_loss_coefficient = 0.1
     surrogate_policy_training_configuration.clustering_module_configuration = {
-        'number_clusters': number_cluster,
+        'numbers_clusters': number_cluster,
         'number_data_kmeans': 1_000_000,
         'epochs_before_activation': 800,
         'reclustering_interval': 20,
     }
     surrogate_policy_training_configuration.training_name = 'deep_embedding_clustering_v23/' + str(number_cluster) + '_clusters'
 
-    # surrogate_policy_training_configuration.training_name = 'no_clustering_loss_v2/'+ str(number_cluster) + '_clusters'
+    # surrogate_policy_training_configuration.training_name = 'no_clustering_loss_v2/'
     # surrogate_policy_training_configuration.training_name = 'debug'
 
     surrogate_policy_training_configurations.append(surrogate_policy_training_configuration)
@@ -58,4 +60,3 @@ pong_survivor_two_balls.surrogate_policy_evaluation_configuration.number_gpus_pe
 # Latent Space Analysis
 pong_survivor_two_balls.latent_space_analysis_configuration.number_data = 100_000
 pong_survivor_two_balls.latent_space_analysis_configuration.number_points_for_silhouette_score = 5000
-pong_survivor_two_balls.latent_space_analysis_configuration.no_clustering_module_number_clusters = 6

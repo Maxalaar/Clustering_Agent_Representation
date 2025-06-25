@@ -12,7 +12,6 @@ from rllib_repertory.architectures.lightning import Lightning
 from rllib_repertory.find_best_checkpoint_path import find_best_reinforcement_learning_checkpoint_path
 from rllib_repertory.get_checkpoint_algorithm_configuration import get_checkpoint_algorithm_configuration
 from utilities.get_configuration_class import get_configuration_class
-from utilities.get_last_directory_name import get_last_directory_name
 from utilities.process_surrogate_policy_checkpoint_paths import process_surrogate_policy_checkpoint_paths
 from utilities.save_dictionary_to_file import save_dictionary_to_file
 
@@ -20,14 +19,13 @@ from utilities.save_dictionary_to_file import save_dictionary_to_file
 def evaluation_surrogate_policy(
         experimentation_configuration: ExperimentationConfiguration,
         reinforcement_learning_path: Path,
-        surrogate_policy_checkpoint_paths: Path,
+        surrogate_policy_directory: Path,
 ):
     if not ray.is_initialized():
         ray.init()
     register_environments()
 
-    save_directory_name = get_last_directory_name(surrogate_policy_checkpoint_paths)
-    surrogate_policy_checkpoint_paths: List[Path] = process_surrogate_policy_checkpoint_paths(surrogate_policy_checkpoint_paths)
+    surrogate_policy_checkpoint_paths: List[Path] = process_surrogate_policy_checkpoint_paths(surrogate_policy_directory)
 
     best_checkpoints_path: Path = find_best_reinforcement_learning_checkpoint_path(reinforcement_learning_path)
     algorithm_configuration = get_checkpoint_algorithm_configuration(best_checkpoints_path)
@@ -94,12 +92,11 @@ def evaluation_surrogate_policy(
         'surrogate_policies_standard_deviation': surrogate_policies_standard_deviation,
     }
 
-    if save_directory_name:
-        save_dictionary_to_file(
-            dictionary=information,
-            name='evaluation_surrogate_policy_information',
-            path=experimentation_configuration.surrogate_policy_evaluation_storage_path / save_directory_name,
-        )
+    save_dictionary_to_file(
+        dictionary=information,
+        name='evaluation_surrogate_policy_information',
+        path=experimentation_configuration.surrogate_policy_evaluation_storage_path / surrogate_policy_directory.parts[-1],
+    )
 
 
 if __name__ == '__main__':
@@ -117,10 +114,10 @@ if __name__ == '__main__':
     )
 
     parser.add_argument(
-        '--surrogate_policy_checkpoint_paths',
+        '--surrogate_policy_directory',
         type=str,
         nargs='+',
-        help="Path(s) to the policy checkpoint (e.g., './experiments/cartpole/surrogate_policy/base/version_[...]/checkpoints/[...].ckpt' or a directory containing .ckpt files)"
+        help="One or more directories path containing .ckpt files of the surrogate policy."
     )
 
     arguments = parser.parse_args()
@@ -130,7 +127,7 @@ if __name__ == '__main__':
     if not reinforcement_learning_path.is_absolute():
         reinforcement_learning_path = Path.cwd() / reinforcement_learning_path
 
-    for path in arguments.surrogate_policy_checkpoint_paths:
+    for path in arguments.surrogate_policy_directory:
         evaluation_surrogate_policy(configuration_class, reinforcement_learning_path, Path(path))
 
 

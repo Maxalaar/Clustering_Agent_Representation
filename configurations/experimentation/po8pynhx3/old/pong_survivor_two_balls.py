@@ -64,7 +64,7 @@ pong_survivor_two_balls.surrogate_policy_training_configuration.architecture_con
 }
 
 # pong_survivor_two_balls.surrogate_policy_training_configuration.action_loss_coefficient = 1.0
-# # --surrogate_policy_checkpoint_path experiments/pong_survivor_two_balls/surrogate_policy/no_clustering_loss
+# # --surrogate_policy_directory experiments/pong_survivor_two_balls/surrogate_policy/no_clustering_loss
 #
 # pong_survivor_two_balls.surrogate_policy_training_configuration.clustering_module = DeepEmbeddingClustering
 # pong_survivor_two_balls.surrogate_policy_training_configuration.clustering_loss_coefficient = 10.0

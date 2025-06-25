@@ -131,11 +131,15 @@ class BaseSurrogatePolicy(pl.LightningModule):
         optimizer = Adam(self.parameters(), lr=self.learning_rate)
         return optimizer
 
-    def projection_clustering_space(self, x):
+    def projection_clustering_space(self, x, use_no_grade):
         if not self.hooks_initialisation_done:
             self._hooks_initialisation()
 
-        self(x)
+        if use_no_grade:
+            with torch.no_grad():
+                self(x)
+        else:
+            self(x)
         return self.get_embeddings_in_clustering_space()
 
     def on_train_epoch_start(self):
