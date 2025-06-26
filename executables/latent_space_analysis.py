@@ -76,6 +76,7 @@ def latent_space_analysis(
 
         for latent_space_analysis_storage_path, surrogate_policy_checkpoint_path in zip(latent_space_analysis_storage_paths, surrogate_policy_checkpoint_paths):
             surrogate_policy: BaseSurrogatePolicy = load_surrogate_policy(surrogate_policy_checkpoint_path)
+            surrogate_policy = surrogate_policy.eval()
 
             embeddings = surrogate_policy.projection_clustering_space(
                 x=observations,
@@ -109,17 +110,17 @@ def latent_space_analysis(
                 number_data=experimentation_configuration.latent_space_analysis_configuration.number_data_projection_2d,
             )
 
-            # observations_cluster_accuracies.append(
-            #     train_observations_clusters_decision_tree(
-            #         observations=observations,
-            #         cluster_labels=cluster_labels,
-            #         feature_names=getattr(environment, 'observation_labels', None),
-            #         save_path=latent_space_analysis_storage_path,
-            #         tree_max_depth_observations_to_all_clusters=experimentation_configuration.latent_space_analysis_configuration.tree_max_depth_observations_to_all_clusters,
-            #         tree_max_depth_observations_to_cluster=experimentation_configuration.latent_space_analysis_configuration.tree_max_depth_observations_to_cluster,
-            #     )
-            # )
-            #
+            observations_cluster_accuracies.append(
+                train_observations_clusters_decision_tree(
+                    observations=observations,
+                    cluster_labels=cluster_labels,
+                    feature_names=getattr(environment, 'observation_labels', None),
+                    save_path=latent_space_analysis_storage_path,
+                    tree_max_depth_observations_to_all_clusters=experimentation_configuration.latent_space_analysis_configuration.tree_max_depth_observations_to_all_clusters,
+                    tree_max_depth_observations_to_cluster=experimentation_configuration.latent_space_analysis_configuration.tree_max_depth_observations_to_cluster,
+                )
+            )
+
             # distribution_actions_by_cluster(
             #     observations=observations,
             #     cluster_labels=cluster_labels,

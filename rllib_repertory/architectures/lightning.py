@@ -18,9 +18,8 @@ class Lightning(TorchRLModule):
     def setup(self):
         self.checkpoint_path: Path = self.model_config.get('checkpoint_path')
         self.lightning_module: BaseSurrogatePolicy = load_surrogate_policy(self.checkpoint_path)
+        self.lightning_module = self.lightning_module.eval()
 
-        # surrogate_policy_training_configuration = load_surrogate_policies_configuration(self.checkpoint_path)
-        # self.lightning_module: BaseSurrogatePolicy = surrogate_policy_training_configuration['architecture_type'].load_from_checkpoint(self.checkpoint_path)
 
     @override(TorchRLModule)
     def _forward(self, batch, **kwargs):

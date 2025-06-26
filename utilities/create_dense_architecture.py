@@ -1,3 +1,5 @@
+from typing import Optional
+
 from torch import nn
 import torch.nn.functional as F
 
@@ -15,7 +17,7 @@ def create_dense_architecture(
         output_dimension,
         activation_function_class,
         configuration_layer_normalizations=None,
-        dropout=False
+        dropout: Optional[float] =None,
 ):
     if len(configuration_hidden_layers) != 0:
         layers = []
@@ -29,8 +31,8 @@ def create_dense_architecture(
                 if configuration_layer_normalizations[i]:
                     layers.append(NormalizationLayer())
 
-            if dropout and i < len(configuration_hidden_layers):
-                layers.append(nn.Dropout(p=0.2))
+            if dropout is not None and dropout != False and i < len(configuration_hidden_layers):
+                layers.append(nn.Dropout(p=dropout))
 
             current_input = hidden_size
 
