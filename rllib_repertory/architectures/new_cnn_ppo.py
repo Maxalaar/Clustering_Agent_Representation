@@ -22,6 +22,7 @@ class NewCNNPPO(TorchRLModule, ValueFunctionAPI):
         )
         self.use_layer_normalization_cnn = self.model_config.get("use_layer_normalization_cnn", False)
         self.channel_last = self.model_config.get('channel_last', False)
+        self.use_share_cnn = self.model_config.get('use_share_cnn', True)
 
         self.activations = {}
         print('Observation space : ' + str(self.observation_space))
@@ -32,18 +33,35 @@ class NewCNNPPO(TorchRLModule, ValueFunctionAPI):
         else:
             in_channels = self.observation_space.shape[0] if len(self.observation_space.shape) == 3 else 1
 
-        self.shared_cnn = create_cnn_architecture(
-            in_channels=in_channels,
-            configuration_cnn=self.configuration_cnn,
-            activation_function_class=self.activation_function_class,
-            use_normalization=self.use_layer_normalization_cnn,
-        )
+        if self.use_share_cnn:
+            self.shared_cnn = create_cnn_architecture(
+                in_channels=in_channels,
+                configuration_cnn=self.configuration_cnn,
+                activation_function_class=self.activation_function_class,
+                use_normalization=self.use_layer_normalization_cnn,
+            )
+        else:
+            self.actor_cnn = create_cnn_architecture(
+                in_channels=in_channels,
+                configuration_cnn=self.configuration_cnn,
+                activation_function_class=self.activation_function_class,
+                use_normalization=self.use_layer_normalization_cnn,
+            )
+            self.critic_cnn = create_cnn_architecture(
+                in_channels=in_channels,
+                configuration_cnn=self.configuration_cnn,
+                activation_function_class=self.activation_function_class,
+                use_normalization=self.use_layer_normalization_cnn,
+            )
 
         # Dynamically compute CNN output size
         dummy_input = torch.zeros(32, *self.observation_space.shape)
         if self.channel_last:
             dummy_input = dummy_input.permute(0, 3, 1, 2)  # Convert to (batch, channels, x, y)
-        cnn_output_size = self.shared_cnn(dummy_input).shape[1]
+        if self.use_share_cnn:
+            cnn_output_size = self.shared_cnn(dummy_input).shape[1]
+        else:
+            cnn_output_size = self.actor_cnn(dummy_input).shape[1]
         print('Observation Space shape : ' + str(self.observation_space.shape))
         print(f'CNN output size: {cnn_output_size}')
 
@@ -76,7 +94,11 @@ class NewCNNPPO(TorchRLModule, ValueFunctionAPI):
         if self.channel_last:
             obs = obs.permute(0, 3, 1, 2)
 
-        cnn_features = self.shared_cnn(obs)
+        if self.use_share_cnn:
+            cnn_features = self.shared_cnn(obs)
+        else:
+            cnn_features = self.actor_cnn(obs)
+
         action_distribution_inputs = self.actor_layers(cnn_features)
 
         output = {
@@ -91,7 +113,11 @@ class NewCNNPPO(TorchRLModule, ValueFunctionAPI):
         if self.channel_last:
             obs = obs.permute(0, 3, 1, 2)
 
-        cnn_features = self.shared_cnn(obs)
+        if self.use_share_cnn:
+            cnn_features = self.shared_cnn(obs)
+        else:
+            cnn_features = self.actor_cnn(obs)
+
         embeddings = cnn_features
         action_distribution_inputs = self.actor_layers(cnn_features)
 
@@ -109,7 +135,11 @@ class NewCNNPPO(TorchRLModule, ValueFunctionAPI):
             obs = obs.permute(0, 3, 1, 2)
 
         if embeddings is None:
-            cnn_features = self.shared_cnn(obs)
+            if self.use_share_cnn:
+                cnn_features = self.shared_cnn(obs)
+            else:
+                cnn_features = self.critic_cnn(obs)
             embeddings = cnn_features
+
 
         return self.critic_layers(embeddings).squeeze(-1)
