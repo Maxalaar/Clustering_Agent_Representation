@@ -78,19 +78,23 @@ def latent_space_analysis(
             surrogate_policy: BaseSurrogatePolicy = load_surrogate_policy(surrogate_policy_checkpoint_path)
             surrogate_policy = surrogate_policy.eval()
 
+            if number_clusters == '*':
+                number_clusters = surrogate_policy.clustering_module.number_clusters
+
             embeddings = surrogate_policy.projection_clustering_space(
-                x=observations,
+                observations=observations,
                 use_no_grade=True,
+                device=device,
             )
 
             embeddings_with_rending = surrogate_policy.projection_clustering_space(
-                x=observations_with_rending,
+                observations=observations_with_rending,
                 use_no_grade=True,
+                device=device,
             )
 
             cluster_labels, clustering_function = clustering_in_latent_space(
                 embeddings=embeddings,
-                surrogate_policy=surrogate_policy,
                 number_clusters=number_clusters,
             )
             silhouette_scores.append(

@@ -15,7 +15,8 @@ def create_latent_space_analysis_directories(
 
     for surrogate_policy_checkpoint_path in surrogate_policy_checkpoint_paths:
 
-        latent_space_analysis_storage_path = experimentation_configuration.latent_space_analysis_storage_path / surrogate_policy_checkpoint_path.parts[-4] / (str(number_clusters) + '_clusters') / surrogate_policy_checkpoint_path.parts[-3]
+        local_path = surrogate_policy_checkpoint_path.relative_to(experimentation_configuration.surrogate_policy_storage_path).parents[2]
+        latent_space_analysis_storage_path = experimentation_configuration.latent_space_analysis_storage_path / local_path / (str(number_clusters) + '_clusters') / surrogate_policy_checkpoint_path.parts[-3]
 
         if latent_space_analysis_storage_path.exists() and latent_space_analysis_storage_path.is_dir():
             shutil.rmtree(latent_space_analysis_storage_path)

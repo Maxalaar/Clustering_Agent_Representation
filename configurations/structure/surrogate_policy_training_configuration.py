@@ -1,6 +1,6 @@
 from datetime import timedelta
 from pathlib import Path
-from typing import Union
+from typing import Union, Optional
 
 import yaml
 
@@ -29,6 +29,7 @@ class SurrogatePolicyTrainingConfiguration:
         self.evaluation_every_n_epoch = 10
 
         self.number_surrogate_policies_to_train = 1
+        self.maximum_training_epoch_by_policy: Optional[int] = None
         self.maximum_training_time_by_policy = None
 
     def to_yaml_file(self, directory: Path):

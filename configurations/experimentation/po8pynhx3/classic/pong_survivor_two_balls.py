@@ -21,12 +21,14 @@ for number_cluster in [4]: # [4, 5, 6, 2, 3]
     surrogate_policy_training_configuration = SurrogatePolicyTrainingConfiguration()
 
     surrogate_policy_training_configuration.number_surrogate_policies_to_train = 3
-    surrogate_policy_training_configuration.maximum_training_time_by_policy = timedelta(minutes=60)
+    # surrogate_policy_training_configuration.maximum_training_time_by_policy = timedelta(minutes=30)
+    surrogate_policy_training_configuration.maximum_training_epoch_by_policy = 250
     surrogate_policy_training_configuration.model_checkpoint_time_interval = timedelta(minutes=2)
     surrogate_policy_training_configuration.architecture_configuration = {
         'configuration_hidden_layers': [128, 128],
         'indexes_latent_space_to_clusterize': [1, 3],
-        'dropout': False,
+        # 'configuration_layer_normalizations': [True, True],
+        # 'dropout': 0.05,
     }
     # surrogate_policy_training_configuration.architecture_configuration = {
     #     'configuration_hidden_layers': [128, 32, 128],
@@ -36,14 +38,16 @@ for number_cluster in [4]: # [4, 5, 6, 2, 3]
     surrogate_policy_training_configuration.batch_size = 2048
 
     surrogate_policy_training_configuration.clustering_module = DeepEmbeddingClustering
-    surrogate_policy_training_configuration.clustering_loss_coefficient = 0.1
+    surrogate_policy_training_configuration.clustering_loss_coefficient = 0.00001
     surrogate_policy_training_configuration.clustering_module_configuration = {
-        'numbers_clusters': number_cluster,
+        'number_clusters': number_cluster,
         'number_data_kmeans': 1_000_000,
-        'epochs_before_activation': 800,
+        'epochs_before_activation': 100,
         'reclustering_interval': 20,
     }
-    surrogate_policy_training_configuration.training_name = 'deep_embedding_clustering_v23/' + str(number_cluster) + '_clusters'
+    # surrogate_policy_training_configuration.training_name = 'no_clustering_loss_layer_normalizations_dropout_0.05'
+    # # surrogate_policy_training_configuration.training_name = 'no_clustering_loss_dropout_0.35'
+    surrogate_policy_training_configuration.training_name = 'deep_embedding_clustering_v1/' + str(number_cluster) + '_clusters'
 
     # surrogate_policy_training_configuration.training_name = 'no_clustering_loss_v2/'
     # surrogate_policy_training_configuration.training_name = 'debug'
@@ -60,3 +64,6 @@ pong_survivor_two_balls.surrogate_policy_evaluation_configuration.number_gpus_pe
 # Latent Space Analysis
 pong_survivor_two_balls.latent_space_analysis_configuration.number_data = 100_000
 pong_survivor_two_balls.latent_space_analysis_configuration.number_points_for_silhouette_score = 5000
+
+pong_survivor_two_balls.latent_space_analysis_configuration.numbers_clusters = [2, 3, 4, 5, 6, 7, 8, 9, 10]
+pong_survivor_two_balls.latent_space_analysis_configuration.numbers_clusters = ['*',]

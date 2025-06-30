@@ -1,13 +1,9 @@
 import torch
 from cuml import KMeans
-import warnings
-
-from lightning_repertory.architectures.base_surrogate_policy import BaseSurrogatePolicy
 
 
 def clustering_in_latent_space(
         embeddings: torch.Tensor,
-        surrogate_policy: BaseSurrogatePolicy,
         number_clusters: int,
 ):
     clustering_model = KMeans(n_clusters=number_clusters)
@@ -16,4 +12,3 @@ def clustering_in_latent_space(
 
     cluster_labels = torch.Tensor(clustering_function(embeddings)).int()
     return cluster_labels, clustering_function
-

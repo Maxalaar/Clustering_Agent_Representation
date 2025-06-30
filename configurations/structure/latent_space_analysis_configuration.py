@@ -12,4 +12,4 @@ class LatentSpaceAnalysisConfiguration:
         self.tree_max_depth_observations_to_cluster = 2
 
         self.tree_max_depth_observations_to_actions: int = 2
-        self.numbers_clusters: List[int] = [2, 3, 4, 5, 6]
+        self.numbers_clusters: List = [2, 3, 4, 5, 6]

@@ -17,7 +17,7 @@ def create_dense_architecture(
         output_dimension,
         activation_function_class,
         configuration_layer_normalizations=None,
-        dropout: Optional[float] =None,
+        dropout: Optional[float] = None,
 ):
     if len(configuration_hidden_layers) != 0:
         layers = []

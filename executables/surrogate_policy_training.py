@@ -10,6 +10,7 @@ from pytorch_lightning.loggers import TensorBoardLogger
 from pytorch_lightning.callbacks import ModelCheckpoint
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
+from configurations.structure.surrogate_policy_training_configuration import SurrogatePolicyTrainingConfiguration
 from lightning_repertory.h5_data_module import H5DataModule
 from utilities.display_h5_file_information import display_h5_file_information
 from utilities.get_configuration_class import get_configuration_class
@@ -33,6 +34,7 @@ def surrogate_policy_training(
         experimentation_configuration.surrogate_policy_training_configuration = [experimentation_configuration.surrogate_policy_training_configuration]
 
     for surrogate_policy_training_configuration in experimentation_configuration.surrogate_policy_training_configuration:
+        surrogate_policy_training_configuration: SurrogatePolicyTrainingConfiguration
         data_module = H5DataModule(
             h5_path=str(trajectory_dataset_file_path),
             dataset_names=['observations', 'action_distribution_inputs'],
@@ -82,7 +84,7 @@ def surrogate_policy_training(
             )
 
             trainer = pl.Trainer(
-                max_epochs=-1,
+                max_epochs=surrogate_policy_training_configuration.maximum_training_epoch_by_policy,
                 max_time=surrogate_policy_training_configuration.maximum_training_time_by_policy,
                 logger=logger,
                 check_val_every_n_epoch=surrogate_policy_training_configuration.evaluation_every_n_epoch,
