@@ -52,7 +52,9 @@ class BaseSurrogatePolicy(pl.LightningModule):
             self.clustering_module = clustering_module(
                 logger=self.log,
                 embeddings_shape=dummy_embeddings.shape,
-                **clustering_module_configuration
+                data_module=self.data_module,
+                surrogate_policy=self,
+                **clustering_module_configuration,
             )
         else:
             self.clustering_module = None

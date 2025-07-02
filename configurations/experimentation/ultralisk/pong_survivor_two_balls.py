@@ -53,7 +53,7 @@ pong_survivor_two_balls.surrogate_policy_training_configuration.architecture_con
     'indexes_latent_space_to_clusterize': [1, 3],
 }
 pong_survivor_two_balls.surrogate_policy_training_configuration.clustering_function_configuration.update({
-    'number_cluster': 4,
+    'number_clusters': 4,
 })
 pong_survivor_two_balls.surrogate_policy_training_configuration.clustering_module_configuration.update({
     'number_centroids_repulsion': 2,
