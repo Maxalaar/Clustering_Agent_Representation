@@ -1,12 +1,9 @@
 from datetime import timedelta
 
-from ray.rllib.core.rl_module.default_model_config import DefaultModelConfig
-from torch.nn import LeakyReLU, SiLU, ReLU
+from torch.nn import ReLU
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
-from configurations.structure.surrogate_policy_training_configuration import SurrogatePolicyTrainingConfiguration
 from lightning_repertory.architectures.cnn_surrogate_policy import CNNSurrogatePolicy
-from lightning_repertory.clustering_loss.sparse_autoencoder_loss import SparseAutoencoderLoss
 from rllib_repertory.architectures.cnn_ppo import CNNPPO
 
 pong = ExperimentationConfiguration(
@@ -68,7 +65,7 @@ pong.surrogate_policy_training_configuration.clustering_function_configuration.u
     'number_clusters': 4,
     'memory_size': 100_000,
 })
-pong.surrogate_policy_training_configuration.clustering_loss_configuration.update({
+pong.surrogate_policy_training_configuration.clustering_module_configuration.update({
     'number_centroids_repulsion': 2,
     'margin_between_clusters': 2.0,
 })
@@ -83,7 +80,7 @@ pong.surrogate_policy_training_configuration.maximum_training_time_by_policy = t
 
 # # Surrogate Policy Training Configuration
 # pong.surrogate_policy_training_configuration.training_name = 'sparse_autoencoder_loss'
-# pong.surrogate_policy_training_configuration.clustering_loss = SparseAutoencoderLoss
+# pong.surrogate_policy_training_configuration.clustering_module = SparseAutoencoderLoss
 # pong.surrogate_policy_training_configuration.architecture_type = CNNSurrogatePolicy
 # pong.surrogate_policy_training_configuration.architecture_configuration = {
 #     'activation_function_class': ReLU,

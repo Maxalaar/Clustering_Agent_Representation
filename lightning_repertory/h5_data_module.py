@@ -1,113 +1,128 @@
-from pathlib import Path
-from typing import List, Optional
-
+import torch
 import h5py
 import numpy as np
 import pytorch_lightning as pl
-import torch
-from torch.utils.data import DataLoader, Dataset, Subset
 
-from lightning_repertory.h5_mini_chunk_dataset import H5MiniChunkDataset
-from lightning_repertory.h5_random_dataset import H5RandomDataset
+from pathlib import Path
+from typing import List, Optional, Union, Tuple
+from torch.utils.data import DataLoader
+
+from lightning_repertory.h5_dataset import H5Dataset
 
 
 class H5DataModule(pl.LightningDataModule):
+    """
+    LightningDataModule gérant un fichier HDF5
+    """
     def __init__(
-            self,
-            h5_file_path: Path,
-            dataset_names: List[str],
-            batch_size: int = 64,
-            number_mini_chunks: int = 2,
-            mini_chunk_size: int = 64,
-            validation_split: float = 0.2,
-            number_workers: int = 1,
-            shuffle: bool = True,
+        self,
+        h5_path: Union[str, Path],
+        dataset_names: List[str],
+        batch_size: int = 32,
+        train_ratio: float = 0.8,
+        validation_ratio: float = 0.1,
+        test_ratio: float = 0.1,
+        number_workers: int = 4,
+        seed: int = 42,
+        dtype=None,
     ):
         super().__init__()
+        assert abs(train_ratio + validation_ratio + test_ratio - 1.0) < 1e-6, "Ratios incohérents"
 
-        # if mini_chunk_size < batch_size:
-        #     raise ValueError(
-        #         f"mini_chunk_size ({mini_chunk_size}) must be >= batch_size ({batch_size})."
-        #     )
-        if not dataset_names:
-            raise ValueError("dataset_names cannot be empty.")
-
-        self.h5_file_path = h5_file_path
+        self.h5_path = h5_path
         self.dataset_names = dataset_names
         self.batch_size = batch_size
-        self.validation_split = validation_split
+        self.ratios = (train_ratio, validation_ratio, test_ratio)
         self.number_workers = number_workers
-        self.number_mini_chunks = number_mini_chunks
-        self.mini_chunk_size = mini_chunk_size
-        self.shuffle = shuffle
+        self.seed = seed
+        self.dtype = dtype
 
-        self.input_shape: Optional[tuple] = None
-        self.output_shape: Optional[tuple] = None
-        self.full_dataset: Optional[Dataset] = None
-        self.train_dataset: Optional[Dataset] = None
-        self.validation_dataset: Optional[Dataset] = None
+        self.splits: dict[str, np.ndarray] = {}
+        self.shapes: dict[str, tuple[int, ...]] = {}
 
-    def setup(self, stage: Optional[str] = None):
-        # Get shapes from the first and second datasets (if available)
-        with h5py.File(self.h5_file_path, "r") as h5_file:
-            self.input_shape = h5_file[self.dataset_names[0]].shape[1:]
-            if len(self.dataset_names) > 1:
-                self.output_shape = h5_file[self.dataset_names[1]].shape[1:]
+    # ---------- SPLIT ---------- #
+    def setup(self, stage: str | None = None):
+        if self.splits:
+            return
 
-        # Initialize the full dataset
-        self.full_dataset = H5MiniChunkDataset(
-            file_path=self.h5_file_path,
+        with h5py.File(self.h5_path, "r") as f:
+            first_dataset = f[self.dataset_names[0]]
+            number_samples = len(first_dataset)
+            indices = np.arange(number_samples)
+
+            # Save shapes (excluding batch dimension)
+            for name in self.dataset_names:
+                if name not in f:
+                    raise KeyError(f"Dataset {name} not found in file.")
+                self.shapes[name] = f[name].shape[1:]
+
+            # Create split indices
+            rng = np.random.default_rng(self.seed)
+            rng.shuffle(indices)
+
+            train_end = int(self.ratios[0] * number_samples)
+            val_end = train_end + int(self.ratios[1] * number_samples)
+
+            self.splits["train"] = indices[:train_end]
+            self.splits["validation"] = indices[train_end:val_end]
+            self.splits["test"] = indices[val_end:]
+
+    # ---------- DataLoaders ---------- #
+    def _dataloader(self, split: str, shuffle: bool) -> DataLoader:
+        dataset = H5Dataset(
+            h5_path=self.h5_path,
             dataset_names=self.dataset_names,
-            mini_chunk_size=self.mini_chunk_size,
-            number_mini_chunk=self.number_mini_chunks,
-            shuffle=self.shuffle,
+            indices=self.splits[split],
+            dtype=self.dtype,
         )
-
-        # self.full_dataset = H5RandomDataset(
-        #     file_path=self.h5_file_path,
-        #     dataset_names=self.dataset_names,
-        #     mini_chunk_size=self.mini_chunk_size,
-        #     number_mini_chunk=self.number_mini_chunks,
-        #     shuffle=self.shuffle,
-        # )
-
-        # Split into train and validation
-        dataset_size = len(self.full_dataset)
-        indices = np.arange(dataset_size)
-        split_idx = int(np.floor(self.validation_split * dataset_size))
-
-        if self.shuffle:
-            np.random.shuffle(indices)
-
-        train_indices = indices[split_idx:]
-        val_indices = indices[:split_idx]
-
-        self.train_dataset = Subset(self.full_dataset, train_indices)
-        self.validation_dataset = Subset(self.full_dataset, val_indices)
+        return DataLoader(
+            dataset,
+            batch_size=self.batch_size,
+            shuffle=shuffle,
+            num_workers=self.number_workers,
+            persistent_workers=self.number_workers > 0,
+            pin_memory=True,
+            prefetch_factor=2 if self.number_workers > 0 else None,
+        )
 
     def train_dataloader(self):
-        return DataLoader(
-            self.train_dataset,
-            batch_size=self.batch_size,
-            num_workers=self.number_workers,
-            shuffle=False,  # Shuffle is handled by H5MiniChunkDataset
-        )
+        return self._dataloader("train", shuffle=True)
 
     def validation_dataloader(self):
-        return DataLoader(
-            self.validation_dataset,
-            batch_size=self.batch_size,
-            num_workers=self.number_workers,
-            shuffle=False,
-        )
+        return self._dataloader("validation", shuffle=False)
 
     def test_dataloader(self):
-        return DataLoader(
-            self.validation_dataset,  # Or use a separate test dataset if available
-            batch_size=self.batch_size,
-            num_workers=self.number_workers,
-            shuffle=False,
+        return self._dataloader("test", shuffle=False)
+
+    def load_data(
+            self,
+            number_datas: int,
+            split: str = "train",
+            device: Optional[torch.device] = None,
+            random_indices: bool = False,
+    ) -> Tuple[torch.Tensor, ...]:
+        self.setup()
+
+        all_indices = self.splits[split]
+        if random_indices:
+            permuted = torch.randperm(len(all_indices))[:number_datas]
+            indices = [all_indices[i.item()] for i in permuted]
+        else:
+            indices = all_indices[:number_datas]
+
+        dataset = H5Dataset(
+            h5_path=self.h5_path,
+            dataset_names=self.dataset_names,
+            indices=indices,
+            dtype=self.dtype,
         )
 
-    def load_data(self, data_number: int):
-        return self.full_dataset.load_data(data_number)
+        # Load data
+        batch = [dataset[i] for i in range(len(dataset))]
+        transposed = list(zip(*batch))
+        stacked = tuple(torch.stack(tensors, dim=0) for tensors in transposed)
+
+        if device is not None:
+            stacked = tuple(t.to(device) for t in stacked)
+
+        return stacked

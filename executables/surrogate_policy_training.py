@@ -1,8 +1,7 @@
 import argparse
 from pathlib import Path
-from typing import Optional
+from typing import Optional, List
 
-import numpy as np
 import pytorch_lightning as pl
 import ray
 from ray.rllib.evaluation.rollout_worker import torch
@@ -11,10 +10,11 @@ from pytorch_lightning.loggers import TensorBoardLogger
 from pytorch_lightning.callbacks import ModelCheckpoint
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
+from configurations.structure.surrogate_policy_training_configuration import SurrogatePolicyTrainingConfiguration
 from lightning_repertory.h5_data_module import H5DataModule
-from lightning_repertory.new_h5_data_module import NewH5DataModule
 from utilities.display_h5_file_information import display_h5_file_information
 from utilities.get_configuration_class import get_configuration_class
+from utilities.process_surrogate_policy_checkpoint_paths import process_surrogate_policy_checkpoint_paths
 
 
 def surrogate_policy_training(
@@ -34,43 +34,42 @@ def surrogate_policy_training(
         experimentation_configuration.surrogate_policy_training_configuration = [experimentation_configuration.surrogate_policy_training_configuration]
 
     for surrogate_policy_training_configuration in experimentation_configuration.surrogate_policy_training_configuration:
-        # data_module = H5DataModule(
-        #     h5_file_path=trajectory_dataset_file_path,
-        #     dataset_names=['observations', 'action_distribution_inputs'],
-        #     batch_size=surrogate_policy_training_configuration.batch_size,
-        #     mini_chunk_size=surrogate_policy_training_configuration.mini_chunk_size,
-        #     number_mini_chunks=surrogate_policy_training_configuration.number_mini_chunks,
-        #     number_workers=surrogate_policy_training_configuration.data_loader_number_workers,
-        # )
-
-        data_module = NewH5DataModule(
+        surrogate_policy_training_configuration: SurrogatePolicyTrainingConfiguration
+        data_module = H5DataModule(
             h5_path=str(trajectory_dataset_file_path),
-            data_key='observations',
-            target_key='action_distribution_inputs',
+            dataset_names=['observations', 'action_distribution_inputs'],
             batch_size=surrogate_policy_training_configuration.batch_size,
-            num_workers=surrogate_policy_training_configuration.data_loader_number_workers,
+            number_workers=surrogate_policy_training_configuration.data_loader_number_workers,
         )
 
         data_module.setup()
 
+        surrogate_policy_checkpoint_paths: List[Path] = [None] * surrogate_policy_training_configuration.number_surrogate_policies_to_train
+        if surrogate_policy_checkpoint_path is not None:
+            surrogate_policy_checkpoint_paths: List[Path] = process_surrogate_policy_checkpoint_paths(surrogate_policy_checkpoint_path)
+            if len(surrogate_policy_checkpoint_paths) < surrogate_policy_training_configuration.number_surrogate_policies_to_train:
+                raise ValueError('')
+
+        # Dans la boucle for policy_id...
         for policy_id in range(surrogate_policy_training_configuration.number_surrogate_policies_to_train):
             print(
                 f"Starting training of surrogate policy {policy_id + 1}/{surrogate_policy_training_configuration.number_surrogate_policies_to_train}")
 
             surrogate_policy = surrogate_policy_training_configuration.architecture_type(
-                input_shape=data_module.input_shape,
-                output_shape=data_module.output_shape,
+                input_shape=data_module.shapes['observations'],
+                output_shape=data_module.shapes['action_distribution_inputs'],
+                data_module=data_module,
                 learning_rate=surrogate_policy_training_configuration.learning_rate,
-                # use_clustering_loss=surrogate_policy_training_configuration.use_clustering_loss,
-                # clustering_function=surrogate_policy_training_configuration.clustering_function,
-                # clustering_function_configuration=surrogate_policy_training_configuration.clustering_function_configuration,
-                clustering_loss=surrogate_policy_training_configuration.clustering_loss,
-                number_epochs_before_use_clustering_loss=surrogate_policy_training_configuration.number_epochs_before_use_clustering_loss,
-                clustering_loss_configuration=surrogate_policy_training_configuration.clustering_loss_configuration,
+                clustering_module=surrogate_policy_training_configuration.clustering_module,
+                clustering_module_configuration=surrogate_policy_training_configuration.clustering_module_configuration,
                 **surrogate_policy_training_configuration.architecture_configuration,
                 action_loss_coefficient=surrogate_policy_training_configuration.action_loss_coefficient,
                 clustering_loss_coefficient=surrogate_policy_training_configuration.clustering_loss_coefficient,
             )
+
+            if surrogate_policy_checkpoint_paths[policy_id] is not None:
+                checkpoint = torch.load(surrogate_policy_checkpoint_paths[policy_id])
+                surrogate_policy.load_state_dict(checkpoint['state_dict'], strict=False)
 
             logger = TensorBoardLogger(
                 save_dir=experimentation_configuration.surrogate_policy_storage_path,
@@ -85,18 +84,18 @@ def surrogate_policy_training(
             )
 
             trainer = pl.Trainer(
-                max_epochs=-1,
+                max_epochs=surrogate_policy_training_configuration.maximum_training_epoch_by_policy,
                 max_time=surrogate_policy_training_configuration.maximum_training_time_by_policy,
                 logger=logger,
                 check_val_every_n_epoch=surrogate_policy_training_configuration.evaluation_every_n_epoch,
                 callbacks=[checkpoint_callback],
             )
 
+            # Entraînement sans spécifier ckpt_path
             trainer.fit(
                 model=surrogate_policy,
                 train_dataloaders=data_module.train_dataloader(),
                 val_dataloaders=data_module.validation_dataloader(),
-                ckpt_path=surrogate_policy_checkpoint_path,
             )
 
 

@@ -51,6 +51,7 @@ if __name__ == "__main__":
         'ray/tune/perf/cpu_util_percent',
         'ray/tune/perf/gpu_util_percent0',
         'ray/tune/perf/ram_util_percent',
+        'ray/tune/perf/vram_util_percent0',
         'ray/tune/env_runners/episode_duration_sec_mean',
         'ray/tune/timers/evaluation_iteration_time_sec',
         'ray/tune/timers/training_iteration_time_sec',
@@ -76,19 +77,14 @@ if __name__ == "__main__":
         'pytorch_lightning/-total_loss_train_epoch',
         'pytorch_lightning/-action_loss_train_epoch',
         'pytorch_lightning/-clustering_loss_train_epoch',
-        'pytorch_lightning/-action_loss_validation_epoch',
-        'pytorch_lightning/-clustering_loss_validation_epoch',
-        'pytorch_lightning/-total_loss_validation_epoch',
+        # 'pytorch_lightning/-action_loss_validation',
+        # 'pytorch_lightning/-clustering_loss_validation',
+        # 'pytorch_lightning/-total_loss_validation',
         'pytorch_lightning/-centroid_pairwise_min_epoch',
         'pytorch_lightning/-embedding_centroid_mean_epoch',
-        'pytorch_lightning/-min_element_cluster_ratio_epoch',
-        'pytorch_lightning/-max_element_cluster_ratio_epoch',
-        'pytorch_lightning/-min_distance_centroids_epoch',
-        'pytorch_lightning/-mean_distance_intra_cluster_epoch',
+        'pytorch_lightning/-min_cluster_ratio_epoch',
+        'pytorch_lightning/-max_cluster_ratio_epoch',
         'pytorch_lightning/-silhouette_score_epoch',
-        'pytorch_lightning/-average_distance_centroids_epoch',
-        'pytorch_lightning/-number_cluster_step',
-        'pytorch_lightning/-number_cluster_label_in_batch_epoch'
     ]
 
     list_sparse_autoencoder = [

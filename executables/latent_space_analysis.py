@@ -10,9 +10,10 @@ from ray.tune.registry import _Registry
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
 from environments.register_environments import register_environments
+from lightning_repertory.architectures.base_surrogate_policy import BaseSurrogatePolicy
+from temporary.state_coloring import state_coloring
 
 from utilities.get_configuration_class import get_configuration_class
-from utilities.get_last_directory_name import get_last_directory_name
 from utilities.latent_space_analysis.compare_clustering_between_surrogate_policies import \
     compare_clustering_between_surrogate_policies
 from utilities.latent_space_analysis.create_latent_space_analysis_directories import \
@@ -21,14 +22,13 @@ from utilities.latent_space_analysis.distribute_actions_by_cluster import distri
 from utilities.latent_space_analysis.get_data import get_data
 from utilities.latent_space_analysis.clustering_in_latent_space import clustering_in_latent_space
 from utilities.latent_space_analysis.latent_space_projection_2d import latent_space_projection_2d
-from utilities.latent_space_analysis.projection_clustered_latent_space import projection_clustered_latent_space
 from utilities.latent_space_analysis.representation_clusters import representation_clusters
 from utilities.latent_space_analysis.silhouette_score_latent_space import silhouette_score_latent_space
 from utilities.latent_space_analysis.train_observations_actions_decision_tree import \
     train_observations_actions_decision_tree
 from utilities.latent_space_analysis.train_observations_clusters_decision_tree import \
     train_observations_clusters_decision_tree
-from utilities.load_surrogate_policies import load_surrogate_policies
+from utilities.load_surrogate_policy import load_surrogate_policy
 from utilities.process_surrogate_policy_checkpoint_paths import process_surrogate_policy_checkpoint_paths
 from utilities.save_dictionary_to_file import save_dictionary_to_file
 
@@ -37,7 +37,7 @@ def latent_space_analysis(
         experimentation_configuration: ExperimentationConfiguration,
         trajectory_dataset_path: Path,
         trajectory_dataset_with_rending_path: Path,
-        surrogate_policy_checkpoint_paths,
+        surrogate_policy_directory: Path,
         device=torch.device('cuda'),
 ):
 
@@ -48,14 +48,7 @@ def latent_space_analysis(
     environment_creator = _Registry().get('env_creator', experimentation_configuration.environment_name)
     environment = environment_creator(experimentation_configuration.environment_configuration)
 
-    save_directory_name = get_last_directory_name(surrogate_policy_checkpoint_paths)
-    surrogate_policy_checkpoint_paths: List[Path] = process_surrogate_policy_checkpoint_paths(surrogate_policy_checkpoint_paths)
-    surrogate_policies = load_surrogate_policies(surrogate_policy_checkpoint_paths)
-    latent_space_analysis_storage_paths = create_latent_space_analysis_directories(surrogate_policy_checkpoint_paths, experimentation_configuration)
-
-    surrogate_policies_cluster_labels = []
-    observations_cluster_accuracies = []
-    silhouette_scores = []
+    surrogate_policy_checkpoint_paths: List[Path] = process_surrogate_policy_checkpoint_paths(surrogate_policy_directory)
 
     observations, actions = get_data(
         dataset_names=['observations', 'actions'],
@@ -71,120 +64,117 @@ def latent_space_analysis(
         device=device,
     )
 
-    # observations, embeddings, actions = get_data(
-    #     dataset_names=['observations', 'actor_layers.3_SiLU()', 'actions'],
-    #     data_number=experimentation_configuration.latent_space_analysis_configuration.number_data,
-    #     trajectory_dataset_file_path=trajectory_dataset_path,
-    #     device=device,
-    # )
-    #
-    #
-    # observations_with_rending, embeddings_with_rending, actions_with_rending, renderings = get_data(
-    #     dataset_names=['observations', 'actor_layers.3_SiLU()', 'actions', 'renderings',],
-    #     data_number=experimentation_configuration.latent_space_analysis_configuration.number_data_with_rending,
-    #     trajectory_dataset_file_path=trajectory_dataset_with_rending_path,
-    #     device=device,
-    # )
-
-    for latent_space_analysis_storage_path, surrogate_policy in zip(latent_space_analysis_storage_paths, surrogate_policies):
-        # embeddings = observations
-        # embeddings_with_rending = observations_with_rending
-
-        embeddings = projection_clustered_latent_space(
-            observations=observations,
-            surrogate_policy=surrogate_policy,
+    for number_clusters in experimentation_configuration.latent_space_analysis_configuration.numbers_clusters:
+        latent_space_analysis_storage_paths = create_latent_space_analysis_directories(
+            surrogate_policy_checkpoint_paths,
+            number_clusters,
+            experimentation_configuration,
         )
+        surrogate_policies_cluster_labels = []
+        observations_cluster_accuracies = []
+        silhouette_scores = []
 
-        embeddings_with_rending = projection_clustered_latent_space(
-            observations=observations_with_rending,
-            surrogate_policy=surrogate_policy,
-        )
+        for latent_space_analysis_storage_path, surrogate_policy_checkpoint_path in zip(latent_space_analysis_storage_paths, surrogate_policy_checkpoint_paths):
+            surrogate_policy: BaseSurrogatePolicy = load_surrogate_policy(surrogate_policy_checkpoint_path)
+            surrogate_policy = surrogate_policy.eval()
 
-        if surrogate_policy.clustering_loss is not None :
-            number_clusters = surrogate_policy.clustering_loss.number_clusters
-        else:
-            number_clusters = experimentation_configuration.latent_space_analysis_configuration.no_clustering_loss_number_clusters
+            if number_clusters == '*':
+                number_clusters = surrogate_policy.clustering_module.number_clusters
 
-        cluster_labels, clustering_function = clustering_in_latent_space(
-            embeddings=embeddings,
-            surrogate_policy=surrogate_policy,
-            number_clusters=number_clusters,
-        )
-        silhouette_scores.append(
-            silhouette_score_latent_space(
+            embeddings = surrogate_policy.projection_clustering_space(
+                observations=observations,
+                use_no_grade=True,
+                device=device,
+            )
+
+            embeddings_with_rending = surrogate_policy.projection_clustering_space(
+                observations=observations_with_rending,
+                use_no_grade=True,
+                device=device,
+            )
+
+            cluster_labels, clustering_function = clustering_in_latent_space(
+                embeddings=embeddings,
+                number_clusters=number_clusters,
+            )
+            silhouette_scores.append(
+                silhouette_score_latent_space(
+                    embeddings=embeddings,
+                    cluster_labels=cluster_labels,
+                    number_points=experimentation_configuration.latent_space_analysis_configuration.number_points_for_silhouette_score,
+                    save_path=latent_space_analysis_storage_path,
+                )
+            )
+            surrogate_policies_cluster_labels.append(cluster_labels)
+
+            latent_space_projection_2d(
                 embeddings=embeddings,
                 cluster_labels=cluster_labels,
-                number_points=experimentation_configuration.latent_space_analysis_configuration.number_points_for_silhouette_score,
                 save_path=latent_space_analysis_storage_path,
+                number_data=experimentation_configuration.latent_space_analysis_configuration.number_data_projection_2d,
             )
-        )
-        surrogate_policies_cluster_labels.append(cluster_labels)
-        latent_space_projection_2d(
-            embeddings=embeddings,
-            cluster_labels=cluster_labels,
-            save_path=latent_space_analysis_storage_path,
-            number_data=experimentation_configuration.latent_space_analysis_configuration.number_data_projection_2d,
-        )
-        observations_cluster_accuracies.append(
-            train_observations_clusters_decision_tree(
-                observations=observations,
-                cluster_labels=cluster_labels,
-                feature_names=getattr(environment, 'observation_labels', None),
+
+            observations_cluster_accuracies.append(
+                train_observations_clusters_decision_tree(
+                    observations=observations,
+                    cluster_labels=cluster_labels,
+                    feature_names=getattr(environment, 'observation_labels', None),
+                    save_path=latent_space_analysis_storage_path,
+                    tree_max_depth_observations_to_all_clusters=experimentation_configuration.latent_space_analysis_configuration.tree_max_depth_observations_to_all_clusters,
+                    tree_max_depth_observations_to_cluster=experimentation_configuration.latent_space_analysis_configuration.tree_max_depth_observations_to_cluster,
+                )
+            )
+
+            # distribution_actions_by_cluster(
+            #     observations=observations,
+            #     cluster_labels=cluster_labels,
+            #     actions=actions,
+            #     save_path=latent_space_analysis_storage_path,
+            #     class_names=getattr(environment, 'action_labels', None),
+            # )
+            # train_observations_actions_decision_tree(
+            #     observations=observations,
+            #     actions=actions,
+            #     cluster_labels=cluster_labels,
+            #     feature_names=getattr(environment, 'observation_labels', None),
+            #     class_names=getattr(environment, 'action_labels', None),
+            #     save_path=latent_space_analysis_storage_path,
+            #     tree_max_depth_observations_to_actions=experimentation_configuration.latent_space_analysis_configuration.tree_max_depth_observations_to_actions,
+            # )
+
+            representation_clusters(
+                embeddings=embeddings_with_rending,
+                renderings=renderings,
                 save_path=latent_space_analysis_storage_path,
-                tree_max_depth_observations_to_all_clusters=experimentation_configuration.latent_space_analysis_configuration.tree_max_depth_observations_to_all_clusters,
-                tree_max_depth_observations_to_cluster=experimentation_configuration.latent_space_analysis_configuration.tree_max_depth_observations_to_cluster,
+                clustering_function=clustering_function,
             )
-        )
 
-        distribution_actions_by_cluster(
-            observations=observations,
-            cluster_labels=cluster_labels,
-            actions=actions,
-            save_path=latent_space_analysis_storage_path,
-            class_names=getattr(environment, 'action_labels', None),
-        )
-        train_observations_actions_decision_tree(
-            observations=observations,
-            actions=actions,
-            cluster_labels=cluster_labels,
-            feature_names=getattr(environment, 'observation_labels', None),
-            class_names=getattr(environment, 'action_labels', None),
-            save_path=latent_space_analysis_storage_path,
-            tree_max_depth_observations_to_actions=experimentation_configuration.latent_space_analysis_configuration.tree_max_depth_observations_to_actions,
-        )
+            del surrogate_policy
 
-        representation_clusters(
-            embeddings=embeddings_with_rending,
-            renderings=renderings,
-            save_path=latent_space_analysis_storage_path,
-            clustering_function=clustering_function,
-        )
+        information = {}
 
-    information = {}
+        if len(surrogate_policy_checkpoint_paths) > 1:
+            information['clustering_between_surrogate_policies'] = compare_clustering_between_surrogate_policies(
+                surrogate_policies_cluster_labels=surrogate_policies_cluster_labels,
+            )
 
-    if len(surrogate_policies) > 1:
-        information['clustering_between_surrogate_policies'] = compare_clustering_between_surrogate_policies(
-            surrogate_policies_cluster_labels=surrogate_policies_cluster_labels,
-        )
+        information['observations_clusters_decision_tree'] = {
+            'observations_clusters_decision_tree_mean': np.array(observations_cluster_accuracies).mean(),
+            'observations_clusters_decision_tree_standard_deviation': np.array(observations_cluster_accuracies).std()
+        }
 
-    # information['observations_clusters_decision_tree'] = {
-    #     'observations_clusters_decision_tree_mean': np.array(observations_cluster_accuracies).mean(),
-    #     'observations_clusters_decision_tree_standard_deviation': np.array(observations_cluster_accuracies).std()
-    # }
+        information['silhouette_scores'] = {
+            'silhouette_scores_mean': np.array(silhouette_scores).mean(),
+            'silhouette_scores_standard_deviation': np.array(silhouette_scores).std()
+        }
 
-    information['silhouette_scores'] = {
-        'silhouette_scores_mean': np.array(silhouette_scores).mean(),
-        'silhouette_scores_standard_deviation': np.array(silhouette_scores).std()
-    }
+        for key, value in information.items():
+            print(f"{key}: {value}")
 
-    for key, value in information.items():
-        print(f"{key}: {value}")
-
-    if save_directory_name:
         save_dictionary_to_file(
             dictionary=information,
             name='latent_space_analysis_information',
-            path=experimentation_configuration.latent_space_analysis_storage_path / save_directory_name,
+            path=latent_space_analysis_storage_paths[0].parents[0],
         )
 
 
@@ -209,10 +199,10 @@ if __name__ == '__main__':
     )
 
     parser.add_argument(
-        '--surrogate_policy_checkpoint_paths',
+        '--surrogate_policy_directory',
         type=str,
         nargs='+',
-        help="Path(s) to the policy checkpoint (e.g., './experiments/cartpole/surrogate_policy/base/version_[...]/checkpoints/[...].ckpt' or a directory containing .ckpt files)"
+        help="One or more directories path containing .ckpt files of the surrogate policy."
     )
 
     arguments = parser.parse_args()
@@ -226,5 +216,5 @@ if __name__ == '__main__':
     if not trajectory_dataset_with_rending_path.is_absolute():
         trajectory_dataset_with_rending_path = Path.cwd() / trajectory_dataset_with_rending_path
 
-    for path in arguments.surrogate_policy_checkpoint_paths:
+    for path in arguments.surrogate_policy_directory:
         latent_space_analysis(configuration_class, trajectory_dataset_path, trajectory_dataset_with_rending_path, Path(path))

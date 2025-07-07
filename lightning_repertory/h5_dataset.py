@@ -1,66 +1,80 @@
-from pathlib import Path
-from typing import Optional
-
 import h5py
 import numpy as np
 import torch
+
+from typing import List, Optional, Tuple
 from torch.utils.data import Dataset
 
 
 class H5Dataset(Dataset):
+    """
+    PyTorch Dataset that serves tuples of tensors from an HDF5 file.
+
+    Parameters
+    ----------
+    h5_path : str
+        Path to the HDF5 file.
+    dataset_names : List[str]
+        Names of datasets to load (e.g., ["data", "targets"]).
+        Returned in the given order.
+    indices : Optional[np.ndarray]
+        Optional subset of indices (for train/val/test splits).
+    dtype : torch.dtype
+        Data type of returned tensors (default: torch.float32).
+    """
     def __init__(
-            self, file_path: Path,
-            chunk_size: int, input_dataset_name: str,
-            output_dataset_name: Optional[str] = None,
-            shuffle_in_chunk: bool = True,
+        self,
+        h5_path: str,
+        dataset_names: List[str],
+        indices: Optional[np.ndarray] = None,
+        dtype: torch.dtype = torch.float32,
     ):
-        self.file_path: Path = file_path
-        self.h5_file = h5py.File(self.file_path, 'r')
-        self.chunk_size: int = chunk_size
-        self.shuffle_in_chunk: bool = shuffle_in_chunk
+        super().__init__()
+        self.h5_path = h5_path
+        self.dataset_names = dataset_names
+        self.indices = indices
+        self.dtype = dtype
 
-        self.input_dataset = self.h5_file[input_dataset_name]
-        self.output_dataset = None
-        if output_dataset_name is not None:
-            self.output_dataset = self.h5_file[output_dataset_name]
+        self._datasets: dict[str, torch.Tensor] = {}
+        self._all_indices: Optional[np.ndarray] = None
+        self._length: Optional[int] = None
+        self._file: Optional[h5py.File] = None
 
-        self.idx_chunk_start: Optional[int] = None
-        self.idx_chunk_stop: Optional[int] = None
-        self.number_data_in_chunk: Optional[int] = None
+    def _initialize(self) -> None:
+        if self._datasets:
+            return
 
-        if self.output_dataset is not None and len(self.input_dataset) != len(self.output_dataset):
-            raise ValueError(f"Error: input_dataset length ({len(self.input_dataset)}) does not match output_dataset length ({len(self.output_dataset)}).")
-        self.dataset_size = len(self.input_dataset)
+        with h5py.File(self.h5_path, "r", libver="latest") as f:
+            for name in self.dataset_names:
+                if name not in f:
+                    raise KeyError(f"Dataset '{name}' not found in file {self.h5_path}")
+                data = torch.as_tensor(f[name][:], dtype=self.dtype)
 
-        self.input_chunk: Optional[torch.Tensor] = None
-        self.output_chunk: Optional[torch.Tensor] = None
+                if self._length is None:
+                    self._length = len(data)
+                    self._all_indices = np.arange(self._length)
+                elif len(data) != self._length:
+                    raise ValueError("Mismatch in dataset lengths.")
 
-    def load_chunk(self, idx):
-        self.idx_chunk_start = (idx // self.chunk_size) * self.chunk_size
-        self.idx_chunk_stop = min(self.idx_chunk_start + self.chunk_size, self.dataset_size)
-        self.number_data_in_chunk = self.idx_chunk_stop - self.idx_chunk_start
+                self._datasets[name] = data
 
-        self.input_chunk = torch.tensor(self.input_dataset[self.idx_chunk_start:self.idx_chunk_stop])
-        if self.output_dataset is not None:
-            self.output_chunk = torch.tensor(self.output_dataset[self.idx_chunk_start:self.idx_chunk_stop])
+        if self.indices is not None:
+            self._all_indices = np.asarray(self.indices)
+            self._length = len(self._all_indices)
 
-    def __len__(self):
-        return self.dataset_size
+    def __len__(self) -> int:
+        self._initialize()
+        return self._length  # type: ignore
 
-    def __getitem__(self, idx):
-        if self.idx_chunk_start is None:
-            self.load_chunk(idx)
+    def __getitem__(self, idx: int) -> Tuple[torch.Tensor, ...]:
+        self._initialize()
+        real_idx = self._all_indices[idx]  # type: ignore
+        return tuple(self._datasets[name][real_idx] for name in self.dataset_names)
 
-        idx_in_current_chunk = (self.idx_chunk_start <= idx) & (idx < self.idx_chunk_stop)
-        if not idx_in_current_chunk:
-            self.load_chunk(idx)
+    def __del__(self):
+        if self._file is not None:
+            try:
+                self._file.close()
+            except Exception:
+                pass
 
-        if self.shuffle_in_chunk:
-            local_idx = np.random.randint(0, self.number_data_in_chunk)
-        else:
-            local_idx = idx - self.idx_chunk_start
-
-        if self.output_dataset is not None:
-            return self.input_chunk[local_idx], self.output_chunk[local_idx]
-        else:
-            return self.input_chunk[local_idx]

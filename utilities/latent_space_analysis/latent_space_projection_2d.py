@@ -1,5 +1,7 @@
 import torch
 from pathlib import Path
+
+from bokeh.io import reset_output
 from cuml import TSNE
 from bokeh.plotting import figure, output_file, save
 from bokeh.palettes import Viridis256
@@ -49,3 +51,7 @@ def latent_space_projection_2d(embeddings: torch.Tensor, cluster_labels, save_pa
 
     pdf_path = save_path / 'projection_2d.pdf'
     plt.savefig(pdf_path, format='pdf', bbox_inches='tight')
+
+    plt.close()
+    del plot
+    reset_output()

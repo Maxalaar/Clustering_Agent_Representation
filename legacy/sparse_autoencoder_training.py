@@ -11,8 +11,8 @@ from pytorch_lightning.loggers import TensorBoardLogger
 from pytorch_lightning.callbacks import ModelCheckpoint
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
-from lightning_repertory.h5_data_module import H5DataModule
-from lightning_repertory.sparse_autoencoder import SparseAutoencoder
+from legacy.h5_data_module import H5DataModule
+from legacy.sparse_autoencoder import SparseAutoencoder
 from utilities.display_h5_file_information import display_h5_file_information
 from utilities.get_configuration_class import get_configuration_class
 

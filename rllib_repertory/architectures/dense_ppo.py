@@ -40,7 +40,6 @@ class DensePPO(TorchRLModule, ValueFunctionAPI):
                 self.configuration_encoder_hidden_layers[:-1],
                 self.configuration_encoder_hidden_layers[-1],
                 self.activation_function_class,
-                layer_normalization=self.layer_normalization,
                 dropout=self.dropout,
             )
             self.actor_layers = create_dense_architecture(
@@ -48,7 +47,6 @@ class DensePPO(TorchRLModule, ValueFunctionAPI):
                 self.configuration_hidden_layers,
                 self.output_size,
                 self.activation_function_class,
-                layer_normalization=self.layer_normalization,
                 dropout=self.dropout,
             )
             self.critic_layers = create_dense_architecture(
@@ -56,7 +54,6 @@ class DensePPO(TorchRLModule, ValueFunctionAPI):
                 self.configuration_hidden_layers,
                 1,
                 self.activation_function_class,
-                layer_normalization=self.layer_normalization,
                 dropout=self.dropout,
             )
         else:
@@ -65,7 +62,6 @@ class DensePPO(TorchRLModule, ValueFunctionAPI):
                 self.configuration_hidden_layers,
                 self.output_size,
                 self.activation_function_class,
-                layer_normalization=self.layer_normalization,
                 dropout=self.dropout,
             )
             self.critic_layers = create_dense_architecture(
@@ -73,7 +69,6 @@ class DensePPO(TorchRLModule, ValueFunctionAPI):
                 self.configuration_hidden_layers,
                 1,
                 self.activation_function_class,
-                layer_normalization=self.layer_normalization,
                 dropout=self.dropout,
             )
         print(self)

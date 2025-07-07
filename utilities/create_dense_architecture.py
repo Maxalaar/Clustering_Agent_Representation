@@ -1,26 +1,42 @@
+from typing import Optional
+
 from torch import nn
+import torch.nn.functional as F
+
+class NormalizationLayer(nn.Module):
+    def __init__(self):
+        super(NormalizationLayer, self).__init__()
+
+    def forward(self, x):
+        return F.normalize(x, p=2, dim=1)
 
 
 def create_dense_architecture(
-    input_dimension,
-    configuration_hidden_layers,
-    output_dimension,
-    activation_function_class,
-    layer_normalization=False,
-    dropout=False
+        input_dimension,
+        configuration_hidden_layers,
+        output_dimension,
+        activation_function_class,
+        configuration_layer_normalizations=None,
+        dropout: Optional[float] = None,
 ):
     if len(configuration_hidden_layers) != 0:
-        layers = [nn.Linear(input_dimension, configuration_hidden_layers[0]), activation_function_class()]
+        layers = []
+        current_input = input_dimension
 
-        for i in range(len(configuration_hidden_layers) - 1):
-            layers.append(nn.Linear(configuration_hidden_layers[i], configuration_hidden_layers[i + 1]))
+        for i, hidden_size in enumerate(configuration_hidden_layers):
+            layers.append(nn.Linear(current_input, hidden_size))
             layers.append(activation_function_class())
-            if layer_normalization:
-                layers.append(nn.LayerNorm(configuration_hidden_layers[i + 1]))
-            if dropout:
-                layers.append(nn.Dropout(p=0.2))
 
-        layers.append(nn.Linear(configuration_hidden_layers[-1], output_dimension, bias=False))
+            if configuration_layer_normalizations is not None:
+                if configuration_layer_normalizations[i]:
+                    layers.append(NormalizationLayer())
+
+            if dropout is not None and dropout != False and i < len(configuration_hidden_layers):
+                layers.append(nn.Dropout(p=dropout))
+
+            current_input = hidden_size
+
+        layers.append(nn.Linear(current_input, output_dimension, bias=False))
 
         return nn.Sequential(*layers)
     else:

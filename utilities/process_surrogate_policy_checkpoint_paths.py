@@ -5,9 +5,6 @@ from typing import List
 def process_surrogate_policy_checkpoint_paths(surrogate_policy_checkpoint_paths: Path):
     all_surrogate_policy_checkpoint_paths = []
 
-    # # for path in surrogate_policy_checkpoint_paths:
-    #     path = Path(path)
-
     if not surrogate_policy_checkpoint_paths.is_absolute():
         path = Path.cwd() / surrogate_policy_checkpoint_paths
     else:

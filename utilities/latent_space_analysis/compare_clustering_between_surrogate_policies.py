@@ -43,6 +43,7 @@ def compare_clustering_between_surrogate_policies(surrogate_policies_cluster_lab
         # Calculation of different metrics
         metrics['rand'].append(rand_score(arr1, arr2))
         metrics['adjusted_rand'].append(adjusted_rand_score(arr1, arr2))
+        print(adjusted_rand_score(arr1, arr2))
         metrics['mutual_info'].append(mutual_info_score(arr1, arr2))
         metrics['adjusted_mutual_info'].append(adjusted_mutual_info_score(arr1, arr2))
         metrics['normalized_mutual_info'].append(normalized_mutual_info_score(arr1, arr2))
@@ -51,7 +52,6 @@ def compare_clustering_between_surrogate_policies(surrogate_policies_cluster_lab
     results = {}
     for name, values in metrics.items():
         arr = np.array(values)
-        results[f'{name}'] = arr
         results[f'{name}_mean'] = arr.mean()
         results[f'{name}_std'] = arr.std()
 

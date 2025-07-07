@@ -10,7 +10,7 @@
 #     def __init__(self, observation_space, action_space, inference_only, model_config, catalog_class):
 #         """
 #         observation_space: espace d'observation, dont .shape renvoie (4, 84, 84)
-#         action_space: espace d'action (discret) avec action_space.n donnant le nombre d'actions
+#         action_space: espace d'action (discret) avec action_space.number_datas donnant le nombre d'actions
 #         config: dictionnaire de configuration (non utilisé ici, mais potentiellement utile pour paramétrer l'architecture)
 #         """
 #         super().__init__()  # observation_space, action_space, model_config
@@ -36,7 +36,7 @@
 #         self.fc = nn.Sequential(
 #             nn.Linear(cnn_output_size, 512),
 #             nn.ReLU(),
-#             nn.Linear(512, action_space.n)
+#             nn.Linear(512, action_space.number_datas)
 #         )
 #
 #     def forward_target(self, batch: Dict[str, Any]) -> Dict[str, Any]:

@@ -16,7 +16,7 @@ ms_pacman.environment_configuration = {
 
 ms_pacman.ray_local_mode = False
 
-ms_pacman.reinforcement_learning_configuration.training_name = 'debug_new_version'
+ms_pacman.reinforcement_learning_configuration.training_name = 'debug'
 ms_pacman.reinforcement_learning_configuration.evaluation_duration = 10
 ms_pacman.reinforcement_learning_configuration.compress_observations = True
 ms_pacman.reinforcement_learning_configuration.evaluation_parallel_to_training = False
@@ -24,7 +24,7 @@ ms_pacman.reinforcement_learning_configuration.evaluation_duration = 1
 
 ms_pacman.reinforcement_learning_configuration.number_gpus_per_learner = 1
 ms_pacman.reinforcement_learning_configuration.number_cpus_per_learner = 1
-ms_pacman.reinforcement_learning_configuration.number_environment_runners = 0
+ms_pacman.reinforcement_learning_configuration.number_environment_runners = 1
 ms_pacman.reinforcement_learning_configuration.evaluation_num_environment_runners = 1
 ms_pacman.reinforcement_learning_configuration.number_gpus_per_environment_runners = 0
 
