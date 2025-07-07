@@ -15,7 +15,7 @@ from utilities.get_configuration_class import get_configuration_class
 
 def human_rendering_episode_generation(experimentation_configuration: ExperimentationConfiguration, reinforcement_learning_path: Path):
     warnings.filterwarnings("ignore", category=DeprecationWarning)
-    ray.init(local_mode=experimentation_configuration.ray_local_mode)
+    ray.init(local_mode=experimentation_configuration.ray_local_mode)   # experimentation_configuration.ray_local_mode
     register_environments()
 
     best_checkpoints_path: Path = find_best_reinforcement_learning_checkpoint_path(reinforcement_learning_path)
@@ -28,7 +28,11 @@ def human_rendering_episode_generation(experimentation_configuration: Experiment
     algorithm_configuration.environment(
         env=human_rendering_environment_name
     )
-    algorithm_configuration.env_config.update({'render_mode': 'rgb_array'})
+    algorithm_configuration.env_config.update({
+        'render_mode': 'rgb_array',
+        # 'debug_obs': True,
+        # 'debug_scale_factor': 2,
+    })
     algorithm_configuration.learners(
         num_learners=0,
         num_gpus_per_learner=0,

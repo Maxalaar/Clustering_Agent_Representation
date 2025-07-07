@@ -5,7 +5,6 @@ from ray.rllib.core.rl_module.apis import ValueFunctionAPI
 from ray.rllib.core.rl_module.torch import TorchRLModule
 from ray.rllib.core.columns import Columns
 
-from utilities.activation_functions import activation_functions
 from utilities.create_cnn_architecture import create_cnn_architecture
 from utilities.create_dense_architecture import create_dense_architecture
 
@@ -21,7 +20,7 @@ from utilities.create_dense_architecture import create_dense_architecture
 #     (256, 4, 2)  # 2x2 → Flatten → 256*2*2 = 1024
 # ],
 
-class CNNPPO(TorchRLModule, ValueFunctionAPI):
+class CnnPPO(TorchRLModule, ValueFunctionAPI):
     def setup(self):
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         self.activation_function_class = self.model_config.get("activation_function_class", nn.ReLU)
@@ -33,9 +32,8 @@ class CNNPPO(TorchRLModule, ValueFunctionAPI):
             [(32, 8, 4), (64, 4, 2), (64, 3, 1)]
         )
         self.use_layer_normalization_cnn = self.model_config.get("use_layer_normalization_cnn", False)
-        self.use_unified_cnn = self.model_config.get("use_unified_cnn", False)  # Option uu
-        self.recorder_mode = self.model_config.get('recorder_mode', False)
         self.channel_last = self.model_config.get('channel_last', False)
+        self.use_share_cnn = self.model_config.get('use_share_cnn', True)
 
         self.activations = {}
         print('Observation space : ' + str(self.observation_space))
@@ -46,16 +44,13 @@ class CNNPPO(TorchRLModule, ValueFunctionAPI):
         else:
             in_channels = self.observation_space.shape[0] if len(self.observation_space.shape) == 3 else 1
 
-        # Use shared CNN for both actor and critic if `use_unified_cnn` is True
-        if self.use_unified_cnn:
-            shared_cnn = create_cnn_architecture(
+        if self.use_share_cnn:
+            self.shared_cnn = create_cnn_architecture(
                 in_channels=in_channels,
                 configuration_cnn=self.configuration_cnn,
                 activation_function_class=self.activation_function_class,
                 use_normalization=self.use_layer_normalization_cnn,
             )
-            self.actor_cnn = shared_cnn
-            self.critic_cnn = shared_cnn
         else:
             self.actor_cnn = create_cnn_architecture(
                 in_channels=in_channels,
@@ -74,7 +69,10 @@ class CNNPPO(TorchRLModule, ValueFunctionAPI):
         dummy_input = torch.zeros(32, *self.observation_space.shape)
         if self.channel_last:
             dummy_input = dummy_input.permute(0, 3, 1, 2)  # Convert to (batch, channels, x, y)
-        cnn_output_size = self.actor_cnn(dummy_input).shape[1]
+        if self.use_share_cnn:
+            cnn_output_size = self.shared_cnn(dummy_input).shape[1]
+        else:
+            cnn_output_size = self.actor_cnn(dummy_input).shape[1]
         print('Observation Space shape : ' + str(self.observation_space.shape))
         print(f'CNN output size: {cnn_output_size}')
 
@@ -98,46 +96,61 @@ class CNNPPO(TorchRLModule, ValueFunctionAPI):
             dropout=self.dropout,
         )
 
-        if self.recorder_mode:
-            self.initialisation_hooks()
-
         self.to(self.device)
         print(self)
 
-    def initialisation_hooks(self):
-        # Enregistrement des hooks
-        self._register_hooks()
-
-    def _register_hooks(self):
-        def save_activation(module, input, output, name):
-            # Stocker la sortie sans gradient
-            self.activations[str(name) + '_' + str(module)] = output.detach()
-
-        # Enregistrer un hook pour chaque module Linear
-        for name, module in self.named_modules():
-            print(str(name) + ' : ' + str(module))
-            if isinstance(module, activation_functions):
-                module.register_forward_hook(lambda m, i, o, name=name: save_activation(m, i, o, name))
-
     def _forward(self, batch, **kwargs):
         obs = batch[Columns.OBS].to(self.device)
+
         if self.channel_last:
-            obs = obs.permute(0, 3, 1, 2)  # Convert to (batch, channels, x, y)
-        cnn_features = self.actor_cnn(obs)
+            obs = obs.permute(0, 3, 1, 2)
+
+        if self.use_share_cnn:
+            cnn_features = self.shared_cnn(obs)
+        else:
+            cnn_features = self.actor_cnn(obs)
+
         action_distribution_inputs = self.actor_layers(cnn_features)
 
         output = {
             Columns.ACTION_DIST_INPUTS: action_distribution_inputs,
         }
 
-        if self.recorder_mode:
-            output['activations'] = {key: value.detach().cpu().numpy() for key, value in self.activations.items()}
+        return output
+
+    def _forward_train(self, batch, **kwargs):
+        obs = batch[Columns.OBS].to(self.device)
+
+        if self.channel_last:
+            obs = obs.permute(0, 3, 1, 2)
+
+        if self.use_share_cnn:
+            cnn_features = self.shared_cnn(obs)
+        else:
+            cnn_features = self.actor_cnn(obs)
+
+        embeddings = cnn_features
+        action_distribution_inputs = self.actor_layers(cnn_features)
+
+        output = {
+            Columns.ACTION_DIST_INPUTS: action_distribution_inputs,
+            Columns.EMBEDDINGS: embeddings,
+        }
 
         return output
 
     def compute_values(self, batch: Dict[str, Any], embeddings: Optional[Any] = None) -> Tensor:
         obs = batch[Columns.OBS].to(self.device)
+
         if self.channel_last:
-            obs = obs.permute(0, 3, 1, 2)  # Convert to (batch, channels, x, y)
-        cnn_features = self.critic_cnn(obs)
-        return self.critic_layers(cnn_features).squeeze(-1)
+            obs = obs.permute(0, 3, 1, 2)
+
+        if embeddings is None:
+            if self.use_share_cnn:
+                cnn_features = self.shared_cnn(obs)
+            else:
+                cnn_features = self.critic_cnn(obs)
+            embeddings = cnn_features
+
+
+        return self.critic_layers(embeddings).squeeze(-1)
