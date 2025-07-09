@@ -12,7 +12,8 @@ def get_data(
         trajectory_dataset_file_path: Path,
         device=torch.device('cpu'),
         batch_size=1000,
-        number_workers=2
+        number_workers=2,
+        random_indices=True,
 ):
     display_h5_file_information(trajectory_dataset_file_path)
     data_module = H5DataModule(
@@ -22,5 +23,5 @@ def get_data(
         number_workers=number_workers,
     )
     data_module.setup()
-    data = data_module.load_data(number_datas=data_number, device=device)
+    data = data_module.load_data(number_datas=data_number, device=device, random_indices=random_indices)
     return data

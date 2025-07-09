@@ -4,9 +4,9 @@ import torch.nn as nn
 from cuml.metrics.cluster import silhouette_score
 
 from lightning_repertory.architectures.base_surrogate_policy import BaseSurrogatePolicy
-from lightning_repertory.h5_data_module import H5DataModule
 from lightning_repertory.h5_dataset import H5Dataset
 from utilities.get_silhouette_subset import get_silhouette_subset
+import warnings
 
 
 class BaseClusteringModule(nn.Module, ABC):
@@ -64,9 +64,12 @@ class BaseClusteringModule(nn.Module, ABC):
         self.logger('embedding_centroid_mean', assigned_distances.mean(), on_epoch=True)
         self.logger('embedding_centroid_max', assigned_distances.max(), on_epoch=True)
 
-        # New: use the helper to get the silhouette subset
-        if centroids.size(0) > 1 and embeddings.size(0) >= 2:
-            subset_embeddings, subset_labels = get_silhouette_subset(embeddings, cluster_assignments, self.silhouette_subset_size)
-            if subset_embeddings is not None:
-                score = silhouette_score(subset_embeddings, subset_labels, metric='euclidean')
-                self.logger('silhouette_score', score, on_epoch=True)
+        subset_embeddings, subset_labels = get_silhouette_subset(embeddings, cluster_assignments, self.silhouette_subset_size)
+        if subset_embeddings is not None:
+            score = silhouette_score(subset_embeddings, subset_labels, metric='euclidean')
+            self.logger('silhouette_score', score, on_epoch=True)
+        else:
+            warnings.warn(
+                'Is not possible to compute silhouette score.',
+                RuntimeWarning
+            )
