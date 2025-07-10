@@ -7,6 +7,7 @@ from ray import air, tune
 from ray.air.integrations.wandb import WandbLoggerCallback
 from ray.rllib.algorithms.dreamerv3 import DreamerV3, DreamerV3Config
 from ray.rllib.algorithms.ppo import PPOConfig, PPO
+from ray.rllib.algorithms.appo import APPOConfig, APPO
 from ray.rllib.algorithms.dqn import DQNConfig, DQN
 from ray.rllib.connectors.env_to_module import FlattenObservations
 from ray.rllib.core.rl_module.default_model_config import DefaultModelConfig
@@ -47,6 +48,9 @@ def reinforcement_learning_training(experimentation_configuration: Experimentati
     if reinforcement_learning_configuration.algorithm_name == 'PPO':
         algorithm = PPO
         algorithm_configuration = PPOConfig()
+    elif reinforcement_learning_configuration.algorithm_name == 'APPO':
+        algorithm = APPO
+        algorithm_configuration = APPOConfig()
     elif reinforcement_learning_configuration.algorithm_name == 'DQN':
         algorithm = DQN
         algorithm_configuration = DQNConfig()
@@ -123,6 +127,7 @@ def reinforcement_learning_training(experimentation_configuration: Experimentati
     # Environment runners
     algorithm_configuration.env_runners(
         batch_mode=reinforcement_learning_configuration.batch_mode,
+        rollout_fragment_length=reinforcement_learning_configuration.rollout_fragment_length,
         num_env_runners=reinforcement_learning_configuration.number_environment_runners,
         num_envs_per_env_runner=reinforcement_learning_configuration.number_environment_per_environment_runners,
         num_cpus_per_env_runner=reinforcement_learning_configuration.number_cpus_per_environment_runners,
