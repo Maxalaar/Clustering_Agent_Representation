@@ -40,6 +40,11 @@ Or install packages:
 python ./python_environment/install.py
 ```
 
+# Set Weights and Biases API Key
+```bash
+mkdir -p ./secrets && echo 'your_wandb_api_key' > ./secrets/wandb_api_key.txt
+```
+
 # Remove Conda Environment
 
 ```bash

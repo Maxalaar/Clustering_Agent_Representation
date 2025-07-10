@@ -17,6 +17,7 @@ from ray.rllib.core.rl_module.rl_module import RLModuleSpec
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
 from environments.register_environments import register_environments
+from utilities.check_wandb_api_key_file import check_wandb_api_key_file
 from utilities.get_reinforcement_learning_version_number import get_reinforcement_learning_version_number
 from utilities.get_configuration_class import get_configuration_class
 
@@ -169,6 +170,8 @@ def reinforcement_learning_training(experimentation_configuration: Experimentati
     version_name = 'version_' + str(get_reinforcement_learning_version_number(storage_path))
     reinforcement_learning_configuration.to_yaml_file(storage_path / version_name)
 
+    check_wandb_api_key_file(experimentation_configuration.wandb_api_key_file_path)
+
     tuner = tune.Tuner(
         trainable=algorithm,
         param_space=algorithm_configuration,
@@ -185,7 +188,7 @@ def reinforcement_learning_training(experimentation_configuration: Experimentati
             ),
             callbacks=[WandbLoggerCallback(
                 project='Clustering_Agent_Latent_Space',
-                api_key_file='./secrets/wandb_api_key.txt',
+                api_key_file=str(experimentation_configuration.wandb_api_key_file_path),
                 log_config=True,
             )]
         ),
