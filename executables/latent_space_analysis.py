@@ -55,6 +55,7 @@ def latent_space_analysis(
         data_number=experimentation_configuration.latent_space_analysis_configuration.number_data,
         trajectory_dataset_file_path=trajectory_dataset_path,
         device=device,
+        random_indices=True,
     )
 
     observations_with_rending, renderings, actions_with_rending = get_data(
@@ -62,6 +63,7 @@ def latent_space_analysis(
         data_number=experimentation_configuration.latent_space_analysis_configuration.number_data_with_rending,
         trajectory_dataset_file_path=trajectory_dataset_with_rending_path,
         device=device,
+        random_indices=False,
     )
 
     for number_clusters in experimentation_configuration.latent_space_analysis_configuration.numbers_clusters:

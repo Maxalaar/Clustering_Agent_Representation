@@ -37,6 +37,9 @@ class H5DataModule(pl.LightningDataModule):
         self.seed = seed
         self.dtype = dtype
 
+        self.number_samples: Optional[int] = None
+        self.indices: Optional[np.ndarray] = None
+        self.shuffle_indices: Optional[np.ndarray] = None
         self.splits: dict[str, np.ndarray] = {}
         self.shapes: dict[str, tuple[int, ...]] = {}
 
@@ -47,8 +50,9 @@ class H5DataModule(pl.LightningDataModule):
 
         with h5py.File(self.h5_path, "r") as f:
             first_dataset = f[self.dataset_names[0]]
-            number_samples = len(first_dataset)
-            indices = np.arange(number_samples)
+            self.number_samples = len(first_dataset)
+            self.indices = np.arange(self.number_samples)
+            self.shuffle_indices = self.indices.copy()
 
             # Save shapes (excluding batch dimension)
             for name in self.dataset_names:
@@ -58,14 +62,14 @@ class H5DataModule(pl.LightningDataModule):
 
             # Create split indices
             rng = np.random.default_rng(self.seed)
-            rng.shuffle(indices)
+            rng.shuffle(self.shuffle_indices)
 
-            train_end = int(self.ratios[0] * number_samples)
-            val_end = train_end + int(self.ratios[1] * number_samples)
+            train_end = int(self.ratios[0] * self.number_samples)
+            val_end = train_end + int(self.ratios[1] * self.number_samples)
 
-            self.splits["train"] = indices[:train_end]
-            self.splits["validation"] = indices[train_end:val_end]
-            self.splits["test"] = indices[val_end:]
+            self.splits["train"] = self.shuffle_indices[:train_end]
+            self.splits["validation"] = self.shuffle_indices[train_end:val_end]
+            self.splits["test"] = self.shuffle_indices[val_end:]
 
     # ---------- DataLoaders ---------- #
     def _dataloader(self, split: str, shuffle: bool) -> DataLoader:
@@ -99,16 +103,15 @@ class H5DataModule(pl.LightningDataModule):
             number_datas: int,
             split: str = "train",
             device: Optional[torch.device] = None,
-            random_indices: bool = False,
+            random_indices: bool = True,
     ) -> Tuple[torch.Tensor, ...]:
         self.setup()
 
-        all_indices = self.splits[split]
         if random_indices:
-            permuted = torch.randperm(len(all_indices))[:number_datas]
-            indices = [all_indices[i.item()] for i in permuted]
+            split_indices = self.splits[split]
+            indices = split_indices[:number_datas]
         else:
-            indices = all_indices[:number_datas]
+            indices = self.indices[:number_datas]
 
         dataset = H5Dataset(
             h5_path=self.h5_path,

@@ -12,8 +12,11 @@ from lightning_repertory.h5_data_module import H5DataModule
 from utilities.find_optimal_cluster_number import find_optimal_cluster_number
 
 
-def get_embeddings_from_data_module(number_data, data_module, surrogate_policy):
-    observations, _ = data_module.load_data(number_datas=number_data)
+def get_embeddings_from_data_module(number_data, data_module: H5DataModule, surrogate_policy):
+    observations, _ = data_module.load_data(
+        number_datas=number_data,
+        random_indices=True,
+    )
     with torch.no_grad():
         _ = surrogate_policy.forward(observations)
         embeddings = surrogate_policy.get_embeddings_in_clustering_space()
@@ -97,7 +100,7 @@ class DeepEmbeddingClustering(BaseClusteringModule):
                 self.set_centroid(data_module, surrogate_policy)
                 print('New centroids set.')
 
-    def set_centroid(self, data_module, surrogate_policy):
+    def set_centroid(self, data_module: H5DataModule, surrogate_policy):
         kmeans = KMeans(
             n_clusters=self.number_clusters,
             *self.clustering_configuration,
