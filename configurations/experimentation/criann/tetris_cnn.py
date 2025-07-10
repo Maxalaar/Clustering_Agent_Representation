@@ -23,13 +23,13 @@ tetris_cnn.reinforcement_learning_configuration.evaluation_duration = 10
 tetris_cnn.reinforcement_learning_configuration.compress_observations = True
 
 tetris_cnn.reinforcement_learning_configuration.number_gpus_per_learner = 1
-tetris_cnn.reinforcement_learning_configuration.number_environment_runners = 32
+tetris_cnn.reinforcement_learning_configuration.number_environment_runners = 16
 tetris_cnn.reinforcement_learning_configuration.number_cpus_per_learner = 1
 tetris_cnn.reinforcement_learning_configuration.number_gpus_per_environment_runners = 0
 tetris_cnn.reinforcement_learning_configuration.evaluation_num_environment_runners = 2
 
 tetris_cnn.reinforcement_learning_configuration.rollout_fragment_length = 2048
-tetris_cnn.reinforcement_learning_configuration.train_batch_size = 2048 * 32
+tetris_cnn.reinforcement_learning_configuration.train_batch_size = 2048 * 16
 tetris_cnn.reinforcement_learning_configuration.minibatch_size = 2048
 tetris_cnn.reinforcement_learning_configuration.lambda_gae = 0.95
 tetris_cnn.reinforcement_learning_configuration.kullback_leibler_coefficient = 0.5
