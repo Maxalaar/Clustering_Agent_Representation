@@ -24,7 +24,7 @@ class CnnPPO(TorchRLModule, ValueFunctionAPI):
     def setup(self):
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         self.activation_function_class = self.model_config.get("activation_function_class", nn.ReLU)
-        self.layer_normalization = self.model_config.get("layer_normalization", False)
+        self.configuration_layer_normalizations = self.model_config.get("configuration_layer_normalizations", None)
         self.dropout = self.model_config.get("dropout", False)
         self.configuration_hidden_layers = self.model_config.get("configuration_hidden_layers", [64, 64])
         self.configuration_cnn = self.model_config.get(
@@ -84,7 +84,7 @@ class CnnPPO(TorchRLModule, ValueFunctionAPI):
             self.configuration_hidden_layers,
             self.output_size,
             self.activation_function_class,
-            layer_normalization=self.layer_normalization,
+            configuration_layer_normalizations=self.configuration_layer_normalizations,
             dropout=self.dropout,
         )
         self.critic_layers = create_dense_architecture(
@@ -92,7 +92,7 @@ class CnnPPO(TorchRLModule, ValueFunctionAPI):
             self.configuration_hidden_layers,
             1,
             self.activation_function_class,
-            layer_normalization=self.layer_normalization,
+            configuration_layer_normalizations=self.configuration_layer_normalizations,
             dropout=self.dropout,
         )
 
