@@ -1,3 +1,5 @@
+/secrets/*
+!/secrets/.gitkeep
 /experiments/
 /temporary/
 /criann_logs/

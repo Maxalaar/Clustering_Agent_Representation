@@ -183,7 +183,11 @@ def reinforcement_learning_training(experimentation_configuration: Experimentati
                 checkpoint_frequency=reinforcement_learning_configuration.checkpoint_frequency,
                 checkpoint_at_end=True,
             ),
-            # callbacks=[WandbLoggerCallback(project="Optimization_Project")]
+            callbacks=[WandbLoggerCallback(
+                project='Clustering_Agent_Latent_Space',
+                api_key_file='./secrets/wandb_api_key.txt',
+                log_config=True,
+            )]
         ),
     )
 
