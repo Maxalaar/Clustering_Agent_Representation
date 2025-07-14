@@ -14,7 +14,7 @@ multi_flappy_bird.ray_local_mode = False
 
 # Surrogate Policy Training
 surrogate_policy_training_configurations = []
-# for number_cluster in [4]: # [4, 5, 6, 2, 3]
+# for number_clusters in [4]: # [4, 5, 6, 2, 3]
 #     surrogate_policy_training_configuration = SurrogatePolicyTrainingConfiguration()
 #
 #     surrogate_policy_training_configuration.number_surrogate_policies_to_train = 3
@@ -34,13 +34,13 @@ surrogate_policy_training_configurations = []
 #     surrogate_policy_training_configuration.clustering_loss_coefficient = 1.0
 #     surrogate_policy_training_configuration.batch_size = 1024 * 4
 #     surrogate_policy_training_configuration.clustering_module_configuration = {
-#         'number_clusters': number_cluster,
+#         'number_clusters': number_clusters,
 #         # 'max_buffer_size': 1_000_000,
 #         'max_buffer_size': 20_000,
 #     }
-#     # surrogate_policy_training_configuration.training_name = 'dec_v1/' + str(number_cluster) + '_clusters'
-#     # surrogate_policy_training_configuration.training_name = 'dcn_v1/'+ str(number_cluster) + '_clusters'
-#     surrogate_policy_training_configuration.training_name = 'sac_v1/' + str(number_cluster) + '_clusters'
+#     # surrogate_policy_training_configuration.training_name = 'dec_v1/' + str(number_clusters) + '_clusters'
+#     # surrogate_policy_training_configuration.training_name = 'dcn_v1/'+ str(number_clusters) + '_clusters'
+#     surrogate_policy_training_configuration.training_name = 'sac_v1/' + str(number_clusters) + '_clusters'
 #
 #     # # No Action Loss
 #     # surrogate_policy_training_configuration.number_surrogate_policies_to_train = 3
@@ -56,10 +56,10 @@ surrogate_policy_training_configurations = []
 #     # surrogate_policy_training_configuration.action_loss_coefficient = 0.0
 #     # surrogate_policy_training_configuration.batch_size = 1024 * 4
 #     # surrogate_policy_training_configuration.clustering_module_configuration = {
-#     #     'number_clusters': number_cluster,
+#     #     'number_clusters': number_clusters,
 #     #     'max_buffer_size': 1_000_000,
 #     # }
-#     # surrogate_policy_training_configuration.training_name = 'no_action_loss/' + str(number_cluster) + '_clusters'
+#     # surrogate_policy_training_configuration.training_name = 'no_action_loss/' + str(number_clusters) + '_clusters'
 #
 #     surrogate_policy_training_configurations.append(surrogate_policy_training_configuration)
 

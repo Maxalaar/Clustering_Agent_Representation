@@ -16,48 +16,43 @@ pong_survivor_two_balls.ray_local_mode = False
 
 # Surrogate Policy Training
 surrogate_policy_training_configurations = []
-for number_clusters in [5]: # [4, 5, 6, 2, 3]
-
+for number_clusters in [6]: # [2, 3, 4, 5, 6]
     surrogate_policy_training_configuration = SurrogatePolicyTrainingConfiguration()
 
     surrogate_policy_training_configuration.number_surrogate_policies_to_train = 3
 
     # surrogate_policy_training_configuration.maximum_training_time_by_policy = timedelta(minutes=30)
-    surrogate_policy_training_configuration.maximum_training_epoch_by_policy = 400
-    # surrogate_policy_training_configuration.maximum_training_epoch_by_policy = 1200
+    # surrogate_policy_training_configuration.maximum_training_epoch_by_policy = 400
+    # surrogate_policy_training_configuration.maximum_training_epoch_by_policy = 500
+    surrogate_policy_training_configuration.maximum_training_epoch_by_policy = 1500
 
     surrogate_policy_training_configuration.model_checkpoint_time_interval = timedelta(minutes=2)
-    surrogate_policy_training_configuration.architecture_configuration = {
-        'configuration_hidden_layers': [128, 128],
-        'indexes_latent_space_to_clusterize': [1, 3],
-        # 'configuration_layer_normalizations': [True, True],
-        # 'dropout': 0.05,
-    }
     # surrogate_policy_training_configuration.architecture_configuration = {
-    #     'configuration_hidden_layers': [128, 32, 128],
-    #     'indexes_latent_space_to_clusterize': [3,],
-    #     'dropout': False,
+    #     'configuration_hidden_layers': [128, 128],
+    #     'indexes_latent_space_to_clusterize': [1, 3],
+    #     # 'configuration_layer_normalizations': [True, True],
+    #     # 'dropout': 0.05,
     # }
+    surrogate_policy_training_configuration.architecture_configuration = {
+        'configuration_hidden_layers': [128, 128, 128],
+        'indexes_latent_space_to_clusterize': [1, 3, 5],
+        # 'dropout': 0.2,
+    }
     surrogate_policy_training_configuration.batch_size = 2048
 
     surrogate_policy_training_configuration.clustering_module = DeepEmbeddingClustering
-    surrogate_policy_training_configuration.clustering_loss_coefficient = 1.0
+    surrogate_policy_training_configuration.clustering_loss_coefficient = 0.2
     surrogate_policy_training_configuration.clustering_module_configuration = {
         'number_clusters': number_clusters,
         # 'number_clusters': 'auto',
         'number_data_kmeans': 1_000_000,
-        'epochs_before_activation': 0,
-        # 'reclustering_interval': 20,
-        'silhouette_subset_size': 100,
+        'epochs_before_activation': 1000,
+        # 'reclustering_interval': 100,
+        'silhouette_subset_size': 200,
     }
-    # surrogate_policy_training_configuration.training_name = 'no_clustering_loss_layer_normalizations_dropout_0.05'
-    # # surrogate_policy_training_configuration.training_name = 'no_clustering_loss_dropout_0.35'
-    # surrogate_policy_training_configuration.training_name = 'deep_embedding_clustering_v1/' + str(number_clusters) + '_clusters'
-    # surrogate_policy_training_configuration.training_name = 'deep_embedding_clustering_v1/' + 'no_clustering_loss_v2'
-    surrogate_policy_training_configuration.training_name = 'deep_embedding_clustering_v1/' + str(number_clusters) + '_clusters_not_from_scratch_v1'
 
-    # surrogate_policy_training_configuration.training_name = 'no_clustering_loss_v2/'
-    # surrogate_policy_training_configuration.training_name = 'debug'
+    # surrogate_policy_training_configuration.training_name = 'deep_embedding_clustering_v1/' + str(number_clusters) + '_clusters'
+    surrogate_policy_training_configuration.training_name = 'deep_embedding_clustering_try_to_solve_6_v1/'
 
     surrogate_policy_training_configurations.append(surrogate_policy_training_configuration)
 
@@ -70,8 +65,9 @@ pong_survivor_two_balls.surrogate_policy_evaluation_configuration.number_gpus_pe
 
 # Latent Space Analysis
 pong_survivor_two_balls.latent_space_analysis_configuration.number_data = 100_000
-pong_survivor_two_balls.latent_space_analysis_configuration.number_points_for_silhouette_score = 5000
+pong_survivor_two_balls.latent_space_analysis_configuration.number_points_for_silhouette_score = 5_000
 
 # pong_survivor_two_balls.latent_space_analysis_configuration.numbers_clusters = [2, 3, 4, 5, 6, 7, 8, 9, 10]
-# pong_survivor_two_balls.latent_space_analysis_configuration.numbers_clusters = ['*',]
-pong_survivor_two_balls.latent_space_analysis_configuration.numbers_clusters = [4,]
+pong_survivor_two_balls.latent_space_analysis_configuration.numbers_clusters = ['*',]
+pong_survivor_two_balls.latent_space_analysis_configuration.tree_max_depth_observations_to_cluster = 3
+# pong_survivor_two_balls.latent_space_analysis_configuration.numbers_clusters = [4,]
