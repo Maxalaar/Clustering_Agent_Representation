@@ -4,7 +4,7 @@ To set up the required environment for this project, follow these steps:
 
 1. **Create a Conda Environment:**
 ```bash
-conda create --name Clustering_Agent_Latent_Space python=3.11
+conda create --name Clustering_Agent_Latent_Space python=3.12
 ```
 
 2. **Activate the Environment**:
@@ -38,6 +38,11 @@ python ./restore.py
 Or install packages:
 ```bash
 python ./python_environment/install.py
+```
+
+# Set Weights and Biases API Key
+```bash
+mkdir -p ./secrets && echo 'your_wandb_api_key' > ./secrets/wandb_api_key.txt
 ```
 
 # Remove Conda Environment

@@ -64,6 +64,7 @@ class ReinforcementLearningConfiguration:
 
         # Environment runners
         self.batch_mode: str = NotProvided  # 'complete_episodes' or 'truncate_episodes
+        self.rollout_fragment_length: int = NotProvided
         self.number_environment_runners: int = NotProvided
         self.number_environment_per_environment_runners: int = NotProvided
         self.number_cpus_per_environment_runners: int = NotProvided

@@ -2,7 +2,7 @@ from ray.rllib.core.rl_module.default_model_config import DefaultModelConfig
 from torch.nn import LeakyReLU, ReLU
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
-from rllib_repertory.architectures.cnn_ppo import CNNPPO
+from rllib_repertory.architectures.cnn_ppo import CnnPPO
 
 tetris_cnn = ExperimentationConfiguration(
     experimentation_name='tetris',
@@ -19,7 +19,7 @@ from ray.rllib.algorithms.ppo.torch.ppo_torch_rl_module import (
     PPOTorchRLModule
 )
 
-tetris_cnn.reinforcement_learning_configuration.training_name = 'new'
+tetris_cnn.reinforcement_learning_configuration.training_name = 'debug'
 tetris_cnn.reinforcement_learning_configuration.flatten_observations = False
 tetris_cnn.reinforcement_learning_configuration.evaluation_duration = 10
 tetris_cnn.reinforcement_learning_configuration.compress_observations = True
@@ -43,7 +43,7 @@ tetris_cnn.reinforcement_learning_configuration.learning_rate = 0.00015
 tetris_cnn.reinforcement_learning_configuration.gradient_clip = 100.0
 tetris_cnn.reinforcement_learning_configuration.gradient_clip_by = 'global_norm'
 
-tetris_cnn.reinforcement_learning_configuration.architecture = CNNPPO
+tetris_cnn.reinforcement_learning_configuration.architecture = CnnPPO
 tetris_cnn.reinforcement_learning_configuration.architecture_configuration = {
     'configuration_cnn': [(16, 4, 2), (32, 4, 2), (64, 4, 2)],
     # 'configuration_cnn': [(16, 4, 2), (32, 4, 2), (64, 4, 2), (128, 4, 2)],

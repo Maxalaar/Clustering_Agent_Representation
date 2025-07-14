@@ -19,6 +19,8 @@ class ExperimentationConfiguration:
         if environment_configuration is None:
             environment_configuration = {}
 
+        self.wandb_api_key_file_path: Path = Path('./secrets/wandb_api_key.txt')
+
         self.experimentation_name: str = experimentation_name
         self.experimentation_storage_path: Path = Path.cwd() / 'experiments' / self.experimentation_name
         self.video_path: Path = self.experimentation_storage_path / 'videos'
