@@ -65,11 +65,11 @@ class BaseClusteringModule(nn.Module, ABC):
         self.logger('embedding_centroid_max', assigned_distances.max(), on_epoch=True)
 
         subset_embeddings, subset_labels = get_silhouette_subset(embeddings, cluster_assignments, self.silhouette_subset_size)
-        if subset_embeddings is not None:
+        try:
             score = silhouette_score(subset_embeddings, subset_labels, metric='euclidean')
             self.logger('silhouette_score', score, on_epoch=True)
-        else:
+        except Exception as e:
             warnings.warn(
-                'Is not possible to compute silhouette score.',
+                f'It is not possible to compute silhouette score due to an error: {e}',
                 RuntimeWarning
             )
