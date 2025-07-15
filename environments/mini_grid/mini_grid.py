@@ -8,7 +8,7 @@ try:
     import minigrid
     from minigrid.wrappers import RGBImgPartialObsWrapper, ImgObsWrapper, RGBImgObsWrapper
 except ImportError:
-    print('minigrid is not installed')
+    print('Minigrid is not installed.')
 
 
 class MiniGrid(gym.Env):

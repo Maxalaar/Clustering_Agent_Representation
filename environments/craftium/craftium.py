@@ -1,60 +1,39 @@
 import os
-from pathlib import Path
-from typing import Optional
 import gymnasium as gym
-import numpy as np
-from gymnasium.wrappers import ResizeObservation, DtypeObservation, RescaleObservation
-from gymnasium.wrappers import GrayscaleObservation, FrameStackObservation
+from gymnasium.wrappers import TransformReward
 
-try:
-    import craftium
-except ImportError:
-    print('craftium is not installed')
+from environments.apply_rgb_wrappers import apply_rgb_wrappers
 
-class Craftium(gym.Env):
-    def __init__(self, environment_configuration: Optional[dict] = None):
-        self.metadata = {'render_modes': ['rgb_array']}
+def make_craftium(environment_configuration):
+    try:
+        import craftium
+    except ImportError:
+        print('Craftium is not installed')
+    environment_name = environment_configuration.get('environment_name')
+    environment_id = 'Craftium/'+environment_name
+    rgb_observations = environment_configuration.get('rgb_observations', False)
+    frameskip = environment_configuration.get('frameskip', 4)
+    observation_width = environment_configuration.get('observation_width', 720)
+    observation_height = environment_configuration.get('observation_width', 720)
+    # human_screen_size = environment_configuration.get('human_screen_size')
+    render_mode = environment_configuration.get('render_mode', None)
+    reward_scale_factor = environment_configuration.get('reward_scale_factor', 1.0)
 
-        self.render_mode = environment_configuration.get('render_mode', None)
-        run_dir_prefix='./temporary/craftium'
-        os.makedirs(run_dir_prefix, exist_ok=True)
-        kwargs = dict(
-            frameskip=4,
-            rgb_observations=True,
-            run_dir_prefix=run_dir_prefix,
-            obs_width=512,
-            obs_height=512,
-        )
-        self.environment_name = environment_configuration.get('environment_name')
-        self.environment = gym.make(
-            'Craftium/'+self.environment_name,
-            render_mode=self.render_mode,
-            **kwargs
-        )
+    run_dir_prefix = './temporary/craftium'
+    os.makedirs(run_dir_prefix, exist_ok=True)
 
-        self.environment = ResizeObservation(self.environment, (64, 64))
-        self.environment = GrayscaleObservation(self.environment, keep_dim=False)
-        self.environment = FrameStackObservation(self.environment, stack_size=4)
-        self.environment = DtypeObservation(self.environment, dtype=np.float32)
-        self.environment = RescaleObservation(
-            self.environment,
-            min_obs=np.full(self.environment.observation_space.shape, fill_value=-1, dtype=np.float32),
-            max_obs=np.full(self.environment.observation_space.shape, fill_value=1, dtype=np.float32),
-        )
+    environment = gym.make(
+        environment_id,
+        run_dir_prefix = run_dir_prefix,
+        render_mode = render_mode,
+        rgb_observations = rgb_observations,
+        frameskip = frameskip,
+        obs_width = observation_height,
+        obs_height = observation_width,
+        # human_screen_size = (720, 720),
+    )
+    environment = apply_rgb_wrappers(environment, environment_configuration)
+    environment = TransformReward(environment, lambda r: reward_scale_factor * r)
 
-        self.observation_space = self.environment.observation_space
-        self.action_space = self.environment.action_space
+    return environment
 
-    def reset(self, seed=None, options=None):
-        observation, info = self.environment.reset(seed=seed, options=options)
-        return observation, info
-
-    def step(self, action):
-        observation, reward, done, truncated, information = self.environment.step(action)
-        return observation, reward, done, truncated, information
-
-    def render(self, mode='human'):
-        return self.environment.render()
-
-    def close(self):
-        self.environment.close()

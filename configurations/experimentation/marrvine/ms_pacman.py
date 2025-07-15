@@ -17,6 +17,7 @@ ms_pacman.environment_configuration = {
     'frame_stack_size': 4,
 }
 
+ms_pacman.reinforcement_learning_configuration.training_name = 'rollout_fragment_length'
 ms_pacman.ray_local_mode = False
 ms_pacman.reinforcement_learning_configuration.number_environment_runners = 16
 ms_pacman.reinforcement_learning_configuration.number_gpus_per_learner = 1
@@ -30,17 +31,18 @@ ms_pacman.reinforcement_learning_configuration.number_cpus_per_learner = 1
 ms_pacman.reinforcement_learning_configuration.number_gpus_per_environment_runners = 0
 ms_pacman.reinforcement_learning_configuration.evaluation_num_environment_runners = 4
 
-ms_pacman.reinforcement_learning_configuration.train_batch_size = 30_000
+ms_pacman.reinforcement_learning_configuration.rollout_fragment_length = 2048
+ms_pacman.reinforcement_learning_configuration.train_batch_size = 2048 * 16
 ms_pacman.reinforcement_learning_configuration.minibatch_size = 2048
 ms_pacman.reinforcement_learning_configuration.lambda_gae = 0.95
-ms_pacman.reinforcement_learning_configuration.kullback_leibler_coefficient = 0.5
-ms_pacman.reinforcement_learning_configuration.clip_policy_parameter = 0.1
+ms_pacman.reinforcement_learning_configuration.kullback_leibler_coefficient = 0.0
+ms_pacman.reinforcement_learning_configuration.clip_policy_parameter = 0.05
 ms_pacman.reinforcement_learning_configuration.clip_value_function_parameter = math.inf
 ms_pacman.reinforcement_learning_configuration.entropy_coefficient = 0.01
-ms_pacman.reinforcement_learning_configuration.number_epochs = 10
-ms_pacman.reinforcement_learning_configuration.learning_rate = 0.00015
-ms_pacman.reinforcement_learning_configuration.gradient_clip = 100.0
-ms_pacman.reinforcement_learning_configuration.gradient_clip_by = 'global_norm'
+ms_pacman.reinforcement_learning_configuration.number_epochs = 4
+ms_pacman.reinforcement_learning_configuration.learning_rate = 1e-4
+# ms_pacman.reinforcement_learning_configuration.gradient_clip = 100.0
+# ms_pacman.reinforcement_learning_configuration.gradient_clip_by = 'global_norm'
 
 ms_pacman.reinforcement_learning_configuration.evaluation_duration = 50
 
@@ -55,6 +57,7 @@ ms_pacman.reinforcement_learning_configuration.architecture_configuration = {
     'configuration_hidden_layers': [512, 256, 128],
     'activation_function_class': LeakyReLU,
     'use_layer_normalization_cnn': True,
+    'use_share_cnn': True,
 }
 
 # Trajectory Dataset Generation

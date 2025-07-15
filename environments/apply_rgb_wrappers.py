@@ -17,54 +17,59 @@ def merge_rgb_frame_stack(observation):
     return observation.reshape(frames * channels, height, width)
 
 
-def transpose_observation(array):
+def transpose(array):
     return np.transpose(array, (2, 1, 0))
 
 
-def apply_rgb_wrappers(env, env_config):
-    """Applies preprocessing wrappers to an RGB Gymnasium environment."""
-    convert_to_grayscale = env_config.get('convert_to_grayscale', True)
-    frame_stack_size = env_config.get('frame_stack_size', 4)
-
+def apply_rgb_wrappers(environment, environment_configuration):
     # Resize
-    env = ResizeObservation(env, tuple(env_config.get('resize_observation_shape', (64, 64))))
+    resize_observation_shape = environment_configuration.get('resize_observation_shape', None)
+    if resize_observation_shape is not None:
+        environment = ResizeObservation(environment, resize_observation_shape)
 
     # Optional grayscale
+    convert_to_grayscale = environment_configuration.get('convert_to_grayscale', False)
     if convert_to_grayscale:
-        env = GrayscaleObservation(env, keep_dim=False)
+        environment = GrayscaleObservation(environment, keep_dim=False)
 
     # Frame stacking
-    env = FrameStackObservation(env, stack_size=frame_stack_size)
+    frame_stack_len = environment_configuration.get('frame_stack_len', None)
+    if frame_stack_len is not None:
+        environment = FrameStackObservation(environment, stack_size=frame_stack_len)
 
-    # Convert to float32
-    env = DtypeObservation(env, dtype=np.float32)
-
-    # # Normalize to [0, 1]
-    min_obs = np.full(env.observation_space.shape, 0, dtype=np.float32)
-    max_obs = np.full(env.observation_space.shape, 1, dtype=np.float32)
-    env = RescaleObservation(env, min_obs=min_obs, max_obs=max_obs)
-
-    # env = TransformObservation(env, lambda obs: obs/255, Box(low=0.0, high=1.0, shape=env.observation_space.shape, dtype=np.float32))
+    # Normalize observation in [0, 1]
+    normalize_observation = environment_configuration.get('frame_stack_len', False)
+    if normalize_observation:
+        min_obs = np.full(environment.observation_space.shape, 0, dtype=np.float32)
+        max_obs = np.full(environment.observation_space.shape, 1, dtype=np.float32)
+        environment = RescaleObservation(environment, min_obs=min_obs, max_obs=max_obs)
 
     # Merge RGB frames if not grayscale
-    if not convert_to_grayscale:
-        obs_space = env.observation_space
+    if not convert_to_grayscale and len(environment.observation_space.shape) == 4:
+        obs_space = environment.observation_space
         new_obs_shape = (
             obs_space.shape[0] * obs_space.shape[3],  # stack * channels
             obs_space.shape[1],
             obs_space.shape[2],
         )
         new_observation_space = Box(low=0.0, high=1.0, shape=new_obs_shape, dtype=np.float32)
-        env = TransformObservation(env, merge_rgb_frame_stack, observation_space=new_observation_space)
+        environment = TransformObservation(environment, merge_rgb_frame_stack, observation_space=new_observation_space)
 
-    if env_config.get('transpose_observation', False):
-        obs_space = env.observation_space
+    # Transpose observation for CNN
+    transpose_observation = environment_configuration.get('transpose_observation', False)
+    if transpose_observation:
+        obs_space = environment.observation_space
         new_obs_shape = (
             obs_space.shape[2],
             obs_space.shape[1],
             obs_space.shape[0],
         )
         new_observation_space = Box(low=0.0, high=1.0, shape=new_obs_shape, dtype=np.float32)
-        env = TransformObservation(env, transpose_observation, new_observation_space)
+        environment = TransformObservation(environment, transpose, new_observation_space)
 
-    return env
+    # Convert to float32
+    convert_float32 = environment_configuration.get('convert_float32', False)
+    if convert_float32:
+        environment = DtypeObservation(environment, dtype=np.float32)
+
+    return environment
