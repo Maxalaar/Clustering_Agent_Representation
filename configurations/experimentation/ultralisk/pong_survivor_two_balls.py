@@ -47,17 +47,11 @@ pong_survivor_two_balls.trajectory_dataset_with_rending_generation_configuration
 # Surrogate Policy Training
 pong_survivor_two_balls.surrogate_policy_training_configuration.training_name = 'mass_4_cluster_1_repulsion'
 pong_survivor_two_balls.surrogate_policy_training_configuration.number_surrogate_policies_to_train = 4
-pong_survivor_two_balls.surrogate_policy_training_configuration.maximum_training_time_by_policy =  timedelta(minutes=120)
+pong_survivor_two_balls.surrogate_policy_training_configuration.maximum_training_time_by_policy = timedelta(minutes=120)
 pong_survivor_two_balls.surrogate_policy_training_configuration.architecture_configuration = {
     'configuration_hidden_layers': [64, 64],
     'indexes_latent_space_to_clusterize': [1, 3],
 }
-pong_survivor_two_balls.surrogate_policy_training_configuration.clustering_function_configuration.update({
-    'number_clusters': 4,
-})
-pong_survivor_two_balls.surrogate_policy_training_configuration.clustering_module_configuration.update({
-    'number_centroids_repulsion': 2,
-})
 
 # Surrogate Policy Evaluation
 pong_survivor_two_balls.surrogate_policy_evaluation_configuration.evaluation_duration = 100

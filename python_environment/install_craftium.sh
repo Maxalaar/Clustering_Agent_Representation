@@ -24,4 +24,8 @@ pip install --upgrade setuptools
 # 5. Install Craftium
 pip install .
 
+# 6. Install gymnasium and ale-py
+pip install "gymnasium>=1.1.0"
+pip install "ale-py>=0.11.1"
+
 echo "Craftium installation completed successfully."

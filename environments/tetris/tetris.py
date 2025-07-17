@@ -13,11 +13,6 @@ class Tetris(gym.Env):
         self.render_mode = environment_configuration.get('render_mode', None)
         self.environment = gym.make('tetris_gymnasium/Tetris', render_mode=self.render_mode)
 
-        # self.metadata = {
-        #     'render_modes': ['rgb_array'],
-        #     'render_fps': environment_configuration.get('render_fps', 30),
-        # }
-
         self.metadata = self.environment.metadata
         self.metadata['render_fps'] = 15
 
@@ -28,17 +23,6 @@ class Tetris(gym.Env):
 
             self.environment.observation_space.high[:] = 255
             self.environment = apply_rgb_wrappers(self.environment, environment_configuration)
-
-            # self.environment.observation_space.high[:] = 255
-            # self.environment = gym.wrappers.GrayscaleObservation(self.environment)
-            # self.environment = gym.wrappers.ResizeObservation(self.environment, (64, 64))
-            # self.environment = gym.wrappers.FrameStackObservation(self.environment, 4)
-            # self.environment = DtypeObservation(self.environment, dtype=np.float32)
-            # self.environment = RescaleObservation(
-            #     self.environment,
-            #     min_obs=np.full(self.environment.observation_space.shape, fill_value=-1, dtype=np.float32),
-            #     max_obs=np.full(self.environment.observation_space.shape, fill_value=1, dtype=np.float32),
-            # )
 
             self.observation_space = self.environment.observation_space
             self.action_space = self.environment.action_space

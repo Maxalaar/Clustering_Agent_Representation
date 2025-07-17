@@ -4,6 +4,7 @@ from gymnasium.wrappers import TransformReward
 
 from environments.apply_rgb_wrappers import apply_rgb_wrappers
 
+
 def make_craftium(environment_configuration):
     try:
         import craftium
