@@ -170,7 +170,16 @@ def reinforcement_learning_training(experimentation_configuration: Experimentati
     version_name = 'version_' + str(get_reinforcement_learning_version_number(storage_path))
     reinforcement_learning_configuration.to_yaml_file(storage_path / version_name)
 
-    check_wandb_api_key_file(experimentation_configuration.wandb_api_key_file_path)
+    callbacks = []
+    if reinforcement_learning_configuration.use_wandb:
+        check_wandb_api_key_file(experimentation_configuration.wandb_api_key_file_path)
+        callbacks.append(
+            WandbLoggerCallback(
+                project='Clustering_Agent_Latent_Space',
+                api_key_file=str(experimentation_configuration.wandb_api_key_file_path),
+                log_config=True,
+            )
+        )
 
     tuner = tune.Tuner(
         trainable=algorithm,
@@ -186,11 +195,7 @@ def reinforcement_learning_training(experimentation_configuration: Experimentati
                 checkpoint_frequency=reinforcement_learning_configuration.checkpoint_frequency,
                 checkpoint_at_end=True,
             ),
-            # callbacks=[WandbLoggerCallback(
-            #     project='Clustering_Agent_Latent_Space',
-            #     api_key_file=str(experimentation_configuration.wandb_api_key_file_path),
-            #     log_config=True,
-            # )]
+            callbacks=callbacks,
         ),
     )
 

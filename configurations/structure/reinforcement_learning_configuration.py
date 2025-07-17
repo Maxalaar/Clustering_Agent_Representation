@@ -85,6 +85,7 @@ class ReinforcementLearningConfiguration:
 
         # Callbacks
         self.callback: DefaultCallbacks = NotProvided
+        self.use_wandb: bool = False
 
         # Stopping Criterion
         self.stopping_criterion: Optional[dict] = None

@@ -18,6 +18,7 @@ tetris_cnn.environment_configuration = {
 
 tetris_cnn.ray_local_mode = False
 
+tetris_cnn.reinforcement_learning_configuration.use_wandb = True
 tetris_cnn.reinforcement_learning_configuration.flatten_observations = False
 tetris_cnn.reinforcement_learning_configuration.evaluation_duration = 10
 tetris_cnn.reinforcement_learning_configuration.compress_observations = True
