@@ -22,7 +22,7 @@ ms_pacman.environment_configuration = {
 
 ms_pacman.reinforcement_learning_configuration.training_name = 'rollout_fragment_length'
 ms_pacman.ray_local_mode = False
-ms_pacman.reinforcement_learning_configuration.number_environment_runners = 16
+ms_pacman.reinforcement_learning_configuration.number_environment_runners = 8
 ms_pacman.reinforcement_learning_configuration.number_gpus_per_learner = 1
 
 ms_pacman.reinforcement_learning_configuration.flatten_observations = False
