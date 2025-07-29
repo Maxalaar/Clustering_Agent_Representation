@@ -10,8 +10,8 @@ ms_pacman = ExperimentationConfiguration(
     environment_name='AtariRllib',
 )
 ms_pacman.environment_configuration = {
-    'game_name': 'MsPacman-v5',
-    'repeat_action_probability': 0.05,
+    'game_name': 'Pong-v5',
+    'repeat_action_probability': 0.1,
     'resize_observation_shape': (128, 128),
     'convert_to_grayscale': False,
     'reward_scale_factor': 0.01,

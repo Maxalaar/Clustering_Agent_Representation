@@ -4,7 +4,7 @@ from torch.nn import ReLU
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
 from lightning_repertory.architectures.cnn_surrogate_policy import CNNSurrogatePolicy
-from rllib_repertory.architectures.cnn_ppo import CNNPPO
+from rllib_repertory.architectures.cnn_ppo import CnnPPO
 
 pong = ExperimentationConfiguration(
     experimentation_name='atari/pong',
@@ -41,7 +41,7 @@ pong.reinforcement_learning_configuration.gradient_clip = 100.0
 pong.reinforcement_learning_configuration.gradient_clip_by = 'global_norm'
 
 
-pong.reinforcement_learning_configuration.architecture = CNNPPO
+pong.reinforcement_learning_configuration.architecture = CnnPPO
 pong.reinforcement_learning_configuration.architecture_configuration = {
     'configuration_cnn': [(16, 4, 2), (32, 4, 2), (64, 4, 2), (128, 4, 2)],
     'configuration_hidden_layers': [256],

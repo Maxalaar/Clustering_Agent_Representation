@@ -1,8 +1,5 @@
 from typing import Optional
 import gymnasium as gym
-import numpy as np
-from gymnasium.wrappers import ResizeObservation, GrayscaleObservation, DtypeObservation, RescaleObservation
-from gymnasium.wrappers import FrameStackObservation
 
 from environments.apply_rgb_wrappers import apply_rgb_wrappers
 
@@ -20,17 +17,21 @@ class MiniGrid(gym.Env):
             'render_fps': environment_configuration.get('render_fps', 5),
         }
         self.render_mode = environment_configuration.get('render_mode', 'rgb_array')
+        self.observation_in_rgb = environment_configuration.get('observation_in_rgb', False)
 
-        self.environment_name: str = environment_configuration.get('environment_name') # 'MiniGrid-Empty-16x16-v0' #'MiniGrid-FourRooms-v0' #str = environment_configuration.get('environment_name')
+        self.environment_name: str = environment_configuration.get('environment_name')
         self.environment = gym.make(
             self.environment_name,
             render_mode='rgb_array',
             max_steps=environment_configuration.get('max_steps', None)
         )
-        # self.environment = RGBImgPartialObsWrapper(self.environment)
-        self.environment = RGBImgObsWrapper(self.environment)
-        self.environment = ImgObsWrapper(self.environment)
-        self.environment = apply_rgb_wrappers(self.environment, environment_configuration)
+        if self.observation_in_rgb:
+            # self.environment = RGBImgObsWrapper(self.environment)
+            self.environment = RGBImgPartialObsWrapper(self.environment)
+            self.environment = ImgObsWrapper(self.environment)
+            self.environment = apply_rgb_wrappers(self.environment, environment_configuration)
+        else:
+            self.environment = ImgObsWrapper(self.environment)
 
         self.observation_space = self.environment.observation_space
         self.action_space = self.environment.action_space

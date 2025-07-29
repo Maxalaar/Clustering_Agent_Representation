@@ -28,7 +28,7 @@ export PATH=$PATH:~/packages/$PROJECTNAME/
 #echo Working directory : $PWD
 
 params=(
-  --experimentation_configuration_file ./configurations/experimentation/criann/space_invaders.py
+  --experimentation_configuration_file ./configurations/experimentation/criann/atari/space_invaders.py
 )
 
 ls

@@ -29,7 +29,7 @@ export PATH=$PATH:~/packages/$PROJECTNAME/
 #echo Working directory : $PWD
 
 params=(
-  --experimentation_configuration_file ./configurations/experimentation/criann/ms_pacman.py
+  --experimentation_configuration_file ./configurations/experimentation/criann/atari/ms_pacman.py
 )
 
 ls
