@@ -4,6 +4,8 @@ import numpy as np
 from gymnasium.wrappers import ResizeObservation, GrayscaleObservation, DtypeObservation, RescaleObservation
 from gymnasium.wrappers import FrameStackObservation
 
+from environments.apply_rgb_wrappers import apply_rgb_wrappers
+
 try:
     import minigrid
     from minigrid.wrappers import RGBImgPartialObsWrapper, ImgObsWrapper, RGBImgObsWrapper
@@ -28,15 +30,7 @@ class MiniGrid(gym.Env):
         # self.environment = RGBImgPartialObsWrapper(self.environment)
         self.environment = RGBImgObsWrapper(self.environment)
         self.environment = ImgObsWrapper(self.environment)
-        self.environment = ResizeObservation(self.environment, (64, 64))
-        self.environment = GrayscaleObservation(self.environment, keep_dim=False)
-        self.environment = FrameStackObservation(self.environment, stack_size=4)
-        self.environment = DtypeObservation(self.environment, dtype=np.float32)
-        self.environment = RescaleObservation(
-            self.environment,
-            min_obs=np.full(self.environment.observation_space.shape, fill_value=-1, dtype=np.float32),
-            max_obs=np.full(self.environment.observation_space.shape, fill_value=1, dtype=np.float32),
-        )
+        self.environment = apply_rgb_wrappers(self.environment, environment_configuration)
 
         self.observation_space = self.environment.observation_space
         self.action_space = self.environment.action_space

@@ -1,7 +1,7 @@
 from torch.nn import LeakyReLU, SiLU
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
-from rllib_repertory.architectures.cnn_ppo import CNNPPO
+from rllib_repertory.architectures.cnn_ppo import CnnPPO
 
 mini_grid = ExperimentationConfiguration(
     experimentation_name='mini_grid',
@@ -26,7 +26,7 @@ mini_grid.reinforcement_learning_configuration.evaluation_num_environment_runner
 mini_grid.reinforcement_learning_configuration.number_cpus_per_learner = 1
 mini_grid.reinforcement_learning_configuration.number_gpus_per_environment_runners = 0
 
-mini_grid.reinforcement_learning_configuration.architecture = CNNPPO
+mini_grid.reinforcement_learning_configuration.architecture = CnnPPO
 mini_grid.reinforcement_learning_configuration.architecture_configuration = {
     'configuration_cnn': [(16, 4, 2), (32, 4, 2), (64, 4, 2), (128, 4, 2)],
     'configuration_hidden_layers': [512, 256, 128],

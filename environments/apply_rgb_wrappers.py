@@ -38,7 +38,7 @@ def apply_rgb_wrappers(environment, environment_configuration):
         environment = FrameStackObservation(environment, stack_size=frame_stack_len)
 
     # Normalize observation in [0, 1]
-    normalize_observation = environment_configuration.get('frame_stack_len', False)
+    normalize_observation = environment_configuration.get('normalize_observation', False)
     if normalize_observation:
         min_obs = np.full(environment.observation_space.shape, 0, dtype=np.float32)
         max_obs = np.full(environment.observation_space.shape, 1, dtype=np.float32)

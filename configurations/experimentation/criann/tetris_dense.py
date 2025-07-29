@@ -1,12 +1,5 @@
-from ray.rllib.core.rl_module.default_model_config import DefaultModelConfig
-from ray.rllib.utils.exploration import Random
-from ray.rllib.utils.replay_buffers import PrioritizedEpisodeReplayBuffer
 from torch.nn import LeakyReLU
-from ray.rllib.algorithms.dqn.dqn_rainbow_rl_module import DQNRainbowRLModule
-
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
-from rllib_repertory.architectures.cnn_ppo import CNNPPO
-from rllib_repertory.architectures.dense_dqn import DenseDQN
 from rllib_repertory.architectures.dense_ppo import DensePPO
 
 tetris_ppo_dense = ExperimentationConfiguration(
@@ -21,12 +14,11 @@ tetris_ppo_dense.reinforcement_learning_configuration.number_environment_per_env
 tetris_ppo_dense.reinforcement_learning_configuration.number_gpus_per_environment_runners = 0
 tetris_ppo_dense.reinforcement_learning_configuration.number_gpus_per_learner = 1
 
-tetris_ppo_dense.reinforcement_learning_configuration.training_name = 'dense_ppo_v4'
 tetris_ppo_dense.reinforcement_learning_configuration.algorithm_name = 'PPO'
 tetris_ppo_dense.reinforcement_learning_configuration.flatten_observations = True
 tetris_ppo_dense.reinforcement_learning_configuration.use_generalized_advantage_estimator = True
-tetris_ppo_dense.reinforcement_learning_configuration.train_batch_size = 2048*8 #1024
-tetris_ppo_dense.reinforcement_learning_configuration.minibatch_size = 256*8 #1024
+tetris_ppo_dense.reinforcement_learning_configuration.train_batch_size = 2048*8
+tetris_ppo_dense.reinforcement_learning_configuration.minibatch_size = 256*8
 tetris_ppo_dense.reinforcement_learning_configuration.number_epochs = 10
 tetris_ppo_dense.reinforcement_learning_configuration.batch_mode = 'complete_episodes'
 tetris_ppo_dense.reinforcement_learning_configuration.learning_rate = 5e-6
