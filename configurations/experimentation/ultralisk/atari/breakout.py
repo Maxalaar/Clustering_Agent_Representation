@@ -1,7 +1,7 @@
 from torch.nn import LeakyReLU, ReLU
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
-from rllib_repertory.architectures.cnn_ppo import CNNPPO
+from rllib_repertory.architectures.cnn_ppo import CnnPPO
 
 # https://github.com/ray-project/ray/blob/master/rllib/tuned_examples/ppo/atari_ppo.py
 breakout = ExperimentationConfiguration(
@@ -42,7 +42,7 @@ breakout.reinforcement_learning_configuration.gradient_clip = 100.0
 breakout.reinforcement_learning_configuration.gradient_clip_by = 'global_norm'
 
 
-breakout.reinforcement_learning_configuration.architecture = CNNPPO
+breakout.reinforcement_learning_configuration.architecture = CnnPPO
 breakout.reinforcement_learning_configuration.architecture_configuration = {
     'configuration_cnn': [(16, 4, 2), (32, 4, 2), (64, 4, 2), (128, 4, 2)],
     'configuration_hidden_layers': [256],

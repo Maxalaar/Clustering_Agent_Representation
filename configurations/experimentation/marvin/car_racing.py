@@ -1,7 +1,7 @@
 from torch.nn import LeakyReLU
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
-from rllib_repertory.architectures.cnn_ppo import CNNPPO
+from rllib_repertory.architectures.cnn_ppo import CnnPPO
 
 car_racing = ExperimentationConfiguration(
     experimentation_name='car_racing',
@@ -13,7 +13,7 @@ car_racing.reinforcement_learning_configuration.training_name = 'car_racing_new_
 car_racing.reinforcement_learning_configuration.flatten_observations = False
 car_racing.reinforcement_learning_configuration.evaluation_duration = 10
 
-car_racing.reinforcement_learning_configuration.architecture = CNNPPO
+car_racing.reinforcement_learning_configuration.architecture = CnnPPO
 car_racing.reinforcement_learning_configuration.architecture_configuration = {
     'configuration_cnn': [(16, 8, 4), (32, 4, 4), (64, 3, 2), (128, 2, 1)],
     'configuration_hidden_layers': [64, 64],

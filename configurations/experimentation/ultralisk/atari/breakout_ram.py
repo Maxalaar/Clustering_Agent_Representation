@@ -1,7 +1,7 @@
 from torch.nn import LeakyReLU, ReLU
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
-from rllib_repertory.architectures.cnn_ppo import CNNPPO
+from rllib_repertory.architectures.cnn_ppo import CnnPPO
 from rllib_repertory.architectures.dense_ppo import DensePPO
 
 # https://github.com/ray-project/ray/blob/master/rllib/tuned_examples/ppo/atari_ppo.py

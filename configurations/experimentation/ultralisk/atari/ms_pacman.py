@@ -1,7 +1,7 @@
 from torch.nn import LeakyReLU, ReLU
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
-from rllib_repertory.architectures.cnn_ppo import CNNPPO
+from rllib_repertory.architectures.cnn_ppo import CnnPPO
 
 # https://github.com/ray-project/ray/blob/master/rllib/tuned_examples/ppo/atari_ppo.py
 ms_pacman = ExperimentationConfiguration(
@@ -28,7 +28,7 @@ ms_pacman.reinforcement_learning_configuration.number_environment_runners = 1
 ms_pacman.reinforcement_learning_configuration.evaluation_num_environment_runners = 1
 ms_pacman.reinforcement_learning_configuration.number_gpus_per_environment_runners = 0
 
-ms_pacman.reinforcement_learning_configuration.train_batch_size = 2048*2
+ms_pacman.reinforcement_learning_configuration.train_batch_size = 2048 * 2
 ms_pacman.reinforcement_learning_configuration.minibatch_size = 128
 ms_pacman.reinforcement_learning_configuration.lambda_gae = 0.95
 ms_pacman.reinforcement_learning_configuration.kullback_leibler_coefficient = 0.5
@@ -41,7 +41,7 @@ ms_pacman.reinforcement_learning_configuration.gradient_clip = 100.0
 ms_pacman.reinforcement_learning_configuration.gradient_clip_by = 'global_norm'
 
 
-ms_pacman.reinforcement_learning_configuration.architecture = CNNPPO
+ms_pacman.reinforcement_learning_configuration.architecture = CnnPPO
 ms_pacman.reinforcement_learning_configuration.architecture_configuration = {
     'configuration_cnn': [(16, 4, 2), (32, 4, 2), (64, 4, 2), (128, 4, 2)],
     'configuration_hidden_layers': [256],

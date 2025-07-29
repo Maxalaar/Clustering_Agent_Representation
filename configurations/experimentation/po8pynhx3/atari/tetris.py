@@ -1,7 +1,7 @@
 from torch.nn import LeakyReLU
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
-from rllib_repertory.architectures.cnn_ppo import CNNPPO
+from rllib_repertory.architectures.cnn_ppo import CnnPPO
 
 tetris = ExperimentationConfiguration(
     experimentation_name='atari/pong_atari',
@@ -17,7 +17,7 @@ tetris.reinforcement_learning_configuration.training_name = 'v6'
 tetris.reinforcement_learning_configuration.flatten_observations = False
 tetris.reinforcement_learning_configuration.evaluation_duration = 10
 
-tetris.reinforcement_learning_configuration.architecture = CNNPPO
+tetris.reinforcement_learning_configuration.architecture = CnnPPO
 tetris.reinforcement_learning_configuration.architecture_configuration = {
     'configuration_cnn': [(16, 8, 4), (32, 4, 4), (64, 3, 2), (128, 2, 1)],
     'configuration_hidden_layers': [64, 64],

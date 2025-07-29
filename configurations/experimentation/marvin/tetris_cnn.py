@@ -5,7 +5,7 @@ from torch.nn import LeakyReLU, SiLU
 from ray.rllib.algorithms.dqn.dqn_rainbow_rl_module import DQNRainbowRLModule
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
-from rllib_repertory.architectures.cnn_ppo import CNNPPO
+from rllib_repertory.architectures.cnn_ppo import CnnPPO
 from rllib_repertory.architectures.dense_dqn import DenseDQN
 from rllib_repertory.architectures.dense_ppo import DensePPO
 from rllib_repertory.architectures.transformer_ppo import TransformerPPO
@@ -27,7 +27,7 @@ tetris_cnn.reinforcement_learning_configuration.number_gpus_per_learner = 1
 
 tetris_cnn.reinforcement_learning_configuration.training_name = 'new_cnn_ppo_v6'
 
-tetris_cnn.reinforcement_learning_configuration.architecture = CNNPPO
+tetris_cnn.reinforcement_learning_configuration.architecture = CnnPPO
 tetris_cnn.reinforcement_learning_configuration.architecture_configuration = {
     'configuration_cnn': [(16, 4, 2), (32, 4, 2), (64, 4, 2), (128, 4, 2)],
     'configuration_hidden_layers': [512, 256, 128],

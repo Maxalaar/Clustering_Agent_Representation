@@ -5,7 +5,7 @@ from torch.nn import LeakyReLU
 from ray.rllib.algorithms.dqn.dqn_rainbow_rl_module import DQNRainbowRLModule
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
-from rllib_repertory.architectures.cnn_ppo import CNNPPO
+from rllib_repertory.architectures.cnn_ppo import CnnPPO
 from rllib_repertory.architectures.dense_dqn import DenseDQN
 from rllib_repertory.architectures.dense_ppo import DensePPO
 

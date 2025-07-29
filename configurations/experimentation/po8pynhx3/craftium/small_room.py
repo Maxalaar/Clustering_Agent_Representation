@@ -1,7 +1,7 @@
 from torch.nn import LeakyReLU, SiLU
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
-from rllib_repertory.architectures.cnn_ppo import CNNPPO
+from rllib_repertory.architectures.cnn_ppo import CnnPPO
 
 small_room = ExperimentationConfiguration(
     experimentation_name='craftium/small_room',
@@ -16,7 +16,7 @@ small_room.reinforcement_learning_configuration.training_name = 'my_v3'
 small_room.reinforcement_learning_configuration.flatten_observations = False
 small_room.reinforcement_learning_configuration.evaluation_duration = 10
 
-small_room.reinforcement_learning_configuration.architecture = CNNPPO
+small_room.reinforcement_learning_configuration.architecture = CnnPPO
 small_room.reinforcement_learning_configuration.architecture_configuration = {
     'configuration_cnn': [(16, 4, 2), (32, 4, 2), (64, 4, 2), (128, 4, 2)],
     'configuration_hidden_layers': [512, 256, 128],

@@ -1,7 +1,7 @@
 from torch.nn import LeakyReLU, SiLU
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
-from rllib_repertory.architectures.cnn_ppo import CNNPPO
+from rllib_repertory.architectures.cnn_ppo import CnnPPO
 
 car_racing = ExperimentationConfiguration(
     experimentation_name='car_racing',
@@ -24,7 +24,7 @@ car_racing.reinforcement_learning_configuration.evaluation_duration = 30
 car_racing.reinforcement_learning_configuration.evaluation_num_environment_runners = 2
 car_racing.reinforcement_learning_configuration.number_checkpoint_to_keep = 1_000_000
 
-car_racing.reinforcement_learning_configuration.architecture = CNNPPO
+car_racing.reinforcement_learning_configuration.architecture = CnnPPO
 car_racing.reinforcement_learning_configuration.architecture_configuration = {
     'configuration_cnn': [(16, 4, 2), (32, 4, 2), (64, 4, 2), (128, 4, 2)],
     'configuration_hidden_layers': [512, 256, 128],
