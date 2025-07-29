@@ -12,9 +12,13 @@ ms_pacman = ExperimentationConfiguration(
 ms_pacman.environment_configuration = {
     'game_name': 'MsPacman-v5',
     'repeat_action_probability': 0.05,
+    'resize_observation_shape': (64, 64),
+    'transpose_observation': True,
     'convert_to_grayscale': False,
     'reward_scale_factor': 0.01,
-    'frame_stack_size': 4,
+    'frame_stack_len': 4,
+    'normalize_observation': True,
+    'convert_float32': True,
 }
 
 ms_pacman.reinforcement_learning_configuration.training_name = 'rollout_fragment_length'
