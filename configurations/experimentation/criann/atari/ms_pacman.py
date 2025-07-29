@@ -52,10 +52,11 @@ ms_pacman.reinforcement_learning_configuration.evaluation_duration = 50
 ms_pacman.reinforcement_learning_configuration.architecture = CnnPPO
 ms_pacman.reinforcement_learning_configuration.architecture_configuration = {
     'configuration_cnn': [
-        (16, 4, 2),   # Sortie : (16, 31, 31)
-        (32, 4, 2),   # Sortie : (32, 14, 14)
-        (64, 4, 2),   # Sortie : (64, 6, 6)
-        (256, 4, 2),  # Sortie : (256, 2, 2) → 256 * 2 * 2 = 1024
+        (16, 4, 2),  # 63x63
+        (32, 4, 2),  # 30x30
+        (64, 4, 2),  # 14x14
+        (128, 4, 2), # 6x6
+        (256, 4, 2)  # 2x2 → Flatten → 256*2*2 = 1024
     ],
     'configuration_hidden_layers': [512, 256, 128],
     'activation_function_class': LeakyReLU,
