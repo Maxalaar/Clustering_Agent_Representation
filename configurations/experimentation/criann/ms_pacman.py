@@ -12,8 +12,7 @@ ms_pacman = ExperimentationConfiguration(
 ms_pacman.environment_configuration = {
     'game_name': 'MsPacman-v5',
     'repeat_action_probability': 0.05,
-    'resize_observation_shape': (64, 64),
-    'transpose_observation': True,
+    'resize_observation_shape': (128, 128),
     'convert_to_grayscale': False,
     'reward_scale_factor': 0.01,
     'frame_stack_len': 4,
@@ -52,11 +51,16 @@ ms_pacman.reinforcement_learning_configuration.evaluation_duration = 50
 
 ms_pacman.reinforcement_learning_configuration.architecture = CnnPPO
 ms_pacman.reinforcement_learning_configuration.architecture_configuration = {
-    'configuration_cnn': [(16, 4, 2), (32, 4, 2), (64, 4, 2), (128, 4, 2)],
-    'configuration_hidden_layers': [512,],
+    'configuration_cnn': [
+        (16, 4, 2),   # Sortie : (16, 31, 31)
+        (32, 4, 2),   # Sortie : (32, 14, 14)
+        (64, 4, 2),   # Sortie : (64, 6, 6)
+        (256, 4, 2),  # Sortie : (256, 2, 2) → 256 * 2 * 2 = 1024
+    ],
+    'configuration_hidden_layers': [512, 256, 128],
     'activation_function_class': LeakyReLU,
-    'use_layer_normalization_cnn': False,
-    'use_unified_cnn': True,
+    'use_layer_normalization_cnn': True,
+    'use_share_cnn': True,
 }
 
 # Trajectory Dataset Generation
