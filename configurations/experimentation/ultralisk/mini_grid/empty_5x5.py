@@ -4,13 +4,14 @@ from configurations.structure.experimentation_configuration import Experimentati
 from rllib_repertory.architectures.cnn_ppo import CnnPPO
 
 empty_5x5 = ExperimentationConfiguration(
-    experimentation_name='mini_grid',
+    experimentation_name='mini_grid/empty_5x5',
     environment_name='MiniGridRllib',
 )
 empty_5x5.ray_local_mode = False
 
 empty_5x5.environment_configuration = {
     'environment_name': 'MiniGrid-Empty-Random-5x5-v0',
+    'max_steps': 25,
     'resize_observation_shape': (64, 64),
     'convert_to_grayscale': True,
     'frame_stack_len': 4,

@@ -36,7 +36,10 @@ def flattening(dictionary: dict, flatten_dictionary: dict = {}, prefix: str = ''
 
 class PongSurvivor(gym.Env):
     def __init__(self, environment_configuration: Optional[dict] = {}):
-        self.metadata = {'render_modes': ['rgb_array']}
+        self.metadata = {
+            'render_modes': ['rgb_array'],
+            'render_fps': 60,
+        }
 
         self.balls = []
         self.paddles = []
