@@ -62,7 +62,7 @@ def apply_rgb_wrappers(environment, environment_configuration):
             obs_space.shape[1],
             obs_space.shape[2],
         )
-        new_observation_space = Box(low=0.0, high=255, shape=new_obs_shape, dtype=np.float32)
+        new_observation_space = Box(low=0.0, high=1.0, shape=new_obs_shape, dtype=np.float32)
         environment = TransformObservation(environment, merge_rgb_frame_stack, observation_space=new_observation_space)
 
     # Transpose observation for CNN
@@ -74,7 +74,7 @@ def apply_rgb_wrappers(environment, environment_configuration):
             obs_space.shape[1],
             obs_space.shape[0],
         )
-        new_observation_space = Box(low=0.0, high=255, shape=new_obs_shape, dtype=np.float32)
+        new_observation_space = Box(low=0.0, high=1.0, shape=new_obs_shape, dtype=np.float32)
         environment = TransformObservation(environment, transpose, new_observation_space)
 
     # Frame difference

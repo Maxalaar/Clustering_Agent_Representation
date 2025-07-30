@@ -48,9 +48,15 @@ class Atari(gym.Env):
         self.action_space = self.environment.action_space
 
     def reset(self, seed=None, options=None):
-        obs, information = self.environment.reset(seed=seed, options=options)
-        return obs, information
+        observation, information = self.environment.reset(seed=seed, options=options)
+        return observation, information
 
     def step(self, action):
         observation, reward, done, truncated, information = self.environment.step(action)
         return observation, reward, done, truncated, information
+
+    def render(self):
+        return self.environment.render()
+
+    def close(self):
+        self.environment.close()
