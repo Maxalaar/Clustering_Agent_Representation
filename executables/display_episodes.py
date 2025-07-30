@@ -13,9 +13,9 @@ from rllib_repertory.register_human_rendering_environment_creator import registe
 from utilities.get_configuration_class import get_configuration_class
 
 
-def human_rendering_episode_generation(experimentation_configuration: ExperimentationConfiguration, reinforcement_learning_path: Path):
+def display_episodes_with_human_rendering(reinforcement_learning_path: Path):
     warnings.filterwarnings("ignore", category=DeprecationWarning)
-    ray.init(local_mode=experimentation_configuration.ray_local_mode)   # experimentation_configuration.ray_local_mode
+    ray.init(local_mode=False)
     register_environments()
 
     best_checkpoints_path: Path = find_best_reinforcement_learning_checkpoint_path(reinforcement_learning_path)
@@ -30,8 +30,6 @@ def human_rendering_episode_generation(experimentation_configuration: Experiment
     )
     algorithm_configuration.env_config.update({
         'render_mode': 'rgb_array',
-        # 'debug_obs': True,
-        # 'debug_scale_factor': 2,
     })
     algorithm_configuration.learners(
         num_learners=0,
@@ -62,11 +60,6 @@ def human_rendering_episode_generation(experimentation_configuration: Experiment
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Generate episode human_rendering from policy.')
-    parser.add_argument(
-        '--experimentation_configuration_file',
-        type=str,
-        help="The path of the experimentation configuration file (e.g., './configurations/experimentation/cartpole.py')"
-    )
 
     parser.add_argument(
         '--reinforcement_learning_path',
@@ -75,10 +68,9 @@ if __name__ == '__main__':
     )
 
     arguments = parser.parse_args()
-    configuration_class = get_configuration_class(arguments.experimentation_configuration_file)
 
     reinforcement_learning_path = Path(arguments.reinforcement_learning_path)
     if not reinforcement_learning_path.is_absolute():
         reinforcement_learning_path = Path.cwd() / reinforcement_learning_path
 
-    human_rendering_episode_generation(configuration_class, reinforcement_learning_path)
+    display_episodes_with_human_rendering(reinforcement_learning_path)

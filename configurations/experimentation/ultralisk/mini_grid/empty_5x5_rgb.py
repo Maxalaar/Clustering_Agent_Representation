@@ -29,7 +29,7 @@ empty_5x5_rgb.reinforcement_learning_configuration.compress_observations = True
 empty_5x5_rgb.reinforcement_learning_configuration.flatten_observations = False
 empty_5x5_rgb.reinforcement_learning_configuration.evaluation_duration = 10
 
-empty_5x5_rgb.reinforcement_learning_configuration.number_gpus_per_learner = 0
+empty_5x5_rgb.reinforcement_learning_configuration.number_gpus_per_learner = 1
 
 empty_5x5_rgb.reinforcement_learning_configuration.number_environment_runners = 1
 empty_5x5_rgb.reinforcement_learning_configuration.evaluation_num_environment_runners = 1
