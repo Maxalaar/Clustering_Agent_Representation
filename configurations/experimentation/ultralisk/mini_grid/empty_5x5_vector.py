@@ -8,6 +8,7 @@ empty_5x5_vector = ExperimentationConfiguration(
     environment_name='MiniGridRllib',
 )
 empty_5x5_vector.ray_local_mode = False
+empty_5x5_vector.ray_temporary_directory = '/tmp/ray_my_link'
 
 empty_5x5_vector.environment_configuration = {
     'environment_name': 'MiniGrid-Empty-Random-5x5-v0',

@@ -17,6 +17,7 @@ small_room.environment_configuration = {
     'convert_to_grayscale': True,
 }
 small_room.ray_local_mode = False
+small_room.ray_temporary_directory = '/tmp/ray_my_link'
 
 small_room.reinforcement_learning_configuration.architecture = CnnPPO
 small_room.reinforcement_learning_configuration.architecture_configuration = {
@@ -38,3 +39,4 @@ small_room.reinforcement_learning_configuration.number_cpus_per_environment_runn
 small_room.reinforcement_learning_configuration.number_gpus_per_environment_runners = 0
 
 small_room.reinforcement_learning_configuration.evaluation_num_environment_runners = 0
+small_room.reinforcement_learning_configuration.evaluation_duration = 5
