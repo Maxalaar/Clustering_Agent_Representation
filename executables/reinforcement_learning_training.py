@@ -23,7 +23,10 @@ from utilities.get_configuration_class import get_configuration_class
 
 
 def reinforcement_learning_training(experimentation_configuration: ExperimentationConfiguration, reinforcement_learning_path: Path = None):
-    ray.init(local_mode=experimentation_configuration.ray_local_mode)
+    ray.init(
+        local_mode=experimentation_configuration.ray_local_mode,
+        _temp_dir=experimentation_configuration.ray_temporary_directory,
+    )
     register_environments()
     reinforcement_learning_configuration = experimentation_configuration.reinforcement_learning_configuration
 

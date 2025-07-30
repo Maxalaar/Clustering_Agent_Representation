@@ -35,7 +35,6 @@ class CnnPPO(TorchRLModule, ValueFunctionAPI):
         self.channel_last = self.model_config.get('channel_last', False)
         self.use_share_cnn = self.model_config.get('use_share_cnn', True)
 
-        self.activations = {}
         print('Observation space : ' + str(self.observation_space))
 
         # Determine input channels for CNN
@@ -151,6 +150,5 @@ class CnnPPO(TorchRLModule, ValueFunctionAPI):
             else:
                 cnn_features = self.critic_cnn(obs)
             embeddings = cnn_features
-
 
         return self.critic_layers(embeddings).squeeze(-1)

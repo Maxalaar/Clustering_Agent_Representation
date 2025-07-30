@@ -29,6 +29,7 @@ class ExperimentationConfiguration:
         self.environment_name: str = environment_name
         self.environment_configuration: dict = environment_configuration
         self.ray_local_mode: bool = False
+        self.ray_temporary_directory: Optional[Path] = None
 
         # Reinforcement Learning
         self.reinforcement_learning_storage_path: Path = self.experimentation_storage_path / 'reinforcement_learning'
