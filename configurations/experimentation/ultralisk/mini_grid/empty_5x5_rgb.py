@@ -7,7 +7,7 @@ empty_5x5_rgb = ExperimentationConfiguration(
     experimentation_name='mini_grid/empty_5x5_rgb',
     environment_name='MiniGridRllib',
 )
-empty_5x5_rgb.ray_local_mode = True
+empty_5x5_rgb.ray_local_mode = False
 empty_5x5_rgb.ray_temporary_directory = '/tmp/ray_my_link'
 
 empty_5x5_rgb.environment_configuration = {
