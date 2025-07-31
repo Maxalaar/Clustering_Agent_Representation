@@ -21,7 +21,7 @@ ms_pacman.environment_configuration = {
 }
 ms_pacman.ray_local_mode = False
 
-ms_pacman.reinforcement_learning_configuration.number_environment_runners = 8
+ms_pacman.reinforcement_learning_configuration.number_environment_runners = 4
 ms_pacman.reinforcement_learning_configuration.evaluation_num_environment_runners = 2
 
 ms_pacman.reinforcement_learning_configuration.number_gpus_per_learner = 1
@@ -35,7 +35,7 @@ ms_pacman.reinforcement_learning_configuration.number_checkpoint_to_keep = 1
 ms_pacman.reinforcement_learning_configuration.compress_observations = True
 
 ms_pacman.reinforcement_learning_configuration.rollout_fragment_length = 512
-ms_pacman.reinforcement_learning_configuration.train_batch_size = 2048 * 8
+ms_pacman.reinforcement_learning_configuration.train_batch_size = 2048 * 4
 ms_pacman.reinforcement_learning_configuration.minibatch_size = 512
 ms_pacman.reinforcement_learning_configuration.lambda_gae = 0.95
 ms_pacman.reinforcement_learning_configuration.kullback_leibler_coefficient = 0.0
