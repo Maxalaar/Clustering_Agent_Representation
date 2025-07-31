@@ -1,8 +1,10 @@
 import os
 from typing import Optional
 import gymnasium as gym
-from gymnasium.wrappers import TransformReward
+import gymnasium.spaces
+from gymnasium.wrappers import TransformReward, RescaleAction
 from gymnasium import spaces
+from gymnasium.spaces import Box, Dict
 import numpy as np
 
 try:
@@ -12,6 +14,36 @@ except ImportError:
 
 # Assume this exists in the same package
 from environments.apply_rgb_wrappers import apply_rgb_wrappers
+
+
+class ClipContinuousActionWrapper(gym.ActionWrapper):
+    def __init__(self, environment, keys_to_clip=('continuous',), low=-10.0, high=10.0):
+        super().__init__(environment)
+        self.keys_to_clip = keys_to_clip
+        self.low = low
+        self.high = high
+
+        assert isinstance(environment.action_space, Dict), "Action space must be a Dict"
+
+        new_action_space = {}
+        for key, space in environment.action_space.items():
+            if key in keys_to_clip:
+                new_action_space[key] = Box(
+                    low=self.low,
+                    high=self.high,
+                    shape=space.shape,
+                    dtype=space.dtype
+                )
+            else:
+                new_action_space[key] = space
+
+        self.action_space = gymnasium.spaces.Dict(new_action_space)
+
+    def action(self, action):
+        for key in self.keys_to_clip:
+            if key in action:
+                action[key] = np.clip(action[key], self.low, self.high)
+        return action
 
 
 class ScreenOnlyWrapper(gym.ObservationWrapper):
@@ -34,51 +66,49 @@ class ScreenOnlyWrapper(gym.ObservationWrapper):
 
 
 class ViZDoom(gym.Env):
-    def __init__(self, environment_configuration: Optional[dict] = None):
+    def __init__(self, environment_configuration: dict):
         super().__init__()
 
-        # Handle None configuration
-        config = environment_configuration or {}
-
         # Validate required parameters
-        if 'game_name' not in config:
+        if 'game_name' not in environment_configuration:
             raise ValueError("environment_configuration must include 'game_name'")
 
         self.metadata = {
             'render_modes': ['rgb_array'],
-            'render_fps': config.get('render_fps', 60) / config.get('frame_skip', 4),
+            'render_fps': environment_configuration.get('render_fps', 60) / environment_configuration.get('frame_skip', 4),
         }
-        self.render_mode = config.get('render_mode')
-        self.game_name = config['game_name']
+        self.render_mode = environment_configuration.get('render_mode')
+        self.game_name = environment_configuration['game_name']
 
         # Setup temporary directory
         temp_dir = os.path.abspath("./temporary/vizdoom")
         os.makedirs(temp_dir, exist_ok=True)
         original_dir = os.getcwd()
 
-        env = None
+        environment = None
         try:
             os.chdir(temp_dir)
 
-            # Create base environment with configurable parameters
-            env = gym.make(
+            # Create base environment with environment_configuration parameters
+            environment = gym.make(
                 self.game_name,
-                frame_skip=config.get('frame_skip', 4),
+                frame_skip=environment_configuration.get('frame_skip', 4),
                 render_mode=self.render_mode,
-                **config.get('gym_make_kwargs', {})
+                **environment_configuration.get('gym_make_kwargs', {})
             )
 
             # Apply wrappers
-            env = ScreenOnlyWrapper(env)
-            env = apply_rgb_wrappers(env, config)
+            environment = ScreenOnlyWrapper(environment)
+            environment = apply_rgb_wrappers(environment, environment_configuration)
+            # environment = ClipContinuousActionWrapper(environment)
 
             # Reward scaling
-            reward_scale = config.get('reward_scale_factor', 0.1)
-            env = TransformReward(env, lambda r: reward_scale * r)
+            reward_scale = environment_configuration.get('reward_scale_factor', 1.0)
+            environment = TransformReward(environment, lambda r: reward_scale * r)
 
             # Assign successfully created environment
-            self.environment = env
-            env = None  # Prevent cleanup after successful assignment
+            self.environment = environment
+            environment = None  # Prevent cleanup after successful assignment
 
             # Set spaces
             self.observation_space = self.environment.observation_space
@@ -87,8 +117,8 @@ class ViZDoom(gym.Env):
         finally:
             # Always revert directory and clean up on failure
             os.chdir(original_dir)
-            if env is not None:
-                env.close()
+            if environment is not None:
+                environment.close()
 
     def reset(self, seed=None, options=None):
         return self.environment.reset(seed=seed, options=options)

@@ -22,7 +22,7 @@ deathmatch.environment_configuration = {
 deathmatch.ray_local_mode = False
 deathmatch.ray_temporary_directory = '/tmp/ray_my_link'
 
-deathmatch.reinforcement_learning_configuration.number_environment_runners = 4
+deathmatch.reinforcement_learning_configuration.number_environment_runners = 1
 deathmatch.reinforcement_learning_configuration.evaluation_num_environment_runners = 0
 
 deathmatch.reinforcement_learning_configuration.number_cpus_per_learner = 1
@@ -43,4 +43,7 @@ deathmatch.reinforcement_learning_configuration.architecture_configuration = {
     'use_layer_normalization_cnn': True,
     'use_share_cnn': True,
 }
+
+deathmatch.reinforcement_learning_configuration.train_batch_size = 1024
+deathmatch.reinforcement_learning_configuration.minibatch_size = 1024
 

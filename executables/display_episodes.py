@@ -13,9 +13,13 @@ from rllib_repertory.register_human_rendering_environment_creator import registe
 from utilities.get_configuration_class import get_configuration_class
 
 
-def display_episodes_with_human_rendering(reinforcement_learning_path: Path):
+def display_episodes_with_human_rendering(
+    reinforcement_learning_path: Path,
+    local_mode: bool = False,
+    display_observation: bool = False,
+):
     warnings.filterwarnings("ignore", category=DeprecationWarning)
-    ray.init(local_mode=False)
+    ray.init(local_mode=local_mode)
     register_environments()
 
     best_checkpoints_path: Path = find_best_reinforcement_learning_checkpoint_path(reinforcement_learning_path)
@@ -31,6 +35,11 @@ def display_episodes_with_human_rendering(reinforcement_learning_path: Path):
     algorithm_configuration.env_config.update({
         'render_mode': 'rgb_array',
     })
+    if display_observation:
+        algorithm_configuration.env_config.update({
+            'display_observation': True,
+        })
+
     algorithm_configuration.learners(
         num_learners=0,
         num_gpus_per_learner=0,
@@ -67,10 +76,22 @@ if __name__ == '__main__':
         help="The path of repository with the reinforcement learning checkpoint (e.g., './experiments/cartpole/reinforcement_learning/base')"
     )
 
+    parser.add_argument(
+        '--local_mode',
+        type=bool,
+        help="Run RLlib in local mode."
+    )
+
+    parser.add_argument(
+        '--display_observation',
+        type=bool,
+        help="Display agent observation."
+    )
+
     arguments = parser.parse_args()
 
     reinforcement_learning_path = Path(arguments.reinforcement_learning_path)
     if not reinforcement_learning_path.is_absolute():
         reinforcement_learning_path = Path.cwd() / reinforcement_learning_path
 
-    display_episodes_with_human_rendering(reinforcement_learning_path)
+    display_episodes_with_human_rendering(reinforcement_learning_path, local_mode=arguments.local_mode, display_observation=arguments.display_observation)

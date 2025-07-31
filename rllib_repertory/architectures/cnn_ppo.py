@@ -37,6 +37,7 @@ class CnnPPO(TorchRLModule, ValueFunctionAPI):
         self.use_share_cnn = self.model_config.get('use_share_cnn', True)
 
         print('Observation space : ' + str(self.observation_space))
+        print('Action space : ' + str(self.action_space))
 
         # Determine input channels for CNN
         if self.channel_last:
