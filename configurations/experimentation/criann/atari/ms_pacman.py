@@ -34,7 +34,7 @@ ms_pacman.reinforcement_learning_configuration.evaluation_duration = 5
 ms_pacman.reinforcement_learning_configuration.number_checkpoint_to_keep = 1
 ms_pacman.reinforcement_learning_configuration.compress_observations = True
 
-# ms_pacman.reinforcement_learning_configuration.rollout_fragment_length = 2048
+ms_pacman.reinforcement_learning_configuration.rollout_fragment_length = 512
 ms_pacman.reinforcement_learning_configuration.train_batch_size = 2048 * 8
 ms_pacman.reinforcement_learning_configuration.minibatch_size = 512
 ms_pacman.reinforcement_learning_configuration.lambda_gae = 0.95
