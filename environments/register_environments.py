@@ -13,6 +13,7 @@ from environments.taxi.taxi import Taxi
 from environments.tetris.tetris import Tetris
 from environments.atari.atari import Atari
 from environments.craftium.craftium import make_craftium
+from environments.vizdoom.vizdoom import ViZDoom
 
 
 def register_environments():
@@ -29,3 +30,4 @@ def register_environments():
     register_env(name='CarRacingRllib', env_creator=CarRacing)
     register_env(name='MiniGridRllib', env_creator=MiniGrid)
     register_env(name='CraftiumRllib', env_creator=make_craftium)
+    register_env(name='ViZDoomRllib', env_creator=ViZDoom)

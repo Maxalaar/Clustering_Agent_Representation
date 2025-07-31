@@ -29,6 +29,9 @@ class ExperimentationConfiguration:
         self.environment_name: str = environment_name
         self.environment_configuration: dict = environment_configuration
         self.ray_local_mode: bool = False
+
+        # mkdir -p /mnt/873a422e-1bf1-4c0b-b123-e47e6872b379/tmp/ray
+        # ln -s /mnt/873a422e-1bf1-4c0b-b123-e47e6872b379/tmp/ray /tmp/ray_my_link
         self.ray_temporary_directory: Optional[Path] = None
 
         # Reinforcement Learning

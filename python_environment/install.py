@@ -31,10 +31,12 @@ if __name__ == '__main__':
         'pip install pytorch-metric-learning',
         'pip install clustpy[full]',
         'pip install wandb'
+        'pip install vizdoom'
         # 'pip install minihack',
 
         # 'conda install -c conda-forge pyopengl',
         # 'conda install -c conda-forge glew',
+        # 'conda install -c conda-forge libstdcxx-ng',
     ]
 
     # Execute conda commands
