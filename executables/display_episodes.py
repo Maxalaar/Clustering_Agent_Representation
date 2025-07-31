@@ -78,13 +78,13 @@ if __name__ == '__main__':
 
     parser.add_argument(
         '--local_mode',
-        type=bool,
+        action='store_true',
         help="Run RLlib in local mode."
     )
 
     parser.add_argument(
         '--display_observation',
-        type=bool,
+        action='store_true',
         help="Display agent observation."
     )
 

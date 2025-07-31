@@ -18,10 +18,12 @@ deathmatch.environment_configuration = {
     'normalize_observation': True,
     'convert_float32': True,
     'display_observation': False,
+    # 'clip_continuous_action': 100,
 }
 deathmatch.ray_local_mode = False
 deathmatch.ray_temporary_directory = '/tmp/ray_my_link'
 
+# deathmatch.reinforcement_learning_configuration.training_name = 'clip_continuous_action'
 deathmatch.reinforcement_learning_configuration.number_environment_runners = 1
 deathmatch.reinforcement_learning_configuration.evaluation_num_environment_runners = 0
 

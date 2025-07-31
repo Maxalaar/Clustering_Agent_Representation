@@ -30,6 +30,7 @@ def apply_rgb_wrappers(environment, environment_configuration):
     # Resize
     resize_observation_shape = environment_configuration.get('resize_observation_shape', None)
     if resize_observation_shape is not None:
+        resize_observation_shape: tuple[int, int] = tuple(resize_observation_shape)
         environment = ResizeObservation(environment, resize_observation_shape)
 
     # Grayscale

@@ -17,7 +17,7 @@ from environments.apply_rgb_wrappers import apply_rgb_wrappers
 
 
 class ClipContinuousActionWrapper(gym.ActionWrapper):
-    def __init__(self, environment, keys_to_clip=('continuous',), low=-10.0, high=10.0):
+    def __init__(self, environment, low, high, keys_to_clip=('continuous',)):
         super().__init__(environment)
         self.keys_to_clip = keys_to_clip
         self.low = low
@@ -100,7 +100,9 @@ class ViZDoom(gym.Env):
             # Apply wrappers
             environment = ScreenOnlyWrapper(environment)
             environment = apply_rgb_wrappers(environment, environment_configuration)
-            # environment = ClipContinuousActionWrapper(environment)
+
+            if environment_configuration.get('clip_continuous_action', None) is not None:
+                environment = ClipContinuousActionWrapper(environment, low=-environment_configuration.get('clip_continuous_action', None), high=environment_configuration.get('clip_continuous_action', None))
 
             # Reward scaling
             reward_scale = environment_configuration.get('reward_scale_factor', 1.0)

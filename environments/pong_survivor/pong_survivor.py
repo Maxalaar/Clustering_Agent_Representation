@@ -38,7 +38,7 @@ class PongSurvivor(gym.Env):
     def __init__(self, environment_configuration: Optional[dict] = {}):
         self.metadata = {
             'render_modes': ['rgb_array'],
-            'render_fps': 60,
+            'render_fps': 20,
         }
 
         self.balls = []

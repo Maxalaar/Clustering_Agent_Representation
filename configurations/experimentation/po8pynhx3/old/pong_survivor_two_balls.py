@@ -56,7 +56,7 @@ pong_survivor_two_balls.trajectory_dataset_with_rending_generation_configuration
 
 # Surrogate Policy Training
 pong_survivor_two_balls.surrogate_policy_training_configuration.number_surrogate_policies_to_train = 1
-pong_survivor_two_balls.surrogate_policy_training_configuration.maximum_training_time_by_policy = timedelta(minutes=1.5*60)
+pong_survivor_two_balls.surrogate_policy_training_configuration.maximum_training_time_by_policy = timedelta(minutes=1.5 * 60)
 pong_survivor_two_balls.surrogate_policy_training_configuration.model_checkpoint_time_interval = timedelta(minutes=3)
 pong_survivor_two_balls.surrogate_policy_training_configuration.architecture_configuration = {
     'configuration_hidden_layers': [64, 32, 16, 32, 64],
