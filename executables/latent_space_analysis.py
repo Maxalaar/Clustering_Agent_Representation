@@ -39,9 +39,10 @@ def latent_space_analysis(
         surrogate_policy_directory: Path,
         device=torch.device('cuda'),
 ):
-
-    if not ray.is_initialized():
-        ray.init()
+    ray.init(
+        local_mode=experimentation_configuration.ray_local_mode,
+        _temp_dir=experimentation_configuration.ray_temporary_directory,
+    )
 
     register_environments()
     environment_creator = _Registry().get('env_creator', experimentation_configuration.environment_name)

@@ -21,8 +21,10 @@ def evaluation_surrogate_policy(
         reinforcement_learning_path: Path,
         surrogate_policy_directory: Path,
 ):
-    if not ray.is_initialized():
-        ray.init()
+    ray.init(
+        local_mode=experimentation_configuration.ray_local_mode,
+        _temp_dir=experimentation_configuration.ray_temporary_directory,
+    )
     register_environments()
 
     surrogate_policy_checkpoint_paths: List[Path] = process_surrogate_policy_checkpoint_paths(surrogate_policy_directory)
