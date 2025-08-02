@@ -24,6 +24,9 @@ class ReinforcementLearningConfiguration:
         # Resources
         self.number_gpu: int = NotProvided
 
+        # Environment
+        self.normalize_actions: bool = NotProvided
+
         # Training
         self.gamma: float = NotProvided
         self.flatten_observations: bool = False

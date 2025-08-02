@@ -70,6 +70,7 @@ def reinforcement_learning_training(experimentation_configuration: Experimentati
     algorithm_configuration.environment(
         env=experimentation_configuration.environment_name,
         env_config=experimentation_configuration.environment_configuration,
+        normalize_actions=reinforcement_learning_configuration.normalize_actions,
     )
 
     # Reinforcement Learning Module

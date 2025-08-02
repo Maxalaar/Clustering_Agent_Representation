@@ -23,7 +23,8 @@ deathmatch.environment_configuration = {
 deathmatch.ray_local_mode = False
 deathmatch.ray_temporary_directory = '/tmp/ray_my_link'
 
-# deathmatch.reinforcement_learning_configuration.training_name = 'clip_continuous_action'
+deathmatch.reinforcement_learning_configuration.training_name = 'base_v2'
+# deathmatch.reinforcement_learning_configuration.normalize_actions = False
 deathmatch.reinforcement_learning_configuration.number_environment_runners = 1
 deathmatch.reinforcement_learning_configuration.evaluation_num_environment_runners = 0
 
@@ -46,6 +47,15 @@ deathmatch.reinforcement_learning_configuration.architecture_configuration = {
     'use_share_cnn': True,
 }
 
-deathmatch.reinforcement_learning_configuration.train_batch_size = 1024
-deathmatch.reinforcement_learning_configuration.minibatch_size = 1024
-
+deathmatch.reinforcement_learning_configuration.rollout_fragment_length = 1024
+deathmatch.reinforcement_learning_configuration.train_batch_size = 2048
+deathmatch.reinforcement_learning_configuration.minibatch_size = 512
+deathmatch.reinforcement_learning_configuration.lambda_gae = 0.95
+deathmatch.reinforcement_learning_configuration.kullback_leibler_coefficient = 0.5
+deathmatch.reinforcement_learning_configuration.clip_policy_parameter = 0.1
+deathmatch.reinforcement_learning_configuration.clip_value_function_parameter = 10
+deathmatch.reinforcement_learning_configuration.entropy_coefficient = 0.01
+deathmatch.reinforcement_learning_configuration.number_epochs = 10
+deathmatch.reinforcement_learning_configuration.learning_rate = 0.00015
+deathmatch.reinforcement_learning_configuration.gradient_clip = 100.0
+deathmatch.reinforcement_learning_configuration.gradient_clip_by = 'global_norm'

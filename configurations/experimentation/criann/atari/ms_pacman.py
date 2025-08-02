@@ -21,6 +21,7 @@ ms_pacman.environment_configuration = {
 }
 ms_pacman.ray_local_mode = False
 
+ms_pacman.reinforcement_learning_configuration.use_wandb = True
 ms_pacman.reinforcement_learning_configuration.number_environment_runners = 4
 ms_pacman.reinforcement_learning_configuration.evaluation_num_environment_runners = 2
 

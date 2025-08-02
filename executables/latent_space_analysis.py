@@ -11,7 +11,6 @@ from ray.tune.registry import _Registry
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
 from environments.register_environments import register_environments
 from lightning_repertory.architectures.base_surrogate_policy import BaseSurrogatePolicy
-from temporary.state_coloring import state_coloring
 
 from utilities.get_configuration_class import get_configuration_class
 from utilities.latent_space_analysis.compare_clustering_between_surrogate_policies import \

@@ -2,6 +2,7 @@ from datetime import timedelta
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
 from environments.pong_survivor.configurations import classic_two_balls
+from lightning_repertory.clustering_modules.deep_embedding_clustering import DeepEmbeddingClustering
 from rllib_repertory.architectures.dense_ppo import DensePPO
 
 pong_survivor_two_balls = ExperimentationConfiguration(
@@ -45,13 +46,26 @@ pong_survivor_two_balls.trajectory_dataset_with_rending_generation_configuration
 pong_survivor_two_balls.trajectory_dataset_with_rending_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 1000
 
 # Surrogate Policy Training
-pong_survivor_two_balls.surrogate_policy_training_configuration.training_name = 'mass_4_cluster_1_repulsion'
-pong_survivor_two_balls.surrogate_policy_training_configuration.number_surrogate_policies_to_train = 4
-pong_survivor_two_balls.surrogate_policy_training_configuration.maximum_training_time_by_policy = timedelta(minutes=120)
+pong_survivor_two_balls.surrogate_policy_training_configuration.training_name = 'no_clustering_loss'
+pong_survivor_two_balls.surrogate_policy_training_configuration.number_surrogate_policies_to_train = 3
+pong_survivor_two_balls.surrogate_policy_training_configuration.maximum_training_epoch_by_policy = 500
+pong_survivor_two_balls.surrogate_policy_training_configuration.model_checkpoint_time_interval = timedelta(minutes=5)
 pong_survivor_two_balls.surrogate_policy_training_configuration.architecture_configuration = {
-    'configuration_hidden_layers': [64, 64],
-    'indexes_latent_space_to_clusterize': [1, 3],
+    'configuration_hidden_layers': [128, 64, 128],
+    'indexes_latent_space_to_clusterize': [1, 3, 5],
 }
+pong_survivor_two_balls.surrogate_policy_training_configuration.batch_size = 2048
+
+pong_survivor_two_balls.surrogate_policy_training_configuration.clustering_module = DeepEmbeddingClustering
+pong_survivor_two_balls.surrogate_policy_training_configuration.clustering_loss_coefficient = 0.1
+pong_survivor_two_balls.surrogate_policy_training_configuration.clustering_module_configuration = {
+    'number_clusters': 4,
+    'number_data_kmeans': 1_000_000,
+    'epochs_before_activation': 500,
+    'silhouette_subset_size': 200,
+}
+pong_survivor_two_balls.surrogate_policy_training_configuration.maximum_training_epoch_by_policy = 1500
+pong_survivor_two_balls.surrogate_policy_training_configuration.training_name = '4_clusters'
 
 # Surrogate Policy Evaluation
 pong_survivor_two_balls.surrogate_policy_evaluation_configuration.evaluation_duration = 100

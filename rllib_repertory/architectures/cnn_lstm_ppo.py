@@ -64,7 +64,6 @@ class CnnLstmPPO(TorchRLModule, ValueFunctionAPI):
             configuration_hidden_layers=self.configuration_post_cnn[:-1],
             output_dimension=self.configuration_post_cnn[-1],
             activation_function_class=self.activation_function_class,
-            layer_normalization=False,
             dropout=False,
         ).to(self.device)
 
@@ -80,7 +79,6 @@ class CnnLstmPPO(TorchRLModule, ValueFunctionAPI):
             configuration_hidden_layers=self.configuration_post_lstm,
             output_dimension=self.output_size,
             activation_function_class=self.activation_function_class,
-            layer_normalization=False,
             dropout=False,
         )
         self.critic_layers = create_dense_architecture(
@@ -88,7 +86,6 @@ class CnnLstmPPO(TorchRLModule, ValueFunctionAPI):
             configuration_hidden_layers=self.configuration_post_lstm,
             output_dimension=1,
             activation_function_class=self.activation_function_class,
-            layer_normalization=False,
             dropout=False,
         )
 
