@@ -24,7 +24,7 @@ pong.environment_configuration = {
 }
 pong.ray_local_mode = False
 
-pong.reinforcement_learning_configuration.number_environment_runners = 8
+pong.reinforcement_learning_configuration.number_environment_runners = 16
 pong.reinforcement_learning_configuration.evaluation_num_environment_runners = 1
 
 pong.reinforcement_learning_configuration.number_gpus_per_learner = 1
@@ -37,7 +37,7 @@ pong.reinforcement_learning_configuration.evaluation_duration = 10
 pong.reinforcement_learning_configuration.number_checkpoint_to_keep = 1
 pong.reinforcement_learning_configuration.compress_observations = True
 
-pong.reinforcement_learning_configuration.rollout_fragment_length = 2048
+pong.reinforcement_learning_configuration.rollout_fragment_length = 1024
 pong.reinforcement_learning_configuration.train_batch_size = 2048 * 8
 pong.reinforcement_learning_configuration.minibatch_size = 2048
 pong.reinforcement_learning_configuration.lambda_gae = 0.95
