@@ -2,7 +2,7 @@
 
 #SBATCH -J "clustering_agent_latent_space_name"
 #SBATCH --time 24:00:00
-#SBATCH --mem-per-gpu 50000
+#SBATCH --mem-per-gpu 50G
 
 #SBATCH --partition hpda_mig
 #SBATCH --gres gpu:a100_3g.40gb
