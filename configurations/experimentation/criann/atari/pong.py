@@ -37,9 +37,9 @@ pong.reinforcement_learning_configuration.evaluation_duration = 10
 pong.reinforcement_learning_configuration.number_checkpoint_to_keep = 1
 pong.reinforcement_learning_configuration.compress_observations = True
 
-pong.reinforcement_learning_configuration.rollout_fragment_length = 1024
-pong.reinforcement_learning_configuration.train_batch_size = 2048 * 8
-pong.reinforcement_learning_configuration.minibatch_size = 2048
+pong.reinforcement_learning_configuration.rollout_fragment_length = 512
+pong.reinforcement_learning_configuration.train_batch_size = 2048 * 4
+pong.reinforcement_learning_configuration.minibatch_size = 512
 pong.reinforcement_learning_configuration.lambda_gae = 0.95
 pong.reinforcement_learning_configuration.kullback_leibler_coefficient = 0.5
 pong.reinforcement_learning_configuration.clip_policy_parameter = 0.1
