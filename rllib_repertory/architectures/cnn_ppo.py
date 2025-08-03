@@ -100,11 +100,19 @@ class CnnPPO(TorchRLModule, ValueFunctionAPI):
         self.to(self.device)
         print(self)
 
-    def _forward(self, batch, **kwargs):
+    def _get_obs_from_batch(self, batch):
         obs = batch[Columns.OBS].to(self.device)
+
+        if obs.dtype != torch.float32:
+            obs = obs.to(dtype=torch.float32)
 
         if self.channel_last:
             obs = obs.permute(0, 3, 1, 2)
+
+        return obs
+
+    def _forward(self, batch, **kwargs):
+        obs = self._get_obs_from_batch(batch)
 
         if self.use_share_cnn:
             cnn_features = self.shared_cnn(obs)
@@ -120,10 +128,7 @@ class CnnPPO(TorchRLModule, ValueFunctionAPI):
         return output
 
     def _forward_train(self, batch, **kwargs):
-        obs = batch[Columns.OBS].to(self.device)
-
-        if self.channel_last:
-            obs = obs.permute(0, 3, 1, 2)
+        obs = self._get_obs_from_batch(batch)
 
         if self.use_share_cnn:
             cnn_features = self.shared_cnn(obs)
@@ -141,12 +146,9 @@ class CnnPPO(TorchRLModule, ValueFunctionAPI):
         return output
 
     def compute_values(self, batch: Dict[str, Any], embeddings: Optional[Any] = None) -> Tensor:
-        obs = batch[Columns.OBS].to(self.device)
-
-        if self.channel_last:
-            obs = obs.permute(0, 3, 1, 2)
-
         if embeddings is None:
+            obs = self._get_obs_from_batch(batch)
+
             if self.use_share_cnn:
                 cnn_features = self.shared_cnn(obs)
             else:

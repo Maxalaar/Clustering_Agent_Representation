@@ -27,7 +27,7 @@ class Atari(gym.Env):
             'ALE/' + self.game_name,
             render_mode=self.render_mode,
             repeat_action_probability=environment_configuration.get('repeat_action_probability', 0.25),
-            frameskip=1,
+            frameskip=environment_configuration.get('frameskip', 1),
             full_action_space=environment_configuration.get('full_action_space', False),
             obs_type='rgb',
         )

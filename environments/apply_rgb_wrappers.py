@@ -44,9 +44,9 @@ def apply_rgb_wrappers(environment, environment_configuration):
         environment = FrameStackObservation(environment, stack_size=frame_stack_len)
 
     # Convert to float32
-    convert_float32 = environment_configuration.get('convert_float32', False)
-    if convert_float32:
-        environment = DtypeObservation(environment, dtype=np.float32)
+    observation_numpy_type = environment_configuration.get('observation_numpy_type', None)
+    if observation_numpy_type is not None:
+        environment = DtypeObservation(environment, dtype=observation_numpy_type)
 
     # Normalize observation in [0, 1]
     normalize_observation = environment_configuration.get('normalize_observation', False)
