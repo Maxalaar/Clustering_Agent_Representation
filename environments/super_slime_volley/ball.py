@@ -94,7 +94,7 @@ class Ball:
             distance = euclidean_distance(self_position, slime_position)
             minimal_distance = self.size + slime.size
 
-            if distance < minimal_distance:
+            if self.position_y > slime.position_y and distance < minimal_distance:
                 # Calculation of the normalized vector between self and slime
                 norm_self_slime_vector_x = (self.position_x - slime.position_x) / distance
                 norm_self_slime_vector_y = (self.position_y - slime.position_y) / distance

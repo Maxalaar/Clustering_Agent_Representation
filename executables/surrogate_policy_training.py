@@ -68,7 +68,7 @@ def surrogate_policy_training(
             )
 
             if surrogate_policy_checkpoint_paths[policy_id] is not None:
-                checkpoint = torch.load(surrogate_policy_checkpoint_paths[policy_id])
+                checkpoint = torch.load(surrogate_policy_checkpoint_paths[policy_id], weights_only=False)
                 surrogate_policy.load_state_dict(checkpoint['state_dict'], strict=False)
 
             logger = TensorBoardLogger(

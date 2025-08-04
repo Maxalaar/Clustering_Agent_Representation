@@ -11,12 +11,31 @@ from typing import TypeVar
 ActionType = TypeVar("ActionType")
 AgentID = TypeVar("AgentID")
 
+classic_configuration = {
+    'field_width': 100,
+    'field_height': 50,
+    'ball_number': 1,
+    'slime_per_team': 1,
+    'time_step': 0.09,
+    'simulation_step_per_reinforcement_learning_step': 15,
+    'slime_speed_x': 1,
+    'slime_speed_y': 1,
+    'slime_size': 4,
+    'slime_attraction': 0.1,
+    'ball_initial_min_speed': 0.2,
+    'ball_initial_max_speed': 0.2,
+    'ball_max_speed': 1.0,
+    'ball_attraction': 0.02,
+}
+
 
 class SuperSlimeVolley(ParallelEnv):
     def __init__(self, environment_configuration: Optional[dict] = None):
 
         if environment_configuration is None:
             environment_configuration = {}
+        environment_configuration = {**classic_configuration, **environment_configuration}
+        print(environment_configuration)
 
         self.metadata = {
             'render_modes': ['rgb_array'],
@@ -45,31 +64,45 @@ class SuperSlimeVolley(ParallelEnv):
         self.left_team_color: Color = Color(35, 93, 188)
         self.right_team_color: Color = Color(255, 236, 0)
 
-        self.ball_number = environment_configuration.get('ball_number', 1)
+        self.ball_number = environment_configuration.get('ball_number')
         from environments.super_slime_volley.ball import Ball
         self.balls: List[Ball] = []
         for i in range(self.ball_number):
-            self.balls.append(Ball(self))
+            self.balls.append(Ball(
+                environment=self,
+                initial_min_speed=environment_configuration.get('ball_initial_min_speed'),
+                initial_max_speed=environment_configuration.get('ball_initial_max_speed'),
+                max_speed=environment_configuration.get('ball_max_speed'),
+                attraction=environment_configuration.get('ball_attraction'),
+            ))
 
         from environments.super_slime_volley.slime import Slime
-        self.slime_number = environment_configuration.get('slime_number', 1)
+        self.slime_per_team = environment_configuration.get('slime_per_team')
 
         self.slimes_team_left: List[Slime] = []
-        for i in range(self.slime_number):
+        for i in range(self.slime_per_team):
             self.slimes_team_left.append(Slime(
                 environment=self,
                 team=Team.TEAM_LEFT,
                 id='slime_left_' + str(i),
                 color=self.left_team_color,
+                speed_x=environment_configuration.get('slime_speed_x'),
+                speed_y=environment_configuration.get('slime_speed_y'),
+                size=environment_configuration.get('slime_size'),
+                attraction=environment_configuration.get('slime_attraction'),
             ))
 
         self.slimes_team_right: List[Slime] = []
-        for i in range(self.slime_number):
+        for i in range(self.slime_per_team):
             self.slimes_team_right.append(Slime(
                 environment=self,
                 team=Team.TEAM_RIGHT,
                 id='slime_right_' + str(i),
                 color=self.right_team_color,
+                speed_x=environment_configuration.get('slime_speed_x'),
+                speed_y=environment_configuration.get('slime_speed_y'),
+                size=environment_configuration.get('slime_size'),
+                attraction=environment_configuration.get('slime_attraction'),
             ))
 
         self.slimes: List[Slime] = self.slimes_team_left + self.slimes_team_right
@@ -104,9 +137,6 @@ class SuperSlimeVolley(ParallelEnv):
         for id in self.possible_agents:
             if id in actions.keys():
                 self.agent_by_id[id].acte(actions[id])
-
-        # for key in actions.keys():
-        #     self.agent_by_id[key].acte(actions[key])
 
         for _ in range(self.simulation_step_per_reinforcement_learning_step):
             for slime in self.slimes:
