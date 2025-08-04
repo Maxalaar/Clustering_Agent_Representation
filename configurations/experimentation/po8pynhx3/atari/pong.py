@@ -3,7 +3,7 @@ from datetime import timedelta
 from torch.nn import ReLU
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
-from lightning_repertory.architectures.cnn_surrogate_policy import CNNSurrogatePolicy
+from lightning_repertory.architectures.cnn_surrogate_policy import CnnSurrogatePolicy
 from rllib_repertory.architectures.cnn_ppo import CnnPPO
 
 pong = ExperimentationConfiguration(
@@ -57,7 +57,7 @@ pong.trajectory_dataset_generation_configuration.minimal_steps_per_iteration_per
 
 # Surrogate Policy Training Configuration
 pong.surrogate_policy_training_configuration.training_name = 'true_0.1_clustering_loss'
-pong.surrogate_policy_training_configuration.architecture_type = CNNSurrogatePolicy
+pong.surrogate_policy_training_configuration.architecture_type = CnnSurrogatePolicy
 pong.surrogate_policy_training_configuration.architecture_configuration = {
     # 'indexes_latent_space_to_clusterize': [3,],
 }

@@ -1,9 +1,11 @@
 import math
+from datetime import timedelta
 
 import numpy as np
 from torch.nn import LeakyReLU
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
+from lightning_repertory.architectures.cnn_surrogate_policy import CnnSurrogatePolicy
 from rllib_repertory.architectures.cnn_ppo import CnnPPO
 
 pong = ExperimentationConfiguration(
@@ -25,6 +27,7 @@ pong.environment_configuration = {
 pong.ray_local_mode = False
 pong.ray_temporary_directory = '/home/maxalaar/ray_my_link'
 
+# Reinforcement Learning
 pong.reinforcement_learning_configuration.number_environment_runners = 1
 pong.reinforcement_learning_configuration.evaluation_num_environment_runners = 1
 
@@ -64,4 +67,17 @@ pong.reinforcement_learning_configuration.training_name = 'no_repeat_action'
 # Trajectory Dataset Generation
 pong.trajectory_dataset_generation_configuration.number_environment_runners = 1
 pong.trajectory_dataset_generation_configuration.number_iterations = 100
-pong.trajectory_dataset_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 10_000
+pong.trajectory_dataset_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 1000
+
+# Surrogate Policy Training
+pong.surrogate_policy_training_configuration.training_name = 'no_clustering_loss'
+pong.surrogate_policy_training_configuration.architecture_type = CnnSurrogatePolicy
+pong.surrogate_policy_training_configuration.number_surrogate_policies_to_train = 3
+pong.surrogate_policy_training_configuration.maximum_training_epoch_by_policy = 1500
+pong.surrogate_policy_training_configuration.model_checkpoint_time_interval = timedelta(minutes=5)
+pong.surrogate_policy_training_configuration.architecture_configuration = {
+    'configuration_cnn': [(16, 4, 2), (32, 4, 2), (64, 4, 2), (128, 4, 2)],
+    'configuration_hidden_layers': [256, 128, 64],
+    'indexes_latent_space_to_clusterize': [12,],
+}
+pong.surrogate_policy_training_configuration.batch_size = 2048

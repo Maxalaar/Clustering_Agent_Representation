@@ -2,10 +2,7 @@ from pathlib import Path
 
 import torch
 
-from configurations.structure.surrogate_policy_training_configuration import SurrogatePolicyTrainingConfiguration
 from lightning_repertory.architectures.base_surrogate_policy import BaseSurrogatePolicy
-from lightning_repertory.architectures.cnn_surrogate_policy import CNNSurrogatePolicy
-from lightning_repertory.architectures.dense_surrogate_policy import DenseSurrogatePolicy
 from ray.rllib.utils.annotations import override
 from ray.rllib.core.rl_module.torch import TorchRLModule
 from ray.rllib.core.columns import Columns

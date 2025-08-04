@@ -109,6 +109,9 @@ class BaseSurrogatePolicy(pl.LightningModule):
     def _common_step(self, batch, batch_idx, step_type):
         x, y = batch
 
+        if x.dtype != torch.float32:
+            x = x.to(dtype=torch.float32)
+
         y_hat = self(x)
 
         y = y.to(y_hat.device)

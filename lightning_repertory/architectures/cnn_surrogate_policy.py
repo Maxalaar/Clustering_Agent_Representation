@@ -7,23 +7,22 @@ from torch import nn
 from lightning_repertory.architectures.base_surrogate_policy import BaseSurrogatePolicy
 from utilities.create_cnn_architecture import create_cnn_architecture
 from utilities.create_dense_architecture import create_dense_architecture
+from lightning_repertory.h5_data_module import H5DataModule
 
 
-class CNNSurrogatePolicy(BaseSurrogatePolicy):
+class CnnSurrogatePolicy(BaseSurrogatePolicy):
     def __init__(
             self,
             input_shape,
             output_shape,
+            data_module: H5DataModule,
             configuration_cnn: List[Tuple[int, int, int]] = [(16, 4, 2), (32, 4, 2), (64, 4, 2), (128, 4, 2)],
             configuration_hidden_layers: List[int] = [512, 256, 128],
             indexes_latent_space_to_clusterize: List[int] = [12],
             activation_function_class: nn.Module = nn.LeakyReLU,
             learning_rate: float = 1e-4,
-            use_clustering_loss: bool = False,
-            clustering_function=None,
-            clustering_function_configuration: Dict = {},
-            clustering_loss: Optional[nn.Module] = None,
-            clustering_loss_configuration: Dict = {},
+            clustering_module: Optional[nn.Module] = None,
+            clustering_module_configuration: Dict = {},
             action_loss_coefficient: float = 1.0,
             clustering_loss_coefficient: float = 1.0,
     ):
@@ -36,13 +35,11 @@ class CNNSurrogatePolicy(BaseSurrogatePolicy):
         super().__init__(
             input_shape=input_shape,
             output_shape=output_shape,
+            data_module=data_module,
             activation_function_class=activation_function_class,
             learning_rate=learning_rate,
-            use_clustering_loss=use_clustering_loss,
-            clustering_function=clustering_function,
-            clustering_function_configuration=clustering_function_configuration,
-            clustering_loss=clustering_loss,
-            clustering_loss_configuration=clustering_loss_configuration,
+            clustering_module=clustering_module,
+            clustering_module_configuration=clustering_module_configuration,
             indexes_latent_space_to_clusterize=indexes_latent_space_to_clusterize,
             action_loss_coefficient=action_loss_coefficient,
             clustering_loss_coefficient=clustering_loss_coefficient,
