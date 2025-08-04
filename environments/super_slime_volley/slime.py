@@ -4,11 +4,12 @@ from pygame import Color
 import math
 import random
 
+from environments.super_slime_volley.entity import Entity
 from environments.super_slime_volley.super_slime_volley import SuperSlimeVolley
 from environments.super_slime_volley.team import Team
 
 
-class Slime:
+class Slime(Entity):
     def __init__(
         self,
         environment: SuperSlimeVolley,
@@ -20,21 +21,11 @@ class Slime:
         size: float = 4,
         attraction: float = 0.1,
     ):
-        self.environment = environment
+        super().__init__(environment, id, color, size)
+        self.attraction = attraction
         self.team = team
-        self.id = id
-        self.color = color
         self.speed_x = speed_x
         self.speed_y = speed_y
-        self.size = size
-        self.attraction = attraction
-
-        self.position_x: Optional[float] = None
-        self.position_y: Optional[float] = None
-        self.velocity_x: Optional[float] = None
-        self.velocity_y: Optional[float] = None
-        self.acceleration_x: Optional[float] = None
-        self.acceleration_y: Optional[float] = None
         self.on_ground: Optional[bool] = None
 
         if self.team == Team.TEAM_LEFT:
@@ -66,15 +57,6 @@ class Slime:
                 self.velocity_y = self.speed_y
                 self.on_ground = False
 
-    def move(self, time_step: float):
-        self.velocity_x += self.acceleration_x * time_step
-        self.velocity_y += self.acceleration_y * time_step
-
-        self.position_x += self.velocity_x * time_step
-        self.position_y += self.velocity_y * time_step
-
-        self.collision()
-
     def collision(self):
         if self.position_x - self.size < self.area_play_x[0]:
             self.position_x = self.area_play_x[0] + self.size
@@ -95,7 +77,6 @@ class Slime:
 
     def draw(self, canvas: pygame.Surface, window_size_coefficient: float, offset_x: float, offset_y: float):
         adjusted_position_x = self.position_x * window_size_coefficient + offset_x
-        # adjusted_position_y = self.position_y * window_size_coefficient + offset_y
         adjusted_position_y = offset_y - self.position_y * window_size_coefficient
         adjusted_size = self.size * window_size_coefficient
 
@@ -105,9 +86,6 @@ class Slime:
             x = adjusted_position_x + adjusted_size * math.cos(-radians)
             y = adjusted_position_y + adjusted_size * math.sin(-radians)
             points.append((x, y))
-
-        # points.append((adjusted_position_x + adjusted_size, adjusted_position_y))
-        # points.append((adjusted_position_x - adjusted_size, adjusted_position_y))
 
         pygame.draw.polygon(canvas, self.color, points)
 

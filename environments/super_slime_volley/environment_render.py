@@ -5,6 +5,7 @@ import pygame
 from pygame import Color
 
 from environments.super_slime_volley.ball import Ball
+from environments.super_slime_volley.obstacle import Obstacle
 from environments.super_slime_volley.slime import Slime
 from environments.super_slime_volley.super_slime_volley import SuperSlimeVolley
 
@@ -54,6 +55,10 @@ class EnvironmentRender:
 
     def _render_frame(self):
         self.canvas.fill(self.background_color)
+
+        for obstacle in self.environment.obstacles:
+            obstacle: Obstacle
+            obstacle.draw(self.canvas, self.window_size_coefficient, self.offset_x, self.offset_y)
 
         for ball in self.environment.balls:
             ball: Ball

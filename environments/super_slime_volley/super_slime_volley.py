@@ -26,6 +26,7 @@ classic_configuration = {
     'ball_initial_max_speed': 0.2,
     'ball_max_speed': 1.0,
     'ball_attraction': 0.02,
+    'obstacle_size': 4,
 }
 
 
@@ -55,14 +56,20 @@ class SuperSlimeVolley(ParallelEnv):
         self.total_play_area_x: Tuple[float, float] = (-self.field_width / 2, self.field_width/2)
         self.total_play_area_y: Tuple[float, float] = (0, self.field_height)
 
-        self.left_team_play_area_x: Tuple[float, float] = (-self.field_width/2, 0)
+        self.left_team_play_area_x: Tuple[float, float] = (-self.field_width/2, 0 - environment_configuration.get('obstacle_size'))
         self.left_team_play_area_y: Tuple[float, float] = (0, self.field_height)
 
-        self.right_team_play_area_x: Tuple[float, float] = (0, self.field_width/2)
+        self.right_team_play_area_x: Tuple[float, float] = (0 + environment_configuration.get('obstacle_size'), self.field_width/2)
         self.right_team_play_area_y: Tuple[float, float] = (0, self.field_height)
 
+        self.ball_color: Color = Color(0, 0, 0)
+        self.obstacle_color: Color = Color(0, 0, 0)
         self.left_team_color: Color = Color(35, 93, 188)
         self.right_team_color: Color = Color(255, 236, 0)
+
+        from environments.super_slime_volley.obstacle import Obstacle
+        self.obstacles: List[Obstacle] = []
+        self.obstacles.append(Obstacle(self, 'obstacle_0', self.obstacle_color, 0.0, 0.0, environment_configuration.get('obstacle_size')))
 
         self.ball_number = environment_configuration.get('ball_number')
         from environments.super_slime_volley.ball import Ball
@@ -70,6 +77,7 @@ class SuperSlimeVolley(ParallelEnv):
         for i in range(self.ball_number):
             self.balls.append(Ball(
                 environment=self,
+                id='ball_' + str(i),
                 initial_min_speed=environment_configuration.get('ball_initial_min_speed'),
                 initial_max_speed=environment_configuration.get('ball_initial_max_speed'),
                 max_speed=environment_configuration.get('ball_max_speed'),
