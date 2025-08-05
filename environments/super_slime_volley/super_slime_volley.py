@@ -22,8 +22,8 @@ classic_configuration = {
     'slime_speed_y': 1,
     'slime_size': 4,
     'slime_attraction': 0.1,
-    'ball_initial_min_speed': 0.2,
-    'ball_initial_max_speed': 0.2,
+    'ball_initial_min_speed': 0.7,
+    'ball_initial_max_speed': 0.7,
     'ball_max_speed': 1.0,
     'ball_attraction': 0.02,
     'obstacle_size': 4,
@@ -42,6 +42,7 @@ class SuperSlimeVolley(ParallelEnv):
             'render_modes': ['rgb_array'],
             'render_fps': 60,
         }
+        self.game_is_terminated: Optional[bool] = None
 
         self.field_width: float = 100
         self.field_height: float = 50
@@ -127,11 +128,18 @@ class SuperSlimeVolley(ParallelEnv):
         seed: int | None = None,
         options: dict | None = None,
     ) -> tuple[dict[AgentID, ObsType], dict[AgentID, dict]]:
+        self.game_is_terminated = False
+
         for slime in self.slimes:
             slime.reset()
 
         for ball in self.balls:
             ball.reset()
+
+        observation_dictionary: dict[AgentID, ObsType] = {}
+        information_dictionary: [AgentID, dict] = {}
+
+        return observation_dictionary, information_dictionary
 
     def step(
         self, actions: dict[AgentID, ActionType]
@@ -152,6 +160,17 @@ class SuperSlimeVolley(ParallelEnv):
 
             for ball in self.balls:
                 ball.move(self.time_step)
+
+        observation_dictionary: dict[AgentID, ObsType] = {}
+        reward_dictionary: dict[AgentID, float] = {}
+        terminated_dictionary: [AgentID, bool] = {}
+        truncated_dictionary: [AgentID, bool] = {}
+        information_dictionary: [AgentID, dict] = {}
+
+        for agent_id in self.possible_agents:
+            terminated_dictionary[agent_id] = self.game_is_terminated
+
+        return observation_dictionary, reward_dictionary, terminated_dictionary, truncated_dictionary, information_dictionary
 
     def render(self):
         if self.render_mode is not None:

@@ -38,21 +38,23 @@ class Slime(Entity):
     def reset(self):
         self.velocity_x = 0
         self.velocity_y = 0
-        self.position_x = random.uniform(self.area_play_x[0] + self.size, self.area_play_x[1] - self.size)
+        # self.position_x = random.uniform(self.area_play_x[0] + self.size, self.area_play_x[1] - self.size)
+        self.position_x = (self.area_play_x[0] + self.area_play_x[1]) / 2
         self.position_y = 0
         self.acceleration_x = 0
         self.acceleration_y = -self.attraction
         self.on_ground = True
 
     def acte(self, action):
-        if self.on_ground:
-            if action[0] == 0:
-                self.velocity_x = 0.0
-            elif action[0] > 0:
-                self.velocity_x = self.speed_x
-            elif action[0] < 0:
-                self.velocity_x = -self.speed_x
+        # if self.on_ground:
+        if action[0] == 0:
+            self.velocity_x = 0.0
+        elif action[0] > 0:
+            self.velocity_x = self.speed_x
+        elif action[0] < 0:
+            self.velocity_x = -self.speed_x
 
+        if self.on_ground:
             if action[1] > 0:
                 self.velocity_y = self.speed_y
                 self.on_ground = False

@@ -47,7 +47,10 @@ class Ball(Entity):
     def reset(self):
         self.position_x = 0
         self.position_y = self.environment.field_height/2 - self.size
-        angle = random.uniform(0, 2 * math.pi)
+        # self.position_y = self.environment.field_height - self.size
+
+        # angle = random.uniform(0, 2 * math.pi)
+        angle = random.uniform(0, 1 * math.pi)
         speed = random.uniform(self.initial_min_speed, self.initial_max_speed)
         self.velocity_x, self.velocity_y = compute_velocity(angle, speed)
         self.acceleration_x = 0
@@ -74,6 +77,7 @@ class Ball(Entity):
         if self.position_y - self.size < self.area_play_y[0]:
             self.position_y = self.area_play_y[0] + self.size
             self.velocity_y = -self.velocity_y
+            self.environment.game_is_terminated = True
 
         if self.position_y + self.size > self.area_play_y[1]:
             self.position_y = self.area_play_y[1] - self.size
