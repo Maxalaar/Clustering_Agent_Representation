@@ -25,9 +25,6 @@ def surrogate_policy_training(
     trajectory_dataset_file_path = trajectory_dataset_path / 'trajectory_dataset.h5'
     display_h5_file_information(trajectory_dataset_file_path)
 
-    if not ray.is_initialized:
-        ray.init()
-
     torch.set_float32_matmul_precision('medium')
 
     if not isinstance(experimentation_configuration.surrogate_policy_training_configuration, list):
@@ -39,7 +36,9 @@ def surrogate_policy_training(
             h5_path=str(trajectory_dataset_file_path),
             dataset_names=['observations', 'action_distribution_inputs'],
             batch_size=surrogate_policy_training_configuration.batch_size,
-            number_workers=surrogate_policy_training_configuration.data_loader_number_workers,
+            num_workers=surrogate_policy_training_configuration.data_loader_number_workers,
+            block_size=surrogate_policy_training_configuration.data_loader_block_size,
+            max_blocks_in_memory=surrogate_policy_training_configuration.data_loader_max_blocks_in_memory,
         )
 
         data_module.setup()
@@ -95,7 +94,7 @@ def surrogate_policy_training(
             trainer.fit(
                 model=surrogate_policy,
                 train_dataloaders=data_module.train_dataloader(),
-                val_dataloaders=data_module.validation_dataloader(),
+                val_dataloaders=data_module.val_dataloader(),
             )
 
 

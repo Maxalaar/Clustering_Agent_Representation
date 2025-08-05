@@ -81,3 +81,7 @@ pong.surrogate_policy_training_configuration.architecture_configuration = {
     'indexes_latent_space_to_clusterize': [12,],
 }
 pong.surrogate_policy_training_configuration.batch_size = 2048
+pong.surrogate_policy_training_configuration.data_loader_number_workers = 4
+pong.surrogate_policy_training_configuration.data_loader_block_size = 2048
+pong.surrogate_policy_training_configuration.data_loader_max_blocks_in_memory = 4
+

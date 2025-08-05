@@ -40,7 +40,6 @@ class BaseSurrogatePolicy(pl.LightningModule):
         self.embeddings_in_clustering_space = []
         self.prediction_loss_function = nn.MSELoss()
 
-        self.current_number_samples = 0
         self.hooks_initialisation_done = False
 
         if self.use_clustering_module:
@@ -100,14 +99,13 @@ class BaseSurrogatePolicy(pl.LightningModule):
         return x.to(self.device)
 
     def training_step(self, batch, batch_idx):
-        self.current_number_samples += batch[0].size(0)
         return self._common_step(batch, batch_idx, 'train')
 
     def validation_step(self, batch, batch_idx):
         return self._common_step(batch, batch_idx, 'validation')
 
     def _common_step(self, batch, batch_idx, step_type):
-        x, y = batch
+        x, y = tuple(batch.values())
 
         if x.dtype != torch.float32:
             x = x.to(dtype=torch.float32)
