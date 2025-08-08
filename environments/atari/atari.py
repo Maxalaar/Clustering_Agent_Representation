@@ -17,7 +17,7 @@ class Atari(gym.Env):
     def __init__(self, environment_configuration: Optional[dict] = None):
         self.metadata = {
             'render_modes': ['rgb_array'],
-            'render_fps': environment_configuration.get('render_fps', 60),
+            'render_fps': environment_configuration.get('render_fps', 60 / environment_configuration.get('frameskip', 1)),
         }
 
         self.render_mode = environment_configuration.get('render_mode', None)

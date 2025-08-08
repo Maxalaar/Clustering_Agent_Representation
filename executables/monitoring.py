@@ -1,52 +1,71 @@
 import os
 import time
 import webbrowser
+import json
+import subprocess
+import sys
 from multiprocessing import Process
 from typing import List
 import requests
+from urllib.parse import quote, urlencode
 
 
 def run_tensorboard():
+    """Run TensorBoard as a subprocess with proper log directory."""
     path = os.getcwd()
-    print(path)
-    os.system('tensorboard --bind_all --logdir ' + str(path) + '/experiments/')
+    print(f"Current working directory: {path}")
+    logdir = os.path.join(path, 'experiments')
+
+    # Start TensorBoard as a subprocess
+    process = subprocess.Popen(
+        ['tensorboard', '--bind_all', '--logdir', logdir],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True
+    )
+
+    # Stream output to console
+    for line in process.stdout:
+        print(line, end='')
+    for line in process.stderr:
+        print(line, end='', file=sys.stderr)
 
 
 def list_to_url(list_monitoring: List[str]) -> str:
-    url = 'http://localhost:6006/?pinnedCards=['
+    """Generate TensorBoard URL with pinned cards using proper encoding."""
+    # Create card objects
+    cards = [{"plugin": "scalars", "tag": tag} for tag in list_monitoring]
 
-    for element in list_monitoring:
-        url += '{"plugin"%3A"scalars"%2C"tag"%3A"'
-        url += element.replace('/', '%2F')
-        url += '"}%2C'
+    # Build URL parameters
+    params = {
+        "pinnedCards": json.dumps(cards, separators=(',', ':')),
+        "darkMode": "true"
+    }
 
-    url = url.rstrip('%2C')  # Remove the last comma
-    url += ']&darkMode=true#timeseries'
-
-    # Encode special characters
-    url = url.replace('[', '%5B').replace(']', '%5D')
-    url = url.replace('{', '%7B').replace('}', '%7D')
-    url = url.replace('"', '%22')
-
-    return url
+    # Encode and construct URL
+    encoded_params = urlencode(params, quote_via=quote, safe="[]{}")
+    return f"http://localhost:6006/?{encoded_params}#timeseries"
 
 
-def wait_for_tensorboard(host: str = 'http://localhost', port: int = 6006, timeout: int = 60):
-    """Waits for TensorBoard to start by checking its availability on the specified host and port."""
+def wait_for_tensorboard(host: str = 'http://localhost', port: int = 6006, timeout: int = 600):
+    """Wait for TensorBoard to start, handling redirects properly."""
     url = f"{host}:{port}"
     start_time = time.time()
+
     while time.time() - start_time < timeout:
         try:
-            response = requests.get(url)
-            if response.status_code == 200:
+            response = requests.get(url, allow_redirects=True, timeout=2)
+            if response.status_code < 400:  # Accept any successful status
                 return True
-        except requests.ConnectionError:
+        except (requests.ConnectionError, requests.Timeout):
             pass
-        time.sleep(0.5)  # Retry every 0.5 seconds
+        time.sleep(0.5)
+
     raise TimeoutError(f"TensorBoard did not start within {timeout} seconds.")
 
 
 if __name__ == "__main__":
+    # Define dashboard configurations
     list_simulation = [
         'ray/tune/perf/cpu_util_percent',
         'ray/tune/perf/gpu_util_percent0',
@@ -63,13 +82,11 @@ if __name__ == "__main__":
         'ray/tune/learners/default_policy/gradients_default_optimizer_global_norm',
         'ray/tune/env_runners/episode_len_mean',
         'ray/tune/num_agent_steps_sampled_lifetime/default_agent',
-        # PPO
         'ray/tune/learners/default_policy/policy_loss',
         'ray/tune/learners/default_policy/vf_loss',
         'ray/tune/learners/default_policy/vf_loss_unclipped',
         'ray/tune/learners/default_policy/mean_kl_loss',
         'ray/tune/learners/default_policy/entropy',
-        # DQN
         'ray/tune/learners/default_policy/td_error_mean',
     ]
 
@@ -77,9 +94,6 @@ if __name__ == "__main__":
         'pytorch_lightning/-total_loss_train_epoch',
         'pytorch_lightning/-action_loss_train_epoch',
         'pytorch_lightning/-clustering_loss_train_epoch',
-        # 'pytorch_lightning/-action_loss_validation',
-        # 'pytorch_lightning/-clustering_loss_validation',
-        # 'pytorch_lightning/-total_loss_validation',
         'pytorch_lightning/-centroid_pairwise_min_epoch',
         'pytorch_lightning/-embedding_centroid_mean_epoch',
         'pytorch_lightning/-min_cluster_ratio_epoch',
@@ -87,25 +101,30 @@ if __name__ == "__main__":
         'pytorch_lightning/-silhouette_score_epoch',
     ]
 
-    list_sparse_autoencoder = [
-        'sparse_autoencoder_training/-total_loss_train_epoch',
-        'sparse_autoencoder_training/-reconstruction_loss_train_epoch',
-        'sparse_autoencoder_training/-sparsity_loss_train_epoch',
-        'sparse_autoencoder_training/-mean_non_zero_train_epoch',
-    ]
-
+    # Start TensorBoard in a separate process
     process = Process(target=run_tensorboard)
+    process.daemon = True  # Terminate with main process
     process.start()
 
     try:
-        # Wait for TensorBoard to be ready
+        print("Waiting for TensorBoard to start...")
         wait_for_tensorboard()
-    except TimeoutError as e:
-        print(e)
-    else:
-        # Open monitoring dashboards
-        webbrowser.open_new('http://127.0.0.1:8265')
-        webbrowser.open(list_to_url(list_simulation))
-        # webbrowser.open(list_to_url(list_sparse_autoencoder))
-        webbrowser.open(list_to_url(list_supervised))
-        webbrowser.open(list_to_url(list_learning))
+
+        # Open dashboards in browser
+        print("Opening monitoring dashboards...")
+        webbrowser.open_new('http://127.0.0.1:8265')  # Ray dashboard
+        webbrowser.open_new_tab(list_to_url(list_simulation))
+        webbrowser.open_new_tab(list_to_url(list_supervised))
+        webbrowser.open_new_tab(list_to_url(list_learning))
+
+        print("Dashboards opened successfully. Press Ctrl+C to exit.")
+        while True:
+            time.sleep(1)  # Keep main process alive
+
+    except (TimeoutError, Exception) as e:
+        print(f"Error: {e}", file=sys.stderr)
+        sys.exit(1)
+
+    except KeyboardInterrupt:
+        print("\nTerminating TensorBoard process...")
+        sys.exit(0)

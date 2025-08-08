@@ -96,6 +96,8 @@ class BaseSurrogatePolicy(pl.LightningModule):
         return self.model(x.to(self.device))
 
     def _preprocess_input(self, x):
+        if x.dtype != torch.float32:
+            x = x.to(dtype=torch.float32)
         return x.to(self.device)
 
     def training_step(self, batch, batch_idx):
@@ -106,9 +108,6 @@ class BaseSurrogatePolicy(pl.LightningModule):
 
     def _common_step(self, batch, batch_idx, step_type):
         x, y = tuple(batch.values())
-
-        if x.dtype != torch.float32:
-            x = x.to(dtype=torch.float32)
 
         y_hat = self(x)
 

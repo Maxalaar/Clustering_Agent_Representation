@@ -13,10 +13,12 @@ from utilities.find_optimal_cluster_number import find_optimal_cluster_number
 
 
 def get_embeddings_from_data_module(number_data, data_module: H5DataModule, surrogate_policy):
-    observations, _ = data_module.load_data(
+    data = data_module.load_data(
         number_datas=number_data,
-        random_indices=True,
+        shuffle=True,
     )
+
+    observations, _ = tuple(data.values())
     with torch.no_grad():
         _ = surrogate_policy.forward(observations)
         embeddings = surrogate_policy.get_embeddings_in_clustering_space()

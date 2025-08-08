@@ -11,17 +11,19 @@ def get_data(
         data_number:int,
         trajectory_dataset_file_path: Path,
         device=torch.device('cpu'),
-        batch_size=1000,
-        number_workers=2,
-        random_indices=True,
+        number_workers=1,
+        shuffle=True,
 ):
     display_h5_file_information(trajectory_dataset_file_path)
     data_module = H5DataModule(
         h5_path=trajectory_dataset_file_path,
         dataset_names=dataset_names,
-        batch_size=batch_size,
-        number_workers=number_workers,
+        batch_size=None,
+        num_workers=number_workers,
+        block_size=data_number,
+        max_blocks_in_memory=1,
     )
     data_module.setup()
-    data = data_module.load_data(number_datas=data_number, device=device, random_indices=random_indices)
-    return data
+    data = data_module.load_data(number_datas=data_number, device=device, shuffle=shuffle)
+    del data_module
+    return tuple(data.values())

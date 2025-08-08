@@ -2,9 +2,9 @@ from abc import ABC, abstractmethod
 import torch
 import torch.nn as nn
 from cuml.metrics.cluster import silhouette_score
+from lightning_repertory.h5_data_module import H5DataModule
 
 from lightning_repertory.architectures.base_surrogate_policy import BaseSurrogatePolicy
-from lightning_repertory.h5_dataset import H5Dataset
 from utilities.get_silhouette_subset import get_silhouette_subset
 import warnings
 
@@ -31,7 +31,7 @@ class BaseClusteringModule(nn.Module, ABC):
         pass
 
     @abstractmethod
-    def on_train_epoch_start(self, current_epoch: int, data_module: H5Dataset, surrogate_policy: BaseSurrogatePolicy):
+    def on_train_epoch_start(self, current_epoch: int, data_module: H5DataModule, surrogate_policy: BaseSurrogatePolicy):
         """Called at the start of each training epoch."""
         pass
 

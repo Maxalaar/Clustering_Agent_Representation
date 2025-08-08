@@ -6,6 +6,7 @@ from torch.nn import LeakyReLU
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
 from lightning_repertory.architectures.cnn_surrogate_policy import CnnSurrogatePolicy
+from lightning_repertory.clustering_modules.deep_embedding_clustering import DeepEmbeddingClustering
 from rllib_repertory.architectures.cnn_ppo import CnnPPO
 
 pong = ExperimentationConfiguration(
@@ -70,7 +71,6 @@ pong.trajectory_dataset_generation_configuration.number_iterations = 100
 pong.trajectory_dataset_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 1000
 
 # Surrogate Policy Training
-pong.surrogate_policy_training_configuration.training_name = 'no_clustering_loss'
 pong.surrogate_policy_training_configuration.architecture_type = CnnSurrogatePolicy
 pong.surrogate_policy_training_configuration.number_surrogate_policies_to_train = 3
 pong.surrogate_policy_training_configuration.maximum_training_epoch_by_policy = 1500
@@ -78,10 +78,38 @@ pong.surrogate_policy_training_configuration.model_checkpoint_time_interval = ti
 pong.surrogate_policy_training_configuration.architecture_configuration = {
     'configuration_cnn': [(16, 4, 2), (32, 4, 2), (64, 4, 2), (128, 4, 2)],
     'configuration_hidden_layers': [256, 128, 64],
-    'indexes_latent_space_to_clusterize': [12,],
+    'indexes_latent_space_to_clusterize': [10,],
 }
 pong.surrogate_policy_training_configuration.batch_size = 2048
+
 pong.surrogate_policy_training_configuration.data_loader_number_workers = 4
 pong.surrogate_policy_training_configuration.data_loader_block_size = 2048
 pong.surrogate_policy_training_configuration.data_loader_max_blocks_in_memory = 4
+pong.surrogate_policy_training_configuration.training_name = 'no_clustering_loss'
 
+pong.surrogate_policy_training_configuration.clustering_module = DeepEmbeddingClustering
+pong.surrogate_policy_training_configuration.clustering_loss_coefficient = 0.1
+pong.surrogate_policy_training_configuration.clustering_module_configuration = {
+    'number_clusters': 4,
+    'number_data_kmeans': 10_000,
+    'epochs_before_activation': 1500,
+    # 'epochs_before_activation': 0,
+    'silhouette_subset_size': 200,
+    # 'reclustering_interval': 50,
+}
+pong.surrogate_policy_training_configuration.maximum_training_epoch_by_policy = 2000
+
+pong.surrogate_policy_training_configuration.data_loader_number_workers = 4
+pong.surrogate_policy_training_configuration.data_loader_block_size = 2048 * 4
+pong.surrogate_policy_training_configuration.data_loader_max_blocks_in_memory = 3
+pong.surrogate_policy_training_configuration.training_name = '4_clusters'
+
+# Surrogate Policy Evaluation
+pong.surrogate_policy_evaluation_configuration.evaluation_duration = 10
+pong.surrogate_policy_evaluation_configuration.number_environment_runners = 1
+pong.surrogate_policy_evaluation_configuration.number_gpus_per_environment_runners = 0.5
+
+# Latent Space Analysis
+pong.latent_space_analysis_configuration.numbers_clusters = [4,]
+pong.latent_space_analysis_configuration.number_data = 5_000
+pong.latent_space_analysis_configuration.number_data_with_rending = 1_000
