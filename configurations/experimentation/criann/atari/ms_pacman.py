@@ -11,9 +11,9 @@ ms_pacman = ExperimentationConfiguration(
 ms_pacman.environment_configuration = {
     'game_name': 'MsPacman-v5',
     'repeat_action_probability': 0.25,
-    'frameskip': 5,
+    'frameskip': 3,
     'resize_observation_shape': (64, 64),
-    'convert_to_grayscale': True,
+    'convert_to_grayscale': False,
     'reward_scale_factor': 0.01,
     'frame_stack_len': 4,
     'normalize_observation': True,

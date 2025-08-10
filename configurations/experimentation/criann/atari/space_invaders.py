@@ -11,7 +11,7 @@ space_invaders = ExperimentationConfiguration(
 space_invaders.environment_configuration = {
     'game_name': 'SpaceInvaders-v5',
     'repeat_action_probability': 0.1,
-    'frameskip': 5,
+    'frameskip': 3,
     'resize_observation_shape': (64, 64),
     'convert_to_grayscale': True,
     'reward_scale_factor': 0.05,
@@ -36,7 +36,7 @@ space_invaders.reinforcement_learning_configuration.number_checkpoint_to_keep = 
 space_invaders.reinforcement_learning_configuration.compress_observations = True
 
 space_invaders.reinforcement_learning_configuration.rollout_fragment_length = 512
-space_invaders.reinforcement_learning_configuration.train_batch_size = 2048 * 4
+space_invaders.reinforcement_learning_configuration.train_batch_size = 2048 * 8
 space_invaders.reinforcement_learning_configuration.minibatch_size = 512
 space_invaders.reinforcement_learning_configuration.lambda_gae = 0.95
 space_invaders.reinforcement_learning_configuration.kullback_leibler_coefficient = 0.5

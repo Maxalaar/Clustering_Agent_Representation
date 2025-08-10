@@ -33,7 +33,7 @@ def surrogate_policy_training(
     for surrogate_policy_training_configuration in experimentation_configuration.surrogate_policy_training_configuration:
         surrogate_policy_training_configuration: SurrogatePolicyTrainingConfiguration
         data_module = H5DataModule(
-            h5_path=str(trajectory_dataset_file_path),
+            h5_path=trajectory_dataset_file_path,
             dataset_names=['observations', 'action_distribution_inputs'],
             batch_size=surrogate_policy_training_configuration.batch_size,
             num_workers=surrogate_policy_training_configuration.data_loader_number_workers,

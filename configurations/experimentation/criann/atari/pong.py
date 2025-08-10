@@ -11,7 +11,7 @@ pong = ExperimentationConfiguration(
 pong.environment_configuration = {
     'game_name': 'Pong-v5',
     'repeat_action_probability': 0.25,
-    'frameskip': 5,
+    'frameskip': 3,
     'resize_observation_shape': (64, 64),
     'convert_to_grayscale': True,
     'reward_scale_factor': 0.05,
@@ -36,7 +36,7 @@ pong.reinforcement_learning_configuration.number_checkpoint_to_keep = 1
 pong.reinforcement_learning_configuration.compress_observations = True
 
 pong.reinforcement_learning_configuration.rollout_fragment_length = 512
-pong.reinforcement_learning_configuration.train_batch_size = 2048 * 4
+pong.reinforcement_learning_configuration.train_batch_size = 2048 * 8
 pong.reinforcement_learning_configuration.minibatch_size = 512
 pong.reinforcement_learning_configuration.lambda_gae = 0.95
 pong.reinforcement_learning_configuration.kullback_leibler_coefficient = 0.5
