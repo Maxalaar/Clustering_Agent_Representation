@@ -67,6 +67,9 @@ pong_survivor_two_balls.trajectory_dataset_with_rending_generation_configuration
 # pong_survivor_two_balls.surrogate_policy_training_configuration.maximum_training_epoch_by_policy = 1500
 # pong_survivor_two_balls.surrogate_policy_training_configuration.training_name = '3_clusters_middle'
 
+# --surrogate_policy_checkpoint_path
+# experiments/pong_survivor_two_balls/surrogate_policy/jsp_no_loss
+
 # Surrogate Policy Training (r&d)
 pong_survivor_two_balls.surrogate_policy_training_configuration.training_name = 'no_clustering_loss'
 pong_survivor_two_balls.surrogate_policy_training_configuration.number_surrogate_policies_to_train = 3
@@ -79,16 +82,26 @@ pong_survivor_two_balls.surrogate_policy_training_configuration.architecture_con
 pong_survivor_two_balls.surrogate_policy_training_configuration.batch_size = 2048
 
 pong_survivor_two_balls.surrogate_policy_training_configuration.clustering_module = DeepEmbeddingClustering
-pong_survivor_two_balls.surrogate_policy_training_configuration.clustering_loss_coefficient = 0.01
+pong_survivor_two_balls.surrogate_policy_training_configuration.clustering_loss_coefficient = 1.0
 pong_survivor_two_balls.surrogate_policy_training_configuration.clustering_module_configuration = {
     'number_clusters': 4,
     'number_data_kmeans': 1_000_000,
     'epochs_before_activation': 0,
     'silhouette_subset_size': 200,
-    'reclustering_interval': 50
+    'reclustering_interval': 1,
 }
-pong_survivor_two_balls.surrogate_policy_training_configuration.maximum_training_epoch_by_policy = 400
-pong_survivor_two_balls.surrogate_policy_training_configuration.training_name = 'r_and_d'
+pong_survivor_two_balls.surrogate_policy_training_configuration.architecture_configuration = {
+    'configuration_hidden_layers': [32, 4, 32],
+    'indexes_latent_space_to_clusterize': [3],
+}
+pong_survivor_two_balls.surrogate_policy_training_configuration.maximum_training_epoch_by_policy = 200
+# pong_survivor_two_balls.surrogate_policy_training_configuration.model_checkpoint_time_interval = timedelta(minutes=1)
+pong_survivor_two_balls.surrogate_policy_training_configuration.evaluation_every_n_epoch = 50
+pong_survivor_two_balls.surrogate_policy_training_configuration.data_loader_number_workers = 4
+pong_survivor_two_balls.surrogate_policy_training_configuration.data_loader_block_size = 2048 * 4
+pong_survivor_two_balls.surrogate_policy_training_configuration.data_loader_max_blocks_in_memory = 3
+
+pong_survivor_two_balls.surrogate_policy_training_configuration.training_name = 'jsp_v30'
 
 # Surrogate Policy Evaluation
 pong_survivor_two_balls.surrogate_policy_evaluation_configuration.evaluation_duration = 100

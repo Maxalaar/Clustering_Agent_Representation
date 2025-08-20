@@ -87,22 +87,27 @@ pong.surrogate_policy_training_configuration.data_loader_block_size = 2048
 pong.surrogate_policy_training_configuration.data_loader_max_blocks_in_memory = 4
 pong.surrogate_policy_training_configuration.training_name = 'no_clustering_loss'
 
+pong.surrogate_policy_training_configuration.architecture_configuration = {
+    'configuration_cnn': [(16, 4, 2), (32, 4, 2), (64, 4, 2), (128, 4, 2)],
+    'configuration_hidden_layers': [10,],
+    'indexes_latent_space_to_clusterize': [10,],
+}
 pong.surrogate_policy_training_configuration.clustering_module = DeepEmbeddingClustering
 pong.surrogate_policy_training_configuration.clustering_loss_coefficient = 0.1
 pong.surrogate_policy_training_configuration.clustering_module_configuration = {
-    'number_clusters': 4,
+    'number_clusters': 10,
     'number_data_kmeans': 10_000,
-    'epochs_before_activation': 1500,
+    'epochs_before_activation': 500,
     # 'epochs_before_activation': 0,
     'silhouette_subset_size': 200,
-    # 'reclustering_interval': 50,
+    # 'reclustering_interval': 0,
 }
-pong.surrogate_policy_training_configuration.maximum_training_epoch_by_policy = 2000
+pong.surrogate_policy_training_configuration.maximum_training_epoch_by_policy = 1000
 
 pong.surrogate_policy_training_configuration.data_loader_number_workers = 4
 pong.surrogate_policy_training_configuration.data_loader_block_size = 2048 * 4
 pong.surrogate_policy_training_configuration.data_loader_max_blocks_in_memory = 3
-pong.surrogate_policy_training_configuration.training_name = '4_clusters'
+pong.surrogate_policy_training_configuration.training_name = 'smale_4_clusters_v1'
 
 # Surrogate Policy Evaluation
 pong.surrogate_policy_evaluation_configuration.evaluation_duration = 10
