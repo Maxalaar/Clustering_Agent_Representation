@@ -23,10 +23,11 @@ def trajectory_dataset_generation(experimentation_configuration: Experimentation
 
     register_environments()
 
+    local_path = reinforcement_learning_path.relative_to(experimentation_configuration.reinforcement_learning_storage_path)
     if save_rendering:
-        path_file: Path = experimentation_configuration.dataset_path / reinforcement_learning_path.name / experimentation_configuration.trajectory_dataset_with_rending_generation_configuration.file_name
+        path_file: Path = experimentation_configuration.dataset_path / local_path / experimentation_configuration.trajectory_dataset_with_rending_generation_configuration.file_name
     else:
-        path_file: Path = experimentation_configuration.dataset_path / reinforcement_learning_path.name / experimentation_configuration.trajectory_dataset_generation_configuration.file_name
+        path_file: Path = experimentation_configuration.dataset_path / local_path / experimentation_configuration.trajectory_dataset_generation_configuration.file_name
 
     def create_save_trajectory_callback():
         return SaveTrajectoryCallback(
