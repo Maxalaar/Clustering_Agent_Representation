@@ -119,6 +119,8 @@ class BaseSurrogatePolicy(pl.LightningModule):
             embeddings_in_clustering_space = self.get_embeddings_in_clustering_space()
             clustering_loss = self.clustering_module(
                 embeddings=embeddings_in_clustering_space,
+                data_module=self.data_module,
+                surrogate_policy=self,
             )
 
         total_loss = self.action_loss_coefficient * action_loss + self.clustering_loss_coefficient * clustering_loss

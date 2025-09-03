@@ -38,7 +38,7 @@ class DeepEmbeddingClustering(BaseClusteringModule):
         soft_weight_reinitialisation_force: Optional[float] = None,
         number_data_kmeans: int = 100_000,
         epochs_before_activation: int = 100,
-        reclustering_interval: int = None,
+        number_iterations_before_reclustering: int = None,
         clustering_configuration: dict = {},
         alpha: float = 1.0,
         target_distribution_power: int = 2,
@@ -56,7 +56,8 @@ class DeepEmbeddingClustering(BaseClusteringModule):
         self.number_data_kmeans = number_data_kmeans
         self.epochs_before_activation = epochs_before_activation
         self.active = False
-        self.reclustering_interval = reclustering_interval
+        self.number_iterations_before_reclustering = number_iterations_before_reclustering
+        self.current_iteration: int = 0
         self.clustering_configuration = clustering_configuration
 
         if number_clusters == 'auto':
@@ -71,7 +72,14 @@ class DeepEmbeddingClustering(BaseClusteringModule):
         initial_centers = nn.Parameter(torch.full((self.number_clusters, embeddings_shape[1]), float('nan')), requires_grad=True)
         self.deep_embedding_clustering_module = _DEC_Module(init_centers=initial_centers, alpha=self.alpha)
 
-    def forward(self, embeddings: torch.Tensor) -> torch.Tensor:
+    def forward(self, embeddings: torch.Tensor, data_module: H5DataModule, surrogate_policy: BaseSurrogatePolicy) -> torch.Tensor:
+        self.current_iteration += 1
+        if self.number_iterations_before_reclustering is not None and self.current_iteration >= self.number_iterations_before_reclustering:
+            self.current_iteration = 0
+            self.set_centroid(data_module, surrogate_policy)
+            print()
+            print('New centroids set.')
+
         if self.active:
             loss = self.deep_embedding_clustering_module.dec_loss(embeddings)
             self.log_clustering_statistics(embeddings.detach(), self.deep_embedding_clustering_module.centers.detach())
@@ -89,18 +97,6 @@ class DeepEmbeddingClustering(BaseClusteringModule):
                 self.set_centroid(data_module, surrogate_policy)
                 self.active = True
                 self.starting_epoch = current_epoch
-
-            elif self.reclustering_interval is not None and (current_epoch - self.starting_epoch) % self.reclustering_interval == 0:
-                print()
-                if self.soft_weight_reinitialisation_force is not None:
-                    convex_soft_weight_reinitialisation(
-                        module=surrogate_policy,
-                        alpha=self.soft_weight_reinitialisation_force,
-                    )
-                    print('Convex soft weight reinitialisation.')
-
-                self.set_centroid(data_module, surrogate_policy)
-                print('New centroids set.')
 
     def set_centroid(self, data_module: H5DataModule, surrogate_policy):
         kmeans = KMeans(
