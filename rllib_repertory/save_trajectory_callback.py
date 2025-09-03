@@ -74,11 +74,20 @@ class SaveTrajectoryCallback(DefaultCallbacks):
         with lock:
             with h5py.File(self.h5_file_path, "a") as h5_file:
                 for key, array in data_dictionary.items():
-                    # if array.shape[0] > 0:
+                    # Skip empty arrays to avoid broadcasting errors
+                    if array.size == 0:
+                        continue
+
                     if key in h5_file:
+                        # Ensure shapes are compatible (same number of columns)
+                        if h5_file[key].shape[1:] != array.shape[1:]:
+                            raise ValueError(f"Shape mismatch for key '{key}': "
+                                             f"existing {h5_file[key].shape[1:]}, new {array.shape[1:]}")
+                        # Resize and append
                         h5_file[key].resize((h5_file[key].shape[0] + array.shape[0]), axis=0)
                         h5_file[key][-array.shape[0]:] = array
                     else:
+                        # Create new dataset
                         h5_file.create_dataset(
                             key,
                             data=array,
