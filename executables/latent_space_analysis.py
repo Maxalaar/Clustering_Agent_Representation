@@ -15,6 +15,8 @@ from lightning_repertory.architectures.base_surrogate_policy import BaseSurrogat
 from utilities.get_configuration_class import get_configuration_class
 from utilities.latent_space_analysis.compare_clustering_between_surrogate_policies import \
     compare_clustering_between_surrogate_policies
+from utilities.latent_space_analysis.comparison_clustering_observation_space_latent_space import \
+    comparison_clustering_observation_space_latent_space
 from utilities.latent_space_analysis.create_latent_space_analysis_directories import \
     create_latent_space_analysis_directories
 from utilities.latent_space_analysis.distribute_actions_by_cluster import distribution_actions_by_cluster
@@ -75,6 +77,8 @@ def latent_space_analysis(
         surrogate_policies_cluster_labels = []
         observations_cluster_accuracies = []
         silhouette_scores = []
+        list_rank_index_latent_observation_space = []
+        list_adjusted_rank_index_latent_observation_space = []
 
         for latent_space_analysis_storage_path, surrogate_policy_checkpoint_path in zip(latent_space_analysis_storage_paths, surrogate_policy_checkpoint_paths):
             surrogate_policy: BaseSurrogatePolicy = load_surrogate_policy(surrogate_policy_checkpoint_path)
@@ -87,12 +91,14 @@ def latent_space_analysis(
                 observations=observations,
                 use_no_grade=True,
                 device=device,
+                indexes_latent_space_to_clusterize=experimentation_configuration.latent_space_analysis_configuration.indexes_latent_space_to_clusterize,
             )
 
             embeddings_with_rending = surrogate_policy.projection_clustering_space(
                 observations=observations_with_rending,
                 use_no_grade=True,
                 device=device,
+                indexes_latent_space_to_clusterize=experimentation_configuration.latent_space_analysis_configuration.indexes_latent_space_to_clusterize,
             )
 
             cluster_labels, clustering_function = clustering_in_latent_space(
@@ -109,12 +115,14 @@ def latent_space_analysis(
             )
             surrogate_policies_cluster_labels.append(cluster_labels)
 
-            latent_space_projection_2d(
-                embeddings=embeddings,
-                cluster_labels=cluster_labels,
-                save_path=latent_space_analysis_storage_path,
-                number_data=experimentation_configuration.latent_space_analysis_configuration.number_data_projection_2d,
+            rank_index_latent_observation_space, adjusted_rank_index_latent_observation_space = comparison_clustering_observation_space_latent_space(
+                cluster_labels_latent_space=cluster_labels,
+                observations=observations,
+                number_clusters=number_clusters,
             )
+
+            list_rank_index_latent_observation_space.append(rank_index_latent_observation_space)
+            list_adjusted_rank_index_latent_observation_space.append(adjusted_rank_index_latent_observation_space)
 
             # observations_cluster_accuracies.append(
             #     train_observations_clusters_decision_tree(
@@ -144,12 +152,19 @@ def latent_space_analysis(
             #     tree_max_depth_observations_to_actions=experimentation_configuration.latent_space_analysis_configuration.tree_max_depth_observations_to_actions,
             # )
 
-            representation_clusters(
-                embeddings=embeddings_with_rending,
-                renderings=renderings,
-                save_path=latent_space_analysis_storage_path,
-                clustering_function=clustering_function,
-            )
+            # representation_clusters(
+            #     embeddings=embeddings_with_rending,
+            #     renderings=renderings,
+            #     save_path=latent_space_analysis_storage_path,
+            #     clustering_function=clustering_function,
+            # )
+
+            # latent_space_projection_2d(
+            #     embeddings=embeddings,
+            #     cluster_labels=cluster_labels,
+            #     save_path=latent_space_analysis_storage_path,
+            #     number_data=experimentation_configuration.latent_space_analysis_configuration.number_data_projection_2d,
+            # )
 
             del surrogate_policy
 
@@ -168,6 +183,13 @@ def latent_space_analysis(
         information['silhouette_scores'] = {
             'silhouette_scores_mean': np.array(silhouette_scores).mean(),
             'silhouette_scores_standard_deviation': np.array(silhouette_scores).std()
+        }
+
+        information['rank_index_latent_observation_space'] = {
+            'list_rank_index_latent_observation_space': np.array(list_rank_index_latent_observation_space).mean(),
+            'list_rank_index_latent_observation_space_standard_deviation': np.array(list_rank_index_latent_observation_space).std(),
+            'list_adjusted_rank_index_latent_observation_space': np.array(list_adjusted_rank_index_latent_observation_space).mean(),
+            'list_adjusted_rank_index_latent_observation_space_standard_deviation': np.array(list_adjusted_rank_index_latent_observation_space).std()
         }
 
         for key, value in information.items():

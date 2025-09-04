@@ -135,7 +135,17 @@ class BaseSurrogatePolicy(pl.LightningModule):
         optimizer = Adam(self.parameters(), lr=self.learning_rate)
         return optimizer
 
-    def projection_clustering_space(self, observations, use_no_grade, device = None):
+    def projection_clustering_space(
+        self,
+        observations,
+        use_no_grade,
+        device = None,
+        indexes_latent_space_to_clusterize: Optional[List[int]] = None,
+    ):
+        if indexes_latent_space_to_clusterize is not None:
+            self.indexes_latent_space_to_clusterize = indexes_latent_space_to_clusterize
+            self._hooks_initialisation()
+
         if not self.hooks_initialisation_done:
             self._hooks_initialisation()
 

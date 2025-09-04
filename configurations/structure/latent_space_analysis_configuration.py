@@ -7,6 +7,7 @@ class LatentSpaceAnalysisConfiguration:
         self.number_data_with_rending: int = 5_000
         self.number_points_for_silhouette_score: int = 10_000
         self.number_data_projection_2d: int = 10_000
+        self.indexes_latent_space_to_clusterize: Optional[List[int]] = None
 
         self.tree_max_depth_observations_to_all_clusters: int = 3
         self.tree_max_depth_observations_to_cluster = 2
