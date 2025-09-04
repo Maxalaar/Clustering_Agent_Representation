@@ -27,8 +27,8 @@ class SurrogatePolicyTrainingConfiguration:
         self.data_loader_number_workers: int = 2
         self.data_loader_block_size: int = 1024
         self.data_loader_max_blocks_in_memory: int = 4
-        self.model_checkpoint_time_interval = timedelta(minutes=10)
-        self.evaluation_every_n_epoch = 10
+        self.model_checkpoint_time_interval: timedelta = timedelta(minutes=10)
+        self.evaluation_every_n_epoch: int = 10
 
         self.number_surrogate_policies_to_train = 1
         self.maximum_training_epoch_by_policy: Optional[int] = None

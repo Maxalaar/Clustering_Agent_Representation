@@ -47,6 +47,7 @@ def evaluation_surrogate_policy(
     algorithm_configuration.evaluation(
         evaluation_num_env_runners=experimentation_configuration.surrogate_policy_evaluation_configuration.number_environment_runners,
         evaluation_duration=experimentation_configuration.surrogate_policy_evaluation_configuration.evaluation_duration,
+        evaluation_duration_unit='episodes',
         evaluation_sample_timeout_s=np.inf,
     )
 
@@ -71,28 +72,59 @@ def evaluation_surrogate_policy(
         del algorithm
         surrogate_policy_return_means.append(surrogate_policy_evaluation_information['env_runners']['episode_return_mean'])
 
-    surrogate_policies_ratio_means = np.array(surrogate_policy_return_means) / original_policy_return_mean
     surrogate_policies_reward_mean = np.array(surrogate_policy_return_means).mean()
-    surrogate_policies_ratio_mean = surrogate_policies_ratio_means.mean()
+    surrogate_policies_ratio_mean = surrogate_policies_reward_mean / original_policy_return_mean
+    surrogate_policies_ratio_means = np.array(surrogate_policy_return_means) / original_policy_return_mean
     surrogate_policies_standard_deviation = surrogate_policies_ratio_means.std()
 
-    print('Number of episode : ' + str(experimentation_configuration.surrogate_policy_evaluation_configuration.evaluation_duration))
-    print('Original policies reward mean : ' + str(original_policy_return_mean))
-    print('Surrogate policies reward mean : ' + str(surrogate_policies_reward_mean))
-    print('Surrogate policies reward means : ' + str(surrogate_policy_return_means))
-    print('Surrogate policies ratio means : ' + str(surrogate_policies_ratio_means))
-    print('Surrogate policies ratio mean : ' + str(surrogate_policies_ratio_mean))
-    print('Surrogate policies standard deviation : ' + str(surrogate_policies_standard_deviation))
+    def print_and_store_info(title, value, info_dict, key):
+        print(f"{title}: {value}")
+        info_dict[key] = value
 
-    information = {
-        'number_episode': experimentation_configuration.surrogate_policy_evaluation_configuration.evaluation_duration,
-        'original_policies_return_mean': original_policy_return_mean,
-        'surrogate_policies_return_mean': surrogate_policies_reward_mean,
-        'surrogate_policies_return_means': surrogate_policy_return_means,
-        'surrogate_policies_ratio_means': surrogate_policies_ratio_means.tolist(),
-        'surrogate_policies_ratio_mean': surrogate_policies_ratio_mean,
-        'surrogate_policies_standard_deviation': surrogate_policies_standard_deviation,
-    }
+    information = {}
+
+    print_and_store_info(
+        'Surrogate policies ratio mean',
+        surrogate_policies_ratio_mean,
+        information,
+        'surrogate_policies_ratio_mean'
+    )
+    print_and_store_info(
+        'Number of episode',
+        experimentation_configuration.surrogate_policy_evaluation_configuration.evaluation_duration,
+        information,
+        'number_episode'
+    )
+    print_and_store_info(
+        'Original policies reward mean',
+        original_policy_return_mean,
+        information,
+        'original_policies_return_mean'
+    )
+    print_and_store_info(
+        'Surrogate policies reward mean',
+        surrogate_policies_reward_mean,
+        information,
+        'surrogate_policies_return_mean'
+    )
+    print_and_store_info(
+        'Surrogate policies reward means',
+        surrogate_policy_return_means,
+        information,
+        'surrogate_policies_return_means'
+    )
+    print_and_store_info(
+        'Surrogate policies ratio means',
+        surrogate_policies_ratio_means.tolist(),
+        information,
+        'surrogate_policies_ratio_means'
+    )
+    print_and_store_info(
+        'Surrogate policies standard deviation',
+        surrogate_policies_standard_deviation,
+        information,
+        'surrogate_policies_standard_deviation'
+    )
 
     save_dictionary_to_file(
         dictionary=information,
