@@ -22,6 +22,7 @@ pong.environment_configuration = {
 
 pong.ray_local_mode = False
 
+# Reinforcement Learning
 pong.reinforcement_learning_configuration.training_name = 'base'
 pong.reinforcement_learning_configuration.flatten_observations = False
 pong.reinforcement_learning_configuration.evaluation_duration = 10
@@ -57,3 +58,6 @@ pong.reinforcement_learning_configuration.architecture_configuration = {
     'use_layer_normalization_cnn': True,
     'use_share_cnn': True,
 }
+
+# Video Episodes
+pong.video_episodes_generation_configuration.number_environment_runners = 4

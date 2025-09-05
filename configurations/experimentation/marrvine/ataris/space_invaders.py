@@ -31,6 +31,7 @@ from ray.rllib.algorithms.ppo.torch.ppo_torch_rl_module import (
     PPOTorchRLModule
 )
 
+# Reinforcement Learning
 space_invaders.reinforcement_learning_configuration.training_name = 'base'
 space_invaders.reinforcement_learning_configuration.flatten_observations = False
 space_invaders.reinforcement_learning_configuration.evaluation_duration = 10
@@ -75,6 +76,9 @@ space_invaders.reinforcement_learning_configuration.architecture_configuration =
 #     vf_share_layers=True,
 # )
 
+# Video Episodes
+space_invaders.video_episodes_generation_configuration.number_environment_runners = 4
+
 # Trajectory Dataset Generation
 space_invaders.trajectory_dataset_generation_configuration.number_environment_runners = 8
 space_invaders.trajectory_dataset_generation_configuration.number_iterations = 50
@@ -98,7 +102,7 @@ space_invaders.surrogate_policy_training_configuration.architecture_configuratio
     'indexes_latent_space_to_clusterize': [10,],
 }
 
-space_invaders.surrogate_policy_training_configuration.data_loader_number_workers = 4
-space_invaders.surrogate_policy_training_configuration.data_loader_block_size = 2048 * 10
-space_invaders.surrogate_policy_training_configuration.data_loader_max_blocks_in_memory = 4
+space_invaders.surrogate_policy_training_configuration.data_loader_number_workers = 8
+space_invaders.surrogate_policy_training_configuration.data_loader_block_size = 2048 * 50
+space_invaders.surrogate_policy_training_configuration.data_loader_max_blocks_in_memory = 16
 
