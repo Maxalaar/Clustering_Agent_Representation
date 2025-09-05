@@ -65,6 +65,11 @@ class BaseSurrogatePolicy(pl.LightningModule):
         pass
 
     def _hooks_initialisation(self):
+        if hasattr(self, "hook_handles"):
+            for handle in self.hook_handles:
+                handle.remove()
+        self.hook_handles = []
+
         self.hook_count = 0
         if self.indexes_latent_space_to_clusterize is not None:
             print('\nSurrogate policy Architecture:')
@@ -76,7 +81,8 @@ class BaseSurrogatePolicy(pl.LightningModule):
 
             children = list(self.model.children())
             for child in children:
-                child.register_forward_hook(self._hook_fn)
+                handle = child.register_forward_hook(self._hook_fn)
+                self.hook_handles.append(handle)
 
             self.hooks_initialisation_done = True
 
