@@ -32,8 +32,8 @@ if __name__ == '__main__':
         'pip install einops',
         'pip install pytorch-metric-learning',
         'pip install clustpy[full]',
-        'pip install wandb'
-        'pip install vizdoom'
+        'pip install wandb',
+        'pip install vizdoom',
         # 'pip install minihack',
 
         # 'conda install -c conda-forge pyopengl',
