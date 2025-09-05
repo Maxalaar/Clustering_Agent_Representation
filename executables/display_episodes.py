@@ -57,7 +57,7 @@ def display_episodes_with_human_rendering(
         evaluation_duration=1000,
         evaluation_parallel_to_training=False,
         evaluation_duration_unit='episodes',
-        evaluation_sample_timeout_s=60*10,
+        evaluation_sample_timeout_s=60*60,
         evaluation_config=AlgorithmConfig.overrides(explore=False),
     )
 
