@@ -1,9 +1,9 @@
 from datetime import timedelta
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
-from configurations.structure.surrogate_policy_training_configuration import SurrogatePolicyTrainingConfiguration
 from environments.pong_survivor.configurations import classic_two_balls
 from lightning_repertory.clustering_modules.deep_embedding_clustering import DeepEmbeddingClustering
+from rllib_repertory.architectures.dense_ppo import DensePPO
 
 pong_survivor_two_balls = ExperimentationConfiguration(
     experimentation_name='pong_survivor_two_balls',
@@ -14,60 +14,56 @@ pong_survivor_two_balls.environment_configuration = classic_two_balls
 # Ray
 pong_survivor_two_balls.ray_local_mode = False
 
+# Reinforcement Learning
+pong_survivor_two_balls.reinforcement_learning_configuration.training_name = 'base'
+pong_survivor_two_balls.reinforcement_learning_configuration.flatten_observations = True
+pong_survivor_two_balls.reinforcement_learning_configuration.architecture = DensePPO
+pong_survivor_two_balls.reinforcement_learning_configuration.number_environment_runners = 4
+pong_survivor_two_balls.reinforcement_learning_configuration.number_environment_per_environment_runners = 1
+pong_survivor_two_balls.reinforcement_learning_configuration.number_gpus_per_learner = 1
+pong_survivor_two_balls.reinforcement_learning_configuration.train_batch_size = 2048 * 10
+pong_survivor_two_balls.reinforcement_learning_configuration.minibatch_size = 2048
+pong_survivor_two_balls.reinforcement_learning_configuration.batch_mode = 'complete_episodes'
+pong_survivor_two_balls.reinforcement_learning_configuration.clip_policy_parameter = 0.1
+
+# Trajectory Dataset Generation
+pong_survivor_two_balls.trajectory_dataset_generation_configuration.number_environment_runners = 4
+pong_survivor_two_balls.trajectory_dataset_generation_configuration.number_iterations = 2000
+pong_survivor_two_balls.trajectory_dataset_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 1000
+
+# Rendering Trajectory Dataset Generation
+pong_survivor_two_balls.trajectory_dataset_with_rending_generation_configuration.image_compression_configuration = {
+    'new_width': 200,
+    'new_height': 200,
+    'grayscale': False,
+}
+pong_survivor_two_balls.trajectory_dataset_with_rending_generation_configuration.number_environment_runners = 2
+pong_survivor_two_balls.trajectory_dataset_with_rending_generation_configuration.number_iterations = 50
+pong_survivor_two_balls.trajectory_dataset_with_rending_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 1000
+
 # Surrogate Policy Training
-surrogate_policy_training_configurations = []
-for number_clusters in [6]: # [2, 3, 4, 5, 6]
-    surrogate_policy_training_configuration = SurrogatePolicyTrainingConfiguration()
-
-    surrogate_policy_training_configuration.number_surrogate_policies_to_train = 3
-
-    # surrogate_policy_training_configuration.maximum_training_time_by_policy = timedelta(minutes=30)
-    # surrogate_policy_training_configuration.maximum_training_epoch_by_policy = 400
-    # surrogate_policy_training_configuration.maximum_training_epoch_by_policy = 500
-    surrogate_policy_training_configuration.maximum_training_epoch_by_policy = 1500
-
-    surrogate_policy_training_configuration.model_checkpoint_time_interval = timedelta(minutes=2)
-    # surrogate_policy_training_configuration.architecture_configuration = {
-    #     'configuration_hidden_layers': [128, 128],
-    #     'indexes_latent_space_to_clusterize': [1, 3],
-    #     # 'configuration_layer_normalizations': [True, True],
-    #     # 'dropout': 0.05,
-    # }
-    surrogate_policy_training_configuration.architecture_configuration = {
-        'configuration_hidden_layers': [128, 128, 128],
-        'indexes_latent_space_to_clusterize': [1, 3, 5],
-        # 'dropout': 0.2,
-    }
-    surrogate_policy_training_configuration.batch_size = 2048
-
-    surrogate_policy_training_configuration.clustering_module = DeepEmbeddingClustering
-    surrogate_policy_training_configuration.clustering_loss_coefficient = 0.2
-    surrogate_policy_training_configuration.clustering_module_configuration = {
-        'number_clusters': number_clusters,
-        # 'number_clusters': 'auto',
-        'number_data_kmeans': 1_000_000,
-        'epochs_before_activation': 1000,
-        # 'reclustering_interval': 100,
-        'silhouette_subset_size': 200,
-    }
-
-    # surrogate_policy_training_configuration.training_name = 'deep_embedding_clustering_v1/' + str(number_clusters) + '_clusters'
-    surrogate_policy_training_configuration.training_name = 'deep_embedding_clustering_try_to_solve_6_v1/'
-
-    surrogate_policy_training_configurations.append(surrogate_policy_training_configuration)
-
-pong_survivor_two_balls.surrogate_policy_training_configuration = surrogate_policy_training_configurations
+pong_survivor_two_balls.surrogate_policy_training_configuration.training_name = 'base'
+pong_survivor_two_balls.surrogate_policy_training_configuration.batch_size = 2048
+pong_survivor_two_balls.surrogate_policy_training_configuration.number_surrogate_policies_to_train = 5
+pong_survivor_two_balls.surrogate_policy_training_configuration.maximum_training_epoch_by_policy = 500
+pong_survivor_two_balls.surrogate_policy_training_configuration.evaluation_every_n_epoch = 50
+pong_survivor_two_balls.surrogate_policy_training_configuration.model_checkpoint_time_interval = timedelta(minutes=5)
+pong_survivor_two_balls.surrogate_policy_training_configuration.architecture_configuration = {
+    'configuration_hidden_layers': [32, 64, 32],
+    'indexes_latent_space_to_clusterize': [3,],
+}
+pong_survivor_two_balls.surrogate_policy_training_configuration.data_loader_number_workers = 2
+pong_survivor_two_balls.surrogate_policy_training_configuration.data_loader_block_size = 2048 * 200
+pong_survivor_two_balls.surrogate_policy_training_configuration.data_loader_max_blocks_in_memory = 4
 
 # Surrogate Policy Evaluation
-pong_survivor_two_balls.surrogate_policy_evaluation_configuration.evaluation_duration = 100
-pong_survivor_two_balls.surrogate_policy_evaluation_configuration.number_environment_runners = 10
+pong_survivor_two_balls.surrogate_policy_evaluation_configuration.evaluation_duration = 200
+pong_survivor_two_balls.surrogate_policy_evaluation_configuration.number_environment_runners = 1
 pong_survivor_two_balls.surrogate_policy_evaluation_configuration.number_gpus_per_environment_runners = 0.1
 
 # Latent Space Analysis
-pong_survivor_two_balls.latent_space_analysis_configuration.number_data = 100_000
-pong_survivor_two_balls.latent_space_analysis_configuration.number_points_for_silhouette_score = 5_000
-
-# pong_survivor_two_balls.latent_space_analysis_configuration.numbers_clusters = [2, 3, 4, 5, 6, 7, 8, 9, 10]
-pong_survivor_two_balls.latent_space_analysis_configuration.numbers_clusters = ['*',]
-pong_survivor_two_balls.latent_space_analysis_configuration.tree_max_depth_observations_to_cluster = 3
-# pong_survivor_two_balls.latent_space_analysis_configuration.numbers_clusters = [4,]
+max_numbers_clusters = 10
+pong_survivor_two_balls.latent_space_analysis_configuration.numbers_clusters = list(range(2, max_numbers_clusters+1))
+pong_survivor_two_balls.latent_space_analysis_configuration.number_data_with_rending = 10_000
+pong_survivor_two_balls.latent_space_analysis_configuration.indexes_latent_space_to_clusterize = [5,]
+pong_survivor_two_balls.latent_space_analysis_configuration.clustering_arguments = {'n_init': 10}

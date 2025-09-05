@@ -1,105 +1,66 @@
 from datetime import timedelta
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
-from configurations.structure.surrogate_policy_training_configuration import SurrogatePolicyTrainingConfiguration
-from legacy.clustering_loss.soft_assignment_clustering import SoftAssignmentClustering
+from rllib_repertory.architectures.dense_ppo import DensePPO
 
-multi_flappy_bird = ExperimentationConfiguration(
-    experimentation_name='multi/flappy_bird',
+flappy_bird = ExperimentationConfiguration(
+    experimentation_name='flappy_bird',
     environment_name='FlappyBirdRllib',
 )
 
 # Ray
-multi_flappy_bird.ray_local_mode = False
+flappy_bird.ray_local_mode = False
+
+# Reinforcement Learning
+flappy_bird.reinforcement_learning_configuration.training_name = 'base'
+flappy_bird.reinforcement_learning_configuration.flatten_observations = True
+flappy_bird.reinforcement_learning_configuration.architecture = DensePPO
+flappy_bird.reinforcement_learning_configuration.number_environment_runners = 4
+flappy_bird.reinforcement_learning_configuration.number_environment_per_environment_runners = 1
+flappy_bird.reinforcement_learning_configuration.number_gpus_per_learner = 1
+flappy_bird.reinforcement_learning_configuration.train_batch_size = 2048 * 10
+flappy_bird.reinforcement_learning_configuration.minibatch_size = 2048
+flappy_bird.reinforcement_learning_configuration.batch_mode = 'complete_episodes'
+flappy_bird.reinforcement_learning_configuration.clip_policy_parameter = 0.1
+
+# Trajectory Dataset Generation
+flappy_bird.trajectory_dataset_generation_configuration.number_environment_runners = 4
+flappy_bird.trajectory_dataset_generation_configuration.number_iterations = 2000
+flappy_bird.trajectory_dataset_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 1000
+
+# Rendering Trajectory Dataset Generation
+flappy_bird.trajectory_dataset_with_rending_generation_configuration.image_compression_configuration = {
+    'new_width': 200,
+    'new_height': 200,
+    'grayscale': False,
+}
+flappy_bird.trajectory_dataset_with_rending_generation_configuration.number_environment_runners = 2
+flappy_bird.trajectory_dataset_with_rending_generation_configuration.number_iterations = 50
+flappy_bird.trajectory_dataset_with_rending_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 1000
 
 # Surrogate Policy Training
-surrogate_policy_training_configurations = []
-# for number_clusters in [4]: # [4, 5, 6, 2, 3]
-#     surrogate_policy_training_configuration = SurrogatePolicyTrainingConfiguration()
-#
-#     surrogate_policy_training_configuration.number_surrogate_policies_to_train = 3
-#     surrogate_policy_training_configuration.maximum_training_time_by_policy = timedelta(minutes=20)
-#     surrogate_policy_training_configuration.model_checkpoint_time_interval = timedelta(minutes=2)
-#     surrogate_policy_training_configuration.architecture_configuration = {
-#         'configuration_hidden_layers': [32, 128, 16, 128, 32],
-#         'indexes_latent_space_to_clusterize': [5,],
-#     }
-#     # surrogate_policy_training_configuration.clustering_module = DeepEmbeddingClustering
-#     # surrogate_policy_training_configuration.number_epochs_before_use_clustering_module = 200
-#     # surrogate_policy_training_configuration.clustering_module = DeepClusteringNetwork
-#     # surrogate_policy_training_configuration.number_epochs_before_use_clustering_module = 0
-#     surrogate_policy_training_configuration.clustering_module = SoftAssignmentClustering
-#     surrogate_policy_training_configuration.number_epochs_before_use_clustering_module = 100
-#
-#     surrogate_policy_training_configuration.clustering_loss_coefficient = 1.0
-#     surrogate_policy_training_configuration.batch_size = 1024 * 4
-#     surrogate_policy_training_configuration.clustering_module_configuration = {
-#         'number_clusters': number_clusters,
-#         # 'max_buffer_size': 1_000_000,
-#         'max_buffer_size': 20_000,
-#     }
-#     # surrogate_policy_training_configuration.training_name = 'dec_v1/' + str(number_clusters) + '_clusters'
-#     # surrogate_policy_training_configuration.training_name = 'dcn_v1/'+ str(number_clusters) + '_clusters'
-#     surrogate_policy_training_configuration.training_name = 'sac_v1/' + str(number_clusters) + '_clusters'
-#
-#     # # No Action Loss
-#     # surrogate_policy_training_configuration.number_surrogate_policies_to_train = 3
-#     # surrogate_policy_training_configuration.maximum_training_time_by_policy = timedelta(minutes=10)
-#     # surrogate_policy_training_configuration.model_checkpoint_time_interval = timedelta(minutes=2)
-#     # surrogate_policy_training_configuration.architecture_configuration = {
-#     #     'configuration_hidden_layers': [32, 128, 16, 128, 32],
-#     #     'indexes_latent_space_to_clusterize': [5, ],
-#     # }
-#     # surrogate_policy_training_configuration.clustering_module = DeepEmbeddingClustering
-#     # surrogate_policy_training_configuration.number_epochs_before_use_clustering_module = 0
-#     # surrogate_policy_training_configuration.clustering_loss_coefficient = 1.0
-#     # surrogate_policy_training_configuration.action_loss_coefficient = 0.0
-#     # surrogate_policy_training_configuration.batch_size = 1024 * 4
-#     # surrogate_policy_training_configuration.clustering_module_configuration = {
-#     #     'number_clusters': number_clusters,
-#     #     'max_buffer_size': 1_000_000,
-#     # }
-#     # surrogate_policy_training_configuration.training_name = 'no_action_loss/' + str(number_clusters) + '_clusters'
-#
-#     surrogate_policy_training_configurations.append(surrogate_policy_training_configuration)
-
-
-for number_cluster in [4]:  # [2, 3, 4, 5, 6]
-    surrogate_policy_training_configuration = SurrogatePolicyTrainingConfiguration()
-
-    surrogate_policy_training_configuration.number_surrogate_policies_to_train = 3
-    surrogate_policy_training_configuration.maximum_training_time_by_policy = timedelta(minutes=60)
-    surrogate_policy_training_configuration.model_checkpoint_time_interval = timedelta(minutes=2)
-    # surrogate_policy_training_configuration.architecture_configuration = {
-    #     'configuration_hidden_layers': [32, 128, 16, 128, 32],
-    #     'indexes_latent_space_to_clusterize': [5, ],
-    # }
-
-    surrogate_policy_training_configuration.architecture_configuration = {
-        'configuration_hidden_layers': [128, 128],
-        'indexes_latent_space_to_clusterize': [1, 3],
-    }
-
-    # surrogate_policy_training_configuration.clustering_module = DeepEmbeddingClustering
-    surrogate_policy_training_configuration.clustering_module = SoftAssignmentClustering
-    # surrogate_policy_training_configuration.clustering_module = DeepClusteringNetwork
-    surrogate_policy_training_configuration.number_epochs_before_use_clustering_module = 400
-    surrogate_policy_training_configuration.clustering_loss_coefficient = 0.01
-    surrogate_policy_training_configuration.batch_size = 2048
-    surrogate_policy_training_configuration.clustering_module_configuration = {
-        'number_clusters': number_cluster,
-        # 'max_buffer_size': 1_000_000,
-        'max_buffer_size': 2048 * 10,
-        'reclustering_epoch_period': 20,
-    }
-    surrogate_policy_training_configuration.training_name = 'soft_assignment_clustering_v1/' + str(number_cluster) + '_clusters'
-
-    surrogate_policy_training_configurations.append(surrogate_policy_training_configuration)
-
-
-multi_flappy_bird.surrogate_policy_training_configuration = surrogate_policy_training_configurations
+flappy_bird.surrogate_policy_training_configuration.training_name = 'base'
+flappy_bird.surrogate_policy_training_configuration.batch_size = 2048
+flappy_bird.surrogate_policy_training_configuration.number_surrogate_policies_to_train = 5
+flappy_bird.surrogate_policy_training_configuration.maximum_training_epoch_by_policy = 100
+flappy_bird.surrogate_policy_training_configuration.evaluation_every_n_epoch = 50
+flappy_bird.surrogate_policy_training_configuration.model_checkpoint_time_interval = timedelta(minutes=5)
+flappy_bird.surrogate_policy_training_configuration.architecture_configuration = {
+    'configuration_hidden_layers': [32, 64, 32],
+    'indexes_latent_space_to_clusterize': [3,],
+}
+flappy_bird.surrogate_policy_training_configuration.data_loader_number_workers = 2
+flappy_bird.surrogate_policy_training_configuration.data_loader_block_size = 2048 * 200
+flappy_bird.surrogate_policy_training_configuration.data_loader_max_blocks_in_memory = 4
 
 # Surrogate Policy Evaluation
-multi_flappy_bird.surrogate_policy_evaluation_configuration.evaluation_duration = 20
-multi_flappy_bird.surrogate_policy_evaluation_configuration.number_environment_runners = 0
-multi_flappy_bird.surrogate_policy_evaluation_configuration.number_gpus_per_environment_runners = 0.1
+flappy_bird.surrogate_policy_evaluation_configuration.evaluation_duration = 200
+flappy_bird.surrogate_policy_evaluation_configuration.number_environment_runners = 1
+flappy_bird.surrogate_policy_evaluation_configuration.number_gpus_per_environment_runners = 0.1
+
+# Latent Space Analysis
+max_numbers_clusters = 10
+flappy_bird.latent_space_analysis_configuration.numbers_clusters = list(range(2, max_numbers_clusters+1))
+flappy_bird.latent_space_analysis_configuration.number_data_with_rending = 10_000
+flappy_bird.latent_space_analysis_configuration.indexes_latent_space_to_clusterize = [5,]
+flappy_bird.latent_space_analysis_configuration.clustering_arguments = {'n_init': 10}
