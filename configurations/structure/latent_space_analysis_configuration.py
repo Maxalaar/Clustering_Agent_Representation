@@ -14,3 +14,4 @@ class LatentSpaceAnalysisConfiguration:
 
         self.tree_max_depth_observations_to_actions: int = 2
         self.numbers_clusters: List = [2, 3, 4, 5, 6]
+        self.clustering_arguments: dict = {}
