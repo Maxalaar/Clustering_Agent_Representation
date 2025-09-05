@@ -5,8 +5,9 @@ from cuml import KMeans
 def clustering_in_latent_space(
         embeddings: torch.Tensor,
         number_clusters: int,
+        clustering_arguments: dict = {},
 ):
-    clustering_model = KMeans(n_clusters=number_clusters)
+    clustering_model = KMeans(n_clusters=number_clusters, **clustering_arguments)
     clustering_model.fit(embeddings)
     clustering_function = clustering_model.predict
 
