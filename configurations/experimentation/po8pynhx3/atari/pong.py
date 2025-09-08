@@ -15,7 +15,7 @@ pong = ExperimentationConfiguration(
 )
 pong.environment_configuration = {
     'game_name': 'Pong-v5',
-    'repeat_action_probability': 0.25,
+    'repeat_action_probability': 0.05,
     'frameskip': 5,
     'resize_observation_shape': (64, 64),
     'convert_to_grayscale': True,
@@ -23,83 +23,42 @@ pong.environment_configuration = {
     'frame_stack_len': 4,
     'normalize_observation': True,
     'observation_numpy_type': np.float16,
-    'display_observation': False,
 }
+
 pong.ray_local_mode = False
 
-# Reinforcement Learning
-pong.reinforcement_learning_configuration.number_environment_runners = 1
-pong.reinforcement_learning_configuration.evaluation_num_environment_runners = 1
-
-pong.reinforcement_learning_configuration.number_gpus_per_learner = 1
-pong.reinforcement_learning_configuration.number_cpus_per_environment_runners = 1
-pong.reinforcement_learning_configuration.number_cpus_per_learner = 1
-pong.reinforcement_learning_configuration.number_gpus_per_environment_runners = 0
-
-pong.reinforcement_learning_configuration.flatten_observations = False
-pong.reinforcement_learning_configuration.evaluation_duration = 10
-pong.reinforcement_learning_configuration.number_checkpoint_to_keep = 1
-pong.reinforcement_learning_configuration.compress_observations = True
-
-pong.reinforcement_learning_configuration.train_batch_size = 4000
-pong.reinforcement_learning_configuration.minibatch_size = 128
-pong.reinforcement_learning_configuration.lambda_gae = 0.95
-pong.reinforcement_learning_configuration.kullback_leibler_coefficient = 0.5
-pong.reinforcement_learning_configuration.clip_policy_parameter = 0.1
-pong.reinforcement_learning_configuration.clip_value_function_parameter = 10
-pong.reinforcement_learning_configuration.entropy_coefficient = 0.01
-pong.reinforcement_learning_configuration.number_epochs = 10
-pong.reinforcement_learning_configuration.learning_rate = 0.00015
-pong.reinforcement_learning_configuration.gradient_clip = 100.0
-pong.reinforcement_learning_configuration.gradient_clip_by = 'global_norm'
-
-pong.reinforcement_learning_configuration.architecture = CnnPPO
-pong.reinforcement_learning_configuration.architecture_configuration = {
-    'configuration_cnn': [(16, 4, 2), (32, 4, 2), (64, 4, 2), (128, 4, 2)],
-    'configuration_hidden_layers': [256, 128, 64],
-    'activation_function_class': LeakyReLU,
-    'use_layer_normalization_cnn': True,
-    'use_share_cnn': True,
-}
-
 # Trajectory Dataset Generation
-pong.trajectory_dataset_generation_configuration.number_environment_runners = 1
+pong.trajectory_dataset_generation_configuration.number_environment_runners = 8
 pong.trajectory_dataset_generation_configuration.number_iterations = 400
-pong.trajectory_dataset_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 1000
+pong.trajectory_dataset_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 2500
+
+# Trajectory Dataset Generation With Rending
+pong.trajectory_dataset_with_rending_generation_configuration.number_environment_runners = 4
+pong.trajectory_dataset_with_rending_generation_configuration.number_iterations = 40
+pong.trajectory_dataset_with_rending_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 1_000
 
 # Surrogate Policy Training
+pong.surrogate_policy_training_configuration.training_name = 'base'
 pong.surrogate_policy_training_configuration.architecture_type = CnnSurrogatePolicy
 pong.surrogate_policy_training_configuration.number_surrogate_policies_to_train = 3
-pong.surrogate_policy_training_configuration.maximum_training_epoch_by_policy = 700
+pong.surrogate_policy_training_configuration.maximum_training_epoch_by_policy = 100
 pong.surrogate_policy_training_configuration.model_checkpoint_time_interval = timedelta(minutes=5)
-number_clusters = 4
+pong.surrogate_policy_training_configuration.batch_size = 2048
 pong.surrogate_policy_training_configuration.architecture_configuration = {
     'configuration_cnn': [(16, 4, 2), (32, 4, 2), (64, 4, 2), (128, 4, 2)],
-    'configuration_hidden_layers': [number_clusters, 32, 16, 8],
+    'configuration_hidden_layers': [128,],
     'indexes_latent_space_to_clusterize': [10,],
 }
 
-pong.surrogate_policy_training_configuration.clustering_module = DeepEmbeddingClustering
-pong.surrogate_policy_training_configuration.clustering_loss_coefficient = 1.0
-pong.surrogate_policy_training_configuration.clustering_module_configuration = {
-    'number_clusters': number_clusters,
-    'number_data_kmeans': 10_000,
-    'epochs_before_activation': 500,
-    'silhouette_subset_size': 200,
-}
-
-pong.surrogate_policy_training_configuration.batch_size = 2048
-pong.surrogate_policy_training_configuration.data_loader_number_workers = 4
-pong.surrogate_policy_training_configuration.data_loader_block_size = 2048 * 4
+pong.surrogate_policy_training_configuration.data_loader_number_workers = 2
+pong.surrogate_policy_training_configuration.data_loader_block_size = 2048 * 10
 pong.surrogate_policy_training_configuration.data_loader_max_blocks_in_memory = 4
-pong.surrogate_policy_training_configuration.training_name = str(number_clusters) + '_clusters_v2'
-
-# Surrogate Policy Evaluation
-pong.surrogate_policy_evaluation_configuration.evaluation_duration = 10
-pong.surrogate_policy_evaluation_configuration.number_environment_runners = 1
-pong.surrogate_policy_evaluation_configuration.number_gpus_per_environment_runners = 0.5
 
 # Latent Space Analysis
-pong.latent_space_analysis_configuration.numbers_clusters = [4,]
+max_numbers_clusters = 30
+pong.latent_space_analysis_configuration.numbers_clusters = list(range(2, max_numbers_clusters+1))
 pong.latent_space_analysis_configuration.number_data = 5_000
-pong.latent_space_analysis_configuration.number_data_with_rending = 1_000
+pong.latent_space_analysis_configuration.number_points_for_silhouette_score = 5_000
+pong.latent_space_analysis_configuration.number_data_projection_2d = 5_000
+pong.latent_space_analysis_configuration.number_data_with_rending = 10_000
+pong.latent_space_analysis_configuration.clustering_arguments = {'n_init': 10}

@@ -1,49 +1,69 @@
-from torch.nn import LeakyReLU
+from datetime import timedelta
+
+import numpy as np
+from ray.rllib.core.rl_module.default_model_config import DefaultModelConfig
+from torch.nn import LeakyReLU, ReLU
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
+from lightning_repertory.architectures.cnn_surrogate_policy import CnnSurrogatePolicy
 from rllib_repertory.architectures.cnn_ppo import CnnPPO
 
 tetris = ExperimentationConfiguration(
-    experimentation_name='atari/pong_atari',
-    environment_name='TetrisAtariRllib',
+    experimentation_name='atari/tetris',
+    environment_name='AtariRllib',
 )
 tetris.environment_configuration = {
     'game_name': 'Tetris-v5',
-    'repeat_action_probability': 0.25,
+    'repeat_action_probability': 0.05,
+    'frameskip': 5,
+    'resize_observation_shape': (64, 64),
+    'convert_to_grayscale': True,
+    'frame_stack_len': 4,
+    'normalize_observation': True,
+    'observation_numpy_type': np.float16,
 }
+
 tetris.ray_local_mode = False
 
-tetris.reinforcement_learning_configuration.training_name = 'v6'
+# https://github.com/ray-project/ray/blob/master/rllib/tuned_examples/ppo/atari_ppo.py
+from ray.rllib.algorithms.ppo.torch.ppo_torch_rl_module import (
+    PPOTorchRLModule
+)
+
+# Reinforcement Learning
+tetris.reinforcement_learning_configuration.training_name = 'base'
 tetris.reinforcement_learning_configuration.flatten_observations = False
+tetris.reinforcement_learning_configuration.evaluation_duration = 10
+tetris.reinforcement_learning_configuration.compress_observations = True
+
+tetris.reinforcement_learning_configuration.number_gpus_per_learner = 1
+tetris.reinforcement_learning_configuration.number_environment_runners = 6
+tetris.reinforcement_learning_configuration.number_cpus_per_environment_runners = 1
+tetris.reinforcement_learning_configuration.number_cpus_per_learner = 1
+tetris.reinforcement_learning_configuration.number_gpus_per_environment_runners = 0
+tetris.reinforcement_learning_configuration.evaluation_num_environment_runners = 4
+
+# tetris.reinforcement_learning_configuration.batch_mode = 'complete_episodes'
+tetris.reinforcement_learning_configuration.rollout_fragment_length = 2048
+tetris.reinforcement_learning_configuration.train_batch_size = 2048 * 6
+tetris.reinforcement_learning_configuration.minibatch_size = 2048
+tetris.reinforcement_learning_configuration.lambda_gae = 0.95
+tetris.reinforcement_learning_configuration.kullback_leibler_coefficient = 0.5
+tetris.reinforcement_learning_configuration.clip_policy_parameter = 0.1
+tetris.reinforcement_learning_configuration.clip_value_function_parameter = 10
+tetris.reinforcement_learning_configuration.entropy_coefficient = 0.01
+tetris.reinforcement_learning_configuration.number_epochs = 10
+tetris.reinforcement_learning_configuration.learning_rate = 0.00015
+tetris.reinforcement_learning_configuration.gradient_clip = 100.0
+tetris.reinforcement_learning_configuration.gradient_clip_by = 'global_norm'
+
 tetris.reinforcement_learning_configuration.evaluation_duration = 10
 
 tetris.reinforcement_learning_configuration.architecture = CnnPPO
 tetris.reinforcement_learning_configuration.architecture_configuration = {
-    'configuration_cnn': [(16, 8, 4), (32, 4, 4), (64, 3, 2), (128, 2, 1)],
-    'configuration_hidden_layers': [64, 64],
+    'configuration_cnn': [(16, 4, 2), (32, 4, 2), (64, 4, 2), (128, 4, 2)],
+    'configuration_hidden_layers': [512, 256, 128],
     'activation_function_class': LeakyReLU,
     'use_layer_normalization_cnn': True,
-    'use_unified_cnn': True,
+    'use_share_cnn': True,
 }
-
-tetris.reinforcement_learning_configuration.number_gpus_per_learner = 1
-
-tetris.reinforcement_learning_configuration.number_environment_runners = 8
-tetris.reinforcement_learning_configuration.evaluation_num_environment_runners = 2
-tetris.reinforcement_learning_configuration.number_cpus_per_learner = 1
-tetris.reinforcement_learning_configuration.number_gpus_per_environment_runners = 0
-
-tetris.reinforcement_learning_configuration.train_batch_size = 512 * 32
-tetris.reinforcement_learning_configuration.compress_observations = True
-tetris.reinforcement_learning_configuration.minibatch_size = 128
-# pong_atari.reinforcement_learning_configuration.learning_rate = 1e-5
-tetris.reinforcement_learning_configuration.entropy_coefficient = 0.05
-
-tetris.reinforcement_learning_configuration.evaluation_num_environment_runners = 1
-
-# pong_atari.reinforcement_learning_configuration.compress_observations = True
-# pong_atari.reinforcement_learning_configuration.number_environment_runners = 2
-# pong_atari.reinforcement_learning_configuration.number_environment_per_environment_runners = 1
-# 
-# pong_atari.reinforcement_learning_configuration.number_gpus_per_environment_runners = 1/pong_atari.reinforcement_learning_configuration.number_environment_runners
-# pong_atari.reinforcement_learning_configuration.number_gpus_per_learner = 1
