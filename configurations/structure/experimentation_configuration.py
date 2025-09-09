@@ -1,5 +1,6 @@
 from pathlib import Path
 from typing import Optional, List
+import yaml
 
 from configurations.structure.latent_space_analysis_configuration import LatentSpaceAnalysisConfiguration
 from configurations.structure.reinforcement_learning_configuration import ReinforcementLearningConfiguration
@@ -61,3 +62,15 @@ class ExperimentationConfiguration:
         # Latent Space Analysis
         self.latent_space_analysis_storage_path: Path = self.experimentation_storage_path / 'latent_space_analysis'
         self.latent_space_analysis_configuration: Optional[LatentSpaceAnalysisConfiguration] = LatentSpaceAnalysisConfiguration()
+
+    def environment_to_yaml_file(self, directory: Path):
+        directory.mkdir(parents=True, exist_ok=True)
+        file_path = directory / 'environment_configuration.yaml'
+
+        environment_dictionary = {
+            'environment_name': self.environment_name,
+            'environment_configuration': self.environment_configuration,
+        }
+
+        with open(file_path, 'w') as file:
+            yaml.dump(environment_dictionary, file, default_flow_style=False, allow_unicode=True)

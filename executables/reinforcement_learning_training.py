@@ -173,6 +173,7 @@ def reinforcement_learning_training(experimentation_configuration: Experimentati
     storage_path = experimentation_configuration.reinforcement_learning_storage_path / reinforcement_learning_configuration.training_name
     version_name = 'version_' + str(get_reinforcement_learning_version_number(storage_path))
     reinforcement_learning_configuration.to_yaml_file(storage_path / version_name)
+    experimentation_configuration.environment_to_yaml_file(storage_path / version_name)
 
     callbacks = []
     if reinforcement_learning_configuration.use_wandb:
