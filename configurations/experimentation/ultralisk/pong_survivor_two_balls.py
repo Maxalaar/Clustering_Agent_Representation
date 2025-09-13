@@ -81,15 +81,15 @@ pong_survivor_two_balls.surrogate_policy_training_configuration.architecture_con
 }
 pong_survivor_two_balls.surrogate_policy_training_configuration.batch_size = 2048
 
-pong_survivor_two_balls.surrogate_policy_training_configuration.clustering_module = DeepEmbeddingClustering
-pong_survivor_two_balls.surrogate_policy_training_configuration.clustering_loss_coefficient = 1.0
-pong_survivor_two_balls.surrogate_policy_training_configuration.clustering_module_configuration = {
-    'number_clusters': 4,
-    'number_data_kmeans': 1_000_000,
-    'epochs_before_activation': 0,
-    'silhouette_subset_size': 200,
-    'reclustering_interval': 1,
-}
+# pong_survivor_two_balls.surrogate_policy_training_configuration.clustering_module = DeepEmbeddingClustering
+# pong_survivor_two_balls.surrogate_policy_training_configuration.clustering_loss_coefficient = 1.0
+# pong_survivor_two_balls.surrogate_policy_training_configuration.clustering_module_configuration = {
+#     'number_clusters': 4,
+#     'number_data_kmeans': 1_000_000,
+#     'epochs_before_activation': 0,
+#     'silhouette_subset_size': 200,
+#     'reclustering_interval': 1,
+# }
 pong_survivor_two_balls.surrogate_policy_training_configuration.architecture_configuration = {
     'configuration_hidden_layers': [32, 4, 32],
     'indexes_latent_space_to_clusterize': [3],
@@ -101,7 +101,7 @@ pong_survivor_two_balls.surrogate_policy_training_configuration.data_loader_numb
 pong_survivor_two_balls.surrogate_policy_training_configuration.data_loader_block_size = 2048 * 4
 pong_survivor_two_balls.surrogate_policy_training_configuration.data_loader_max_blocks_in_memory = 3
 
-pong_survivor_two_balls.surrogate_policy_training_configuration.training_name = 'jsp_v30'
+pong_survivor_two_balls.surrogate_policy_training_configuration.training_name = 'jsp_no_loss_v2'
 
 # Surrogate Policy Evaluation
 pong_survivor_two_balls.surrogate_policy_evaluation_configuration.evaluation_duration = 100
