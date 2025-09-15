@@ -28,6 +28,11 @@ pong.environment_configuration = {
 
 pong.ray_local_mode = False
 
+# Video Episodes Generation
+pong.video_episodes_generation_configuration.environment_configuration = {
+    'use_life_equal_episode': False,
+}
+
 # Trajectory Dataset Generation
 pong.trajectory_dataset_generation_configuration.number_environment_runners = 8
 pong.trajectory_dataset_generation_configuration.number_iterations = 400

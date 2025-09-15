@@ -33,7 +33,7 @@ class Atari(gym.Env):
         )
 
         self.environment = apply_rgb_wrappers(self.environment, environment_configuration)
-        if environment_configuration['use_life_equal_episode']:
+        if environment_configuration.get('use_life_equal_episode', False):
             self.environment = EpisodicLifeEnv(self.environment)
         self.environment = TransformReward(self.environment, lambda r: environment_configuration.get('reward_scale_factor', 1.0) * r)
 

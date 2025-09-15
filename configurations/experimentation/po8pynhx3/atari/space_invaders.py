@@ -26,6 +26,11 @@ space_invaders.environment_configuration = {
 
 space_invaders.ray_local_mode = False
 
+# Video Episodes Generation
+space_invaders.video_episodes_generation_configuration.environment_configuration = {
+    'use_life_equal_episode': False,
+}
+
 # Trajectory Dataset Generation
 space_invaders.trajectory_dataset_generation_configuration.number_environment_runners = 8
 space_invaders.trajectory_dataset_generation_configuration.number_iterations = 400
