@@ -14,6 +14,7 @@ frogger = ExperimentationConfiguration(
 )
 frogger.environment_configuration = {
     'game_name': 'Frogger-v5',
+    'use_life_equal_episode': True,
     'repeat_action_probability': 0.05,
     'frameskip': 5,
     'resize_observation_shape': (64, 64),

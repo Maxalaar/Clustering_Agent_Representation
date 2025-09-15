@@ -14,6 +14,7 @@ space_invaders = ExperimentationConfiguration(
 space_invaders.environment_configuration = {
     'game_name': 'SpaceInvaders-v5',
     'repeat_action_probability': 0.05,
+    'use_life_equal_episode': True,
     'frameskip': 5,
     'resize_observation_shape': (64, 64),
     'convert_to_grayscale': True,

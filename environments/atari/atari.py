@@ -33,7 +33,8 @@ class Atari(gym.Env):
         )
 
         self.environment = apply_rgb_wrappers(self.environment, environment_configuration)
-        self.environment = EpisodicLifeEnv(self.environment)
+        if environment_configuration['use_life_equal_episode']:
+            self.environment = EpisodicLifeEnv(self.environment)
         self.environment = TransformReward(self.environment, lambda r: environment_configuration.get('reward_scale_factor', 1.0) * r)
 
         # self.environment = wrap_atari_for_new_api_stack(

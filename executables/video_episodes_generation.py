@@ -23,6 +23,7 @@ def video_episode_generation(experimentation_configuration: ExperimentationConfi
 
     best_checkpoints_path: Path = find_best_reinforcement_learning_checkpoint_path(reinforcement_learning_path)
     algorithm_configuration = get_checkpoint_algorithm_configuration(best_checkpoints_path)
+    algorithm_configuration.env_config.update(experimentation_configuration.video_episodes_generation_configuration.environment_configuration)
 
     video_environment_name = register_video_environment_creator(
         environment_name=algorithm_configuration.env,

@@ -129,16 +129,16 @@ def latent_space_analysis(
             list_rank_index_latent_observation_space.append(rank_index_latent_observation_space)
             list_adjusted_rank_index_latent_observation_space.append(adjusted_rank_index_latent_observation_space)
 
-            observations_cluster_accuracies.append(
-                train_observations_clusters_decision_tree(
-                    observations=observations,
-                    cluster_labels=cluster_labels,
-                    feature_names=getattr(environment, 'observation_labels', None),
-                    save_path=latent_space_analysis_storage_path,
-                    tree_max_depth_observations_to_all_clusters=latent_space_analysis_configuration.tree_max_depth_observations_to_all_clusters,
-                    tree_max_depth_observations_to_cluster=latent_space_analysis_configuration.tree_max_depth_observations_to_cluster,
-                )
-            )
+            # observations_cluster_accuracies.append(
+            #     train_observations_clusters_decision_tree(
+            #         observations=observations,
+            #         cluster_labels=cluster_labels,
+            #         feature_names=getattr(environment, 'observation_labels', None),
+            #         save_path=latent_space_analysis_storage_path,
+            #         tree_max_depth_observations_to_all_clusters=latent_space_analysis_configuration.tree_max_depth_observations_to_all_clusters,
+            #         tree_max_depth_observations_to_cluster=latent_space_analysis_configuration.tree_max_depth_observations_to_cluster,
+            #     )
+            # )
 
             # distribution_actions_by_cluster(
             #     observations=observations,

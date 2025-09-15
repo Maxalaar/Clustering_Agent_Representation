@@ -1,3 +1,4 @@
+import argparse
 from pathlib import Path
 
 import h5py
@@ -5,7 +6,7 @@ import h5py
 from utilities.display_h5_file_information import display_h5_file_information
 
 
-def check_hdf5_integrity(file_path):
+def check_hdf5_integrity(file_path: Path):
     """
     Checks if the specified HDF5 file is valid and readable.
 
@@ -39,9 +40,17 @@ def check_hdf5_integrity(file_path):
         return False
 
 if __name__ == "__main__":
-    file_path = '/home/malaarabiou/Programming_Projects/Pycharm_Projects/Clustering_Agent_Latent_Space/experiments/atari/pong/datasets/base/trajectory_dataset.h5'
-    display_h5_file_information(Path(file_path))
-    integrity_ok = check_hdf5_integrity(file_path)
+    parser = argparse.ArgumentParser(description='Analyse of the clustering latent space for explainability.')
+    parser.add_argument(
+        '--h5_file_path',
+        type=str,
+        help="The path of h5 file (e.g., './experiments/cartpole/datasets/base/trajectory_dataset.h5')"
+    )
+    arguments = parser.parse_args()
+    h5_file_path = Path(arguments.h5_file_path)
+
+    display_h5_file_information(h5_file_path)
+    integrity_ok = check_hdf5_integrity(h5_file_path)
     if integrity_ok:
         print("The file is intact.")
     else:
