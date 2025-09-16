@@ -39,7 +39,6 @@ breakout.reinforcement_learning_configuration.learning_rate = 0.00015
 breakout.reinforcement_learning_configuration.gradient_clip = 100.0
 breakout.reinforcement_learning_configuration.gradient_clip_by = 'global_norm'
 
-
 breakout.reinforcement_learning_configuration.architecture = CnnPPO
 breakout.reinforcement_learning_configuration.architecture_configuration = {
     'configuration_cnn': [(16, 4, 2), (32, 4, 2), (64, 4, 2), (128, 4, 2)],

@@ -1,15 +1,15 @@
-import torch
+import numpy as np
 from cuml import KMeans
 
 
-def clustering_in_latent_space(
-        embeddings: torch.Tensor,
+def clustering(
+        data: np.array,
         number_clusters: int,
         clustering_arguments: dict = {},
 ):
     clustering_model = KMeans(n_clusters=number_clusters, **clustering_arguments)
-    clustering_model.fit(embeddings)
+    clustering_model.fit(data)
     clustering_function = clustering_model.predict
 
-    cluster_labels = torch.Tensor(clustering_function(embeddings)).int()
+    cluster_labels = clustering_function(data)
     return cluster_labels, clustering_function

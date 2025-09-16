@@ -142,11 +142,12 @@ class BaseSurrogatePolicy(pl.LightningModule):
         return optimizer
 
     def projection_clustering_space(
-        self,
-        observations,
-        use_no_grade,
-        device = None,
-        indexes_latent_space_to_clusterize: Optional[List[int]] = None,
+            self,
+            observations,
+            use_no_grade,
+            batch_size: int = 1024,
+            device=None,
+            indexes_latent_space_to_clusterize: Optional[List[int]] = None,
     ):
         if indexes_latent_space_to_clusterize is not None:
             self.indexes_latent_space_to_clusterize = indexes_latent_space_to_clusterize
@@ -155,18 +156,29 @@ class BaseSurrogatePolicy(pl.LightningModule):
         if not self.hooks_initialisation_done:
             self._hooks_initialisation()
 
-        if use_no_grade:
-            with torch.no_grad():
-                self(observations)
-        else:
-            self(observations)
+        all_embeddings = []
 
-        embeddings = self.get_embeddings_in_clustering_space()
+        for start in range(0, len(observations), batch_size):
+            end = start + batch_size
+            batch = observations[start:end]
 
-        if device is not None:
-            embeddings = embeddings.to(device)
+            if use_no_grade:
+                with torch.no_grad():
+                    self(batch)
+            else:
+                self(batch)
 
-        return embeddings
+            embeddings = self.get_embeddings_in_clustering_space()
+
+            if device is not None:
+                embeddings = embeddings.to(device)
+
+            all_embeddings.append(embeddings)
+
+        # Concaténer tous les embeddings en un seul tensor
+        all_embeddings = torch.cat(all_embeddings, dim=0)
+
+        return all_embeddings
 
     def on_train_epoch_start(self):
         if self.use_clustering_module:
