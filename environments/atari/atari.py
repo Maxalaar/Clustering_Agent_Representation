@@ -25,6 +25,7 @@ class Atari(gym.Env):
 
         self.environment = gym.make(
             'ALE/' + self.game_name,
+            difficulty=environment_configuration.get('difficulty', 0),
             render_mode=self.render_mode,
             repeat_action_probability=environment_configuration.get('repeat_action_probability', 0.25),
             frameskip=environment_configuration.get('frameskip', 1),
