@@ -13,7 +13,7 @@ from lightning_repertory.architectures.base_surrogate_policy import BaseSurrogat
 from utilities.get_configuration_class import get_configuration_class
 from utilities.latent_space_analysis.create_latent_space_analysis_directory import create_latent_space_analysis_directory
 from utilities.latent_space_analysis.get_data import get_data
-from utilities.latent_space_analysis.clustering_in_latent_space import clustering
+from utilities.latent_space_analysis.clustering import clustering
 from utilities.latent_space_analysis.latent_space_analysis_result import LatentSpaceAnalysisResult
 from utilities.latent_space_analysis.latent_space_projection_2d import latent_space_projection_2d
 from utilities.latent_space_analysis.representation_clusters import representation_clusters
@@ -43,10 +43,12 @@ def latent_space_analysis(
         device=device,
         shuffle=True,
     )
+    observations: np.array = observations.cpu().numpy()
+    actions: np.array = actions.cpu().numpy()
 
     for number_clusters in latent_space_analysis_configuration.numbers_clusters:
-        observation_cluster_labels, _ = clustering(
-            data=observations.cpu().numpy(),
+        _, observation_cluster_labels = clustering(
+            data=observations,
             number_clusters=number_clusters,
             clustering_arguments=latent_space_analysis_configuration.clustering_arguments,
         )
@@ -56,20 +58,33 @@ def latent_space_analysis(
             value=observation_cluster_labels,
         )
 
-    observations_with_rending, renderings, actions_with_rending = get_data(
+        _, action_cluster_labels = clustering(
+            data=actions,
+            number_clusters=number_clusters,
+            clustering_arguments=latent_space_analysis_configuration.clustering_arguments,
+        )
+        latent_space_analysis_result.add(
+            metric_name='action_cluster_labels',
+            number_clusters=number_clusters,
+            value=action_cluster_labels,
+        )
+
+    observations_with_rending, renderings, _ = get_data(
         dataset_names=['observations', 'renderings', 'actions'],
         data_number=latent_space_analysis_configuration.number_data_with_rending,
         trajectory_dataset_file_path=trajectory_dataset_with_rending_path,
         device=device,
         shuffle=False,
     )
+    observations_with_rending: np.array = observations_with_rending.cpu().numpy()
+    renderings: np.array = renderings.cpu().numpy()
 
     for surrogate_policy_checkpoint_path in surrogate_policy_checkpoint_paths:
         surrogate_policy: BaseSurrogatePolicy = load_surrogate_policy(surrogate_policy_checkpoint_path)
         surrogate_policy = surrogate_policy.eval()
 
         embeddings = surrogate_policy.projection_clustering_space(
-            observations=observations,
+            observations=torch.Tensor(observations),
             use_no_grade=True,
             device=device,
             batch_size=latent_space_analysis_configuration.batch_size_projection_clustering_space,
@@ -78,7 +93,7 @@ def latent_space_analysis(
         embeddings: np.array = embeddings.cpu().numpy()
 
         embeddings_with_rending = surrogate_policy.projection_clustering_space(
-            observations=observations_with_rending,
+            observations=torch.Tensor(observations_with_rending),
             use_no_grade=True,
             device=device,
             batch_size=latent_space_analysis_configuration.batch_size_projection_clustering_space,
@@ -101,7 +116,7 @@ def latent_space_analysis(
                 experimentation_configuration,
             )
 
-            embedding_cluster_labels, clustering_function = clustering(
+            clustering_function, embedding_cluster_labels = clustering(
                 data=embeddings,
                 number_clusters=number_clusters,
                 clustering_arguments=latent_space_analysis_configuration.clustering_arguments,

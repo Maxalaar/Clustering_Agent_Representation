@@ -3,7 +3,7 @@ from python_environment.utilities import install_command
 if __name__ == '__main__':
     # List of commands to run
     commands = [
-        'pip install "ray[data,train,tune,serve]"==2.39.0',
+        'pip install "ray[data_for_clustering_function,train,tune,serve]"==2.39.0',
         'pip install dm_tree',
         'pip install lz4',
         'pip install tensorflow[and-cuda]',

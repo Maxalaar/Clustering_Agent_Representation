@@ -31,14 +31,15 @@ class LatentSpaceAnalysisResult:
             'silhouette_score': self.compute_silhouette_score(number_clusters),
             'clustering_between_surrogate_policies': self.compare_latent_space_clustering_between_surrogate_policies(number_clusters),
             'latent_space_and_observation_clustering': self.compare_latent_space_and_observation_clustering(number_clusters),
+            'latent_space_and_action_clustering': self.compare_latent_space_and_action_clustering(number_clusters),
         }
 
         information['metrics'] = {
             'clustering_quality': information['silhouette_score'],
             'clustering_universality': information['clustering_between_surrogate_policies'],
             'abstraction_score': {
-                'rand_score': information['clustering_between_surrogate_policies']['rand_score']['mean'] - information['latent_space_and_observation_clustering']['rand_score']['mean'],
-                'adjusted_rand_score': information['clustering_between_surrogate_policies']['adjusted_rand_score']['mean'] - information['latent_space_and_observation_clustering']['adjusted_rand_score']['mean'],
+                'rand_score': information['clustering_between_surrogate_policies']['rand_score']['mean'] - max(information['latent_space_and_observation_clustering']['rand_score']['mean'], information['latent_space_and_action_clustering']['rand_score']['mean']),
+                'adjusted_rand_score': information['clustering_between_surrogate_policies']['adjusted_rand_score']['mean'] - max(information['latent_space_and_observation_clustering']['adjusted_rand_score']['mean'], information['latent_space_and_action_clustering']['adjusted_rand_score']['mean']),
             }
         }
 
@@ -81,7 +82,7 @@ class LatentSpaceAnalysisResult:
         metrics = {
             "clustering_quality": clustering_quality_list,
             "clustering_universality_rand_score": clustering_universality_rand_score_list,
-            "clustering_universality_adjusted_rand_score_list": clustering_universality_adjusted_rand_score_list,
+            "clustering_universality_adjusted_rand_score": clustering_universality_adjusted_rand_score_list,
             "abstraction_score_rand_score": abstraction_score_rand_score_list,
             "abstraction_score_adjusted_rand_score": abstraction_score_adjusted_rand_score_list,
         }
@@ -160,6 +161,34 @@ class LatentSpaceAnalysisResult:
         for labels in self.data['embedding_cluster_labels'][number_clusters]:
             rand_scores.append(rand_score(labels, self.data['observation_cluster_labels'][number_clusters][0]))
             adjusted_rand_scores.append(adjusted_rand_score(labels, self.data['observation_cluster_labels'][number_clusters][0]))
+
+        rand_scores = np.array(rand_scores)
+        information['rand_score'] = {}
+        information['rand_score']['mean'] = rand_scores.mean()
+        information['rand_score']['std'] = rand_scores.std()
+
+        adjusted_rand_scores = np.array(adjusted_rand_scores)
+        information['adjusted_rand_score'] = {}
+        information['adjusted_rand_score']['mean'] = adjusted_rand_scores.mean()
+        information['adjusted_rand_score']['std'] = adjusted_rand_scores.std()
+
+        return information
+
+    def compare_latent_space_and_action_clustering(self, number_clusters: int):
+        try:
+            self.data['embedding_cluster_labels'][number_clusters]
+            self.data['action_cluster_labels'][number_clusters]
+        except KeyError:
+            warnings.warn("The key 'embedding_cluster_labels' or 'action_cluster_labels' does not exist or does not contain enough clusters.")
+            return
+
+        information = {}
+
+        rand_scores = []
+        adjusted_rand_scores = []
+        for labels in self.data['embedding_cluster_labels'][number_clusters]:
+            rand_scores.append(rand_score(labels, self.data['action_cluster_labels'][number_clusters][0]))
+            adjusted_rand_scores.append(adjusted_rand_score(labels, self.data['action_cluster_labels'][number_clusters][0]))
 
         rand_scores = np.array(rand_scores)
         information['rand_score'] = {}

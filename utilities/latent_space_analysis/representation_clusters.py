@@ -7,8 +7,8 @@ from PIL import Image
 
 
 def representation_clusters(
-        embeddings,
-        renderings,
+        embeddings: np.array,
+        renderings: np.array,
         save_path: Path,
         clustering_function,
 ):
@@ -23,5 +23,5 @@ def representation_clusters(
         renderings_current_cluster = renderings[ixd_points_current_cluster]
 
         for i in range(len(renderings_current_cluster)):
-            image = Image.fromarray(renderings_current_cluster[i].cpu().numpy())
+            image = Image.fromarray(renderings_current_cluster[i])
             image.save(cluster_path / f'image_{i}.png')
