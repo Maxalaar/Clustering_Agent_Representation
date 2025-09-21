@@ -14,6 +14,7 @@ flyby.environment_configuration = {
     'show_window': False,
     'speedup': 60.0,
     'max_step': 2_000,
+    'reward_scale_factor': 1e+4,
 }
 
 flyby.ray_local_mode = False
@@ -51,7 +52,7 @@ flyby.reinforcement_learning_configuration.evaluation_duration = 10
 
 flyby.reinforcement_learning_configuration.architecture = DensePPO
 flyby.reinforcement_learning_configuration.architecture_configuration = {
-    'configuration_hidden_layers': [32, 64, 128, 64, 32],
+    'configuration_hidden_layers': [128, 128, 64, 32],
     'activation_function': LeakyReLU(),
 }
 

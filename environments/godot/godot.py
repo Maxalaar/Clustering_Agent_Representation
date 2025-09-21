@@ -44,6 +44,7 @@ class Gogot(MultiAgentEnv):
             self.observation_spaces[new_agent_policy_name] = flatten_space(self.environment.observation_spaces[i])
             self.action_spaces[new_agent_policy_name] = flatten_space(self.environment.action_spaces[i])
 
+        self.reward_scale_factor: float = environment_configuration.get('reward_scale_factor', 1.0)
         self.current_step: Optional[int] = None
         self.max_step: Optional[int] = environment_configuration.get("max_step", None)
 
@@ -97,6 +98,7 @@ class Gogot(MultiAgentEnv):
         return new_actions
 
     def process_rewards(self, rewards):
+        rewards = np.array(rewards) / self.reward_scale_factor
         return dict(zip(self.possible_agents, rewards))
 
     def process_dones(self, dones):
