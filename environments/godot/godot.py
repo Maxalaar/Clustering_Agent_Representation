@@ -2,10 +2,14 @@ import socket
 from typing import Optional
 import gymnasium as gym
 import numpy as np
-from godot_rl.core.godot_env import GodotEnv
-from godot_rl.wrappers.ray_wrapper import RayVectorGodotEnv
 from ray.rllib import MultiAgentEnv
 from gymnasium.spaces.utils import flatten_space
+
+try:
+    from godot_rl.core.godot_env import GodotEnv
+    from godot_rl.wrappers.ray_wrapper import RayVectorGodotEnv
+except ImportError:
+    print('Godot RL is not installed.')
 
 
 def get_free_port():
@@ -16,6 +20,9 @@ def get_free_port():
     return port
 
 
+# Examples at https://github.com/edbeeching/godot_rl_agents_examples
+# for install : gdrl.env_from_hub -r edbeeching/godot_rl_<envrionment name>
+# for use : chmod +x examples/godot_rl_JumperHard/bin/<envrionment name>.x86_64
 class Gogot(MultiAgentEnv):
     def __init__(self, environment_configuration: Optional[dict] = None):
         super().__init__()
@@ -34,6 +41,8 @@ class Gogot(MultiAgentEnv):
 
         self.agents = []
         self.possible_agents = []
+        self.real_observation_spaces = {}
+        self.real_action_spaces = {}
         self.observation_spaces = {}
         self.action_spaces = {}
 
@@ -41,6 +50,8 @@ class Gogot(MultiAgentEnv):
             new_agent_policy_name = agent_policy_name + '_' + str(i)
             self.agents.append(new_agent_policy_name)
             self.possible_agents.append(new_agent_policy_name)
+            self.real_observation_spaces[new_agent_policy_name] = self.environment.observation_spaces[i]
+            self.real_action_spaces[new_agent_policy_name] = self.environment.action_spaces[i]
             self.observation_spaces[new_agent_policy_name] = flatten_space(self.environment.observation_spaces[i])
             self.action_spaces[new_agent_policy_name] = flatten_space(self.environment.action_spaces[i])
 
@@ -77,8 +88,10 @@ class Gogot(MultiAgentEnv):
     def process_observations(self, observations):
         new_observations = []
 
-        for observation in observations:
-            new_observations.append(np.array(observation['obs'], dtype=np.float32))
+        for i, observation in enumerate(observations):
+            agent_name = self.possible_agents[i]
+            new_observation = gym.spaces.utils.flatten(self.real_observation_spaces[agent_name], observation)
+            new_observations.append(new_observation)
 
         return dict(zip(self.possible_agents, new_observations))
 
@@ -89,16 +102,16 @@ class Gogot(MultiAgentEnv):
         new_actions = []
 
         for agent_name in self.agents:
-            action = []
             if agent_name in action_dict.keys():
-                for sub_action in action_dict[agent_name]:
-                    action.append(np.array([sub_action]))
-                new_actions.append(tuple(action))
+                action_dict[agent_name] = action_dict[agent_name] + np.random.normal(0, 0.001, action_dict[agent_name].shape)
+                new_action = gym.spaces.utils.unflatten(self.real_action_spaces[agent_name], action_dict[agent_name])
+                new_action = list(new_action.values())
+                new_actions.append(new_action)
 
         return new_actions
 
     def process_rewards(self, rewards):
-        rewards = np.array(rewards) / self.reward_scale_factor
+        rewards = np.array(rewards) * self.reward_scale_factor
         return dict(zip(self.possible_agents, rewards))
 
     def process_dones(self, dones):
