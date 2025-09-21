@@ -26,6 +26,7 @@ class ReinforcementLearningConfiguration:
 
         # Environment
         self.normalize_actions: bool = NotProvided
+        self.disable_environment_checking: bool = NotProvided
 
         # Training
         self.gamma: float = NotProvided
@@ -39,6 +40,11 @@ class ReinforcementLearningConfiguration:
         self.number_epochs: int = NotProvided
         self.gradient_clip: float = NotProvided
         self.gradient_clip_by: str = NotProvided
+
+        # Multi Agent
+        self.is_multi_agent_training: bool = False
+        self.policies: Optional[Dict[str]] = None
+        self.policy_mapping_function: Optional[Callable] = None
 
         # DQN only
         self.tau: float = NotProvided
@@ -66,7 +72,7 @@ class ReinforcementLearningConfiguration:
         self.value_function_loss_coefficient: float = NotProvided
 
         # Environment runners
-        self.batch_mode: str = NotProvided  # 'complete_episodes' or 'truncate_episodes
+        self.batch_mode: str = NotProvided  # 'complete_episodes' or 'truncate_episodes'
         self.rollout_fragment_length: int = NotProvided
         self.number_environment_runners: int = NotProvided
         self.number_environment_per_environment_runners: int = NotProvided

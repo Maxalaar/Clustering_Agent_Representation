@@ -14,6 +14,7 @@ from environments.tetris.tetris import Tetris
 from environments.atari.atari import Atari
 from environments.craftium.craftium import make_craftium
 from environments.vizdoom.vizdoom import ViZDoom
+from environments.godot.godot import Gogot
 
 
 def register_environments():
@@ -31,3 +32,4 @@ def register_environments():
     register_env(name='MiniGridRllib', env_creator=MiniGrid)
     register_env(name='CraftiumRllib', env_creator=make_craftium)
     register_env(name='ViZDoomRllib', env_creator=ViZDoom)
+    register_env(name='GogotRllib', env_creator=Gogot)
