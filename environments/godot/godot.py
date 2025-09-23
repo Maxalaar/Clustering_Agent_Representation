@@ -55,6 +55,7 @@ class Gogot(MultiAgentEnv):
             self.observation_spaces[new_agent_policy_name] = flatten_space(self.environment.observation_spaces[i])
             self.action_spaces[new_agent_policy_name] = flatten_space(self.environment.action_spaces[i])
 
+        self.use_real_godot_done: float = environment_configuration.get('use_real_godot_done', True)
         self.reward_scale_factor: float = environment_configuration.get('reward_scale_factor', 1.0)
         self.current_step: Optional[int] = None
         self.max_step: Optional[int] = environment_configuration.get("max_step", None)
@@ -103,7 +104,7 @@ class Gogot(MultiAgentEnv):
 
         for agent_name in self.agents:
             if agent_name in action_dict.keys():
-                action_dict[agent_name] = action_dict[agent_name] + np.random.normal(0, 0.001, action_dict[agent_name].shape)
+                # action_dict[agent_name] = action_dict[agent_name] + np.random.normal(0, 0.001, action_dict[agent_name].shape)
                 new_action = gym.spaces.utils.unflatten(self.real_action_spaces[agent_name], action_dict[agent_name])
                 new_action = list(new_action.values())
                 new_actions.append(new_action)
@@ -115,7 +116,8 @@ class Gogot(MultiAgentEnv):
         return dict(zip(self.possible_agents, rewards))
 
     def process_dones(self, dones):
-        dones = [False for _ in range(len(self.possible_agents))]
+        if not self.use_real_godot_done:
+            dones = [False for _ in range(len(self.possible_agents))]
         return dict(zip(self.possible_agents, dones))
 
     def dones_for_all(self):
