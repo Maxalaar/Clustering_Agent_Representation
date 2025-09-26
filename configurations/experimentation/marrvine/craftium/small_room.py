@@ -9,7 +9,7 @@ small_room = ExperimentationConfiguration(
 )
 small_room.environment_configuration = {
     'environment_name': 'SmallRoom-v0',
-    'resize_observation_shape': (64, 64),
+    # 'resize_observation_shape': (64, 64),
     'convert_to_grayscale': False,
     'reward_scale_factor': 1/500,
     'frame_stack_len': 4,
@@ -29,6 +29,7 @@ small_room.reinforcement_learning_configuration.architecture_configuration = {
     'activation_function_class': SiLU,
     'use_layer_normalization_cnn': False,
     'use_unified_cnn': True,
+    # 'channel_last': True,
 }
 
 # small_room.reinforcement_learning_configuration.rollout_fragment_length = 1024

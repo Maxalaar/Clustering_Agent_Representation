@@ -13,6 +13,7 @@ surround = ExperimentationConfiguration(
 )
 surround.environment_configuration = {
     'game_name': 'Surround-v5',
+    'difficulty': 3,
     'use_life_equal_episode': True,
     'repeat_action_probability': 0.05,
     'frameskip': 5,
@@ -91,8 +92,8 @@ surround.surrogate_policy_training_configuration.architecture_configuration = {
     'indexes_latent_space_to_clusterize': [10,],
 }
 
-surround.surrogate_policy_training_configuration.data_loader_number_workers = 2
-surround.surrogate_policy_training_configuration.data_loader_block_size = 2048 * 10
+surround.surrogate_policy_training_configuration.data_loader_number_workers = 4
+surround.surrogate_policy_training_configuration.data_loader_block_size = 2048 * 100
 surround.surrogate_policy_training_configuration.data_loader_max_blocks_in_memory = 4
 
 # Latent Space Analysis

@@ -8,6 +8,7 @@ from gymnasium.spaces import Box, Dict
 import numpy as np
 
 try:
+    from vizdoom.gymnasium_wrapper.base_gymnasium_env import VizdoomEnv
     from vizdoom import gymnasium_wrapper
 except ImportError:
     print('ViZDoom is not installed.')
@@ -90,8 +91,15 @@ class ViZDoom(gym.Env):
             os.chdir(temp_dir)
 
             # Create base environment with environment_configuration parameters
-            environment = gym.make(
-                self.game_name,
+            # environment = gym.make(
+            #     self.game_name,
+            #     frame_skip=environment_configuration.get('frame_skip', 4),
+            #     render_mode=self.render_mode,
+            #     use_multi_binary_action_space=True,
+            #     **environment_configuration.get('gym_make_kwargs', {})
+            # )
+            environment = VizdoomEnv(
+                level='deathmatch',
                 frame_skip=environment_configuration.get('frame_skip', 4),
                 render_mode=self.render_mode,
                 **environment_configuration.get('gym_make_kwargs', {})
