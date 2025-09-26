@@ -5,7 +5,7 @@ from utilities.image_compression import image_compression
 
 class TrajectoryDatasetWithRenderingGenerationConfiguration:
     def __init__(self):
-        self.file_name: str = 'trajectory_dataset_with_rending.h5'
+        self.file_name: str = 'trajectory_dataset_with_rendering.h5'
         self.explore: bool  = True
         self.number_iterations: int = 5
         self.minimal_steps_per_iteration_per_environment_runners: int = 10_000

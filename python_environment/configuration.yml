@@ -209,7 +209,7 @@ dependencies:
   - sympy=1.13.2
   - tbb=2021.8.0
   - tensorboard=2.18.0
-  - tensorboard-data-server=0.7.0
+  - tensorboard-data_for_clustering_function-server=0.7.0
   - threadpoolctl=3.5.0
   - tk=8.6.14
   - torchaudio=2.5.1

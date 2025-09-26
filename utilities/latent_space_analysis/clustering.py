@@ -12,4 +12,4 @@ def clustering(
     clustering_function = clustering_model.predict
 
     cluster_labels = clustering_function(data)
-    return cluster_labels, clustering_function
+    return clustering_function, cluster_labels
