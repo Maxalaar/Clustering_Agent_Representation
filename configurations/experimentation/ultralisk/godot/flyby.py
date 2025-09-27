@@ -15,6 +15,7 @@ flyby.environment_configuration = {
     'speedup': 60.0,
     'max_step': 2_000,
     'reward_scale_factor': 1e-4,
+    'use_real_godot_done': False,
 }
 
 flyby.ray_local_mode = False

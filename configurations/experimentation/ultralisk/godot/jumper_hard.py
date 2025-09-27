@@ -14,6 +14,7 @@ jumper_hard.environment_configuration = {
     'show_window': False,
     'speedup': 30,
     'max_step': 2_000,
+    'use_real_godot_done': False,
 }
 
 jumper_hard.ray_local_mode = False

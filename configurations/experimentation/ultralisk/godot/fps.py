@@ -15,9 +15,10 @@ fps.environment_configuration = {
     'speedup': 60.0,
     'max_step': 2_000,
     'reward_scale_factor': 1e-4,
+    'use_real_godot_done': False,
 }
 
-fps.ray_local_mode = False
+fps.ray_local_mode = True
 fps.ray_temporary_directory = '/home/maxalaar/ray_my_link'
 
 fps.reinforcement_learning_configuration.training_name = 'base'
@@ -28,8 +29,8 @@ fps.reinforcement_learning_configuration.checkpoint_frequency = 20
 fps.reinforcement_learning_configuration.evaluation_duration = 10
 fps.reinforcement_learning_configuration.compress_observations = True
 
-fps.reinforcement_learning_configuration.number_gpus_per_learner = 1
-fps.reinforcement_learning_configuration.number_environment_runners = 2
+fps.reinforcement_learning_configuration.number_gpus_per_learner = 0
+fps.reinforcement_learning_configuration.number_environment_runners = 1
 fps.reinforcement_learning_configuration.number_cpus_per_environment_runners = 1
 fps.reinforcement_learning_configuration.number_cpus_per_learner = 1
 fps.reinforcement_learning_configuration.number_gpus_per_environment_runners = 0

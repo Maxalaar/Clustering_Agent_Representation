@@ -1,0 +1,58 @@
+from torch.nn import LeakyReLU
+
+from configurations.structure.experimentation_configuration import ExperimentationConfiguration
+from rllib_repertory.architectures.dense_ppo import DensePPO
+
+super_slime_volley = ExperimentationConfiguration(
+    experimentation_name='godot/super_slime_volley',
+    environment_name='GogotRllib',
+)
+
+super_slime_volley.environment_configuration = {
+    'env_path': '/mnt/873a422e-1bf1-4c0b-b123-e47e6872b379/Programming_Projects/Godot_Projects/Super_Slime_Volley/Super_Slime_Volley.x86_64',
+    'action_repeat': None,
+    'show_window': False,
+    'speedup': 20.0,
+    'max_step': 2_000,
+    'reward_scale_factor': 1e-1,
+}
+
+super_slime_volley.ray_local_mode = False
+super_slime_volley.ray_temporary_directory = '/home/maxalaar/ray_my_link'
+
+super_slime_volley.reinforcement_learning_configuration.training_name = 'base'
+super_slime_volley.reinforcement_learning_configuration.disable_environment_checking = True
+super_slime_volley.reinforcement_learning_configuration.flatten_observations = False
+super_slime_volley.reinforcement_learning_configuration.evaluation_interval = 20
+super_slime_volley.reinforcement_learning_configuration.checkpoint_frequency = 20
+super_slime_volley.reinforcement_learning_configuration.evaluation_duration = 10
+super_slime_volley.reinforcement_learning_configuration.compress_observations = False
+
+super_slime_volley.reinforcement_learning_configuration.number_gpus_per_learner = 1
+super_slime_volley.reinforcement_learning_configuration.number_environment_runners = 4
+super_slime_volley.reinforcement_learning_configuration.number_cpus_per_environment_runners = 1
+super_slime_volley.reinforcement_learning_configuration.number_cpus_per_learner = 1
+super_slime_volley.reinforcement_learning_configuration.number_gpus_per_environment_runners = 0
+super_slime_volley.reinforcement_learning_configuration.evaluation_num_environment_runners = 0
+
+super_slime_volley.reinforcement_learning_configuration.batch_mode = 'complete_episodes'
+super_slime_volley.reinforcement_learning_configuration.rollout_fragment_length = 512
+super_slime_volley.reinforcement_learning_configuration.train_batch_size = 2048 * 4
+super_slime_volley.reinforcement_learning_configuration.minibatch_size = 512
+super_slime_volley.reinforcement_learning_configuration.number_epochs = 16
+super_slime_volley.reinforcement_learning_configuration.clip_policy_parameter = 0.2
+super_slime_volley.reinforcement_learning_configuration.entropy_coefficient = 0.005
+
+super_slime_volley.reinforcement_learning_configuration.architecture = DensePPO
+super_slime_volley.reinforcement_learning_configuration.architecture_configuration = {
+    'use_same_encoder_actor_critic': True,
+    'configuration_encoder_hidden_layers': [256, 512,],
+    'configuration_hidden_layers': [256,],
+    'activation_function': LeakyReLU(),
+}
+
+super_slime_volley.reinforcement_learning_configuration.is_multi_agent_training = True
+super_slime_volley.reinforcement_learning_configuration.policies = {'base_policy'}
+def my_policy_mapping_fn(agent_id, episode, **kwargs):
+    return 'base_policy'
+super_slime_volley.reinforcement_learning_configuration.policy_mapping_function = my_policy_mapping_fn

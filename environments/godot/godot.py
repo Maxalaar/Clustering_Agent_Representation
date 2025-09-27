@@ -50,10 +50,12 @@ class Gogot(MultiAgentEnv):
             new_agent_policy_name = agent_policy_name + '_' + str(i)
             self.agents.append(new_agent_policy_name)
             self.possible_agents.append(new_agent_policy_name)
+
             self.real_observation_spaces[new_agent_policy_name] = self.environment.observation_spaces[i]
-            self.real_action_spaces[new_agent_policy_name] = self.environment.action_spaces[i]
             self.observation_spaces[new_agent_policy_name] = flatten_space(self.environment.observation_spaces[i])
-            self.action_spaces[new_agent_policy_name] = flatten_space(self.environment.action_spaces[i])
+
+            self.real_action_spaces[new_agent_policy_name] = self.environment.action_spaces[i]
+            self.action_spaces[new_agent_policy_name] = self.environment.action_spaces[i]
 
         self.use_real_godot_done: float = environment_configuration.get('use_real_godot_done', True)
         self.reward_scale_factor: float = environment_configuration.get('reward_scale_factor', 1.0)
@@ -104,9 +106,7 @@ class Gogot(MultiAgentEnv):
 
         for agent_name in self.agents:
             if agent_name in action_dict.keys():
-                # action_dict[agent_name] = action_dict[agent_name] + np.random.normal(0, 0.001, action_dict[agent_name].shape)
-                new_action = gym.spaces.utils.unflatten(self.real_action_spaces[agent_name], action_dict[agent_name])
-                new_action = list(new_action.values())
+                new_action = list(action_dict[agent_name].values())
                 new_actions.append(new_action)
 
         return new_actions
