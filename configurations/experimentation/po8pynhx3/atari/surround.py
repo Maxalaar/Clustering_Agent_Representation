@@ -26,42 +26,6 @@ surround.environment_configuration = {
 
 surround.ray_local_mode = False
 
-surround.reinforcement_learning_configuration.training_name = 'base'
-surround.reinforcement_learning_configuration.flatten_observations = False
-surround.reinforcement_learning_configuration.evaluation_duration = 10
-surround.reinforcement_learning_configuration.compress_observations = True
-
-surround.reinforcement_learning_configuration.number_gpus_per_learner = 1
-surround.reinforcement_learning_configuration.number_environment_runners = 8
-surround.reinforcement_learning_configuration.number_cpus_per_environment_runners = 1
-surround.reinforcement_learning_configuration.number_cpus_per_learner = 1
-surround.reinforcement_learning_configuration.number_gpus_per_environment_runners = 0
-surround.reinforcement_learning_configuration.evaluation_num_environment_runners = 4
-
-surround.reinforcement_learning_configuration.rollout_fragment_length = 2048
-surround.reinforcement_learning_configuration.train_batch_size = 2048 * 16
-surround.reinforcement_learning_configuration.minibatch_size = 2048 * 2
-surround.reinforcement_learning_configuration.lambda_gae = 0.95
-surround.reinforcement_learning_configuration.kullback_leibler_coefficient = 0.5
-surround.reinforcement_learning_configuration.clip_policy_parameter = 0.1
-surround.reinforcement_learning_configuration.clip_value_function_parameter = 10
-surround.reinforcement_learning_configuration.entropy_coefficient = 0.01
-surround.reinforcement_learning_configuration.number_epochs = 10
-surround.reinforcement_learning_configuration.learning_rate = 0.00015
-surround.reinforcement_learning_configuration.gradient_clip = 100.0
-surround.reinforcement_learning_configuration.gradient_clip_by = 'global_norm'
-
-surround.reinforcement_learning_configuration.evaluation_duration = 10
-
-surround.reinforcement_learning_configuration.architecture = CnnPPO
-surround.reinforcement_learning_configuration.architecture_configuration = {
-    'configuration_cnn': [(16, 4, 2), (32, 4, 2), (64, 4, 2), (128, 4, 2)],
-    'configuration_hidden_layers': [512, 256, 128],
-    'activation_function_class': LeakyReLU,
-    'use_layer_normalization_cnn': True,
-    'use_share_cnn': True,
-}
-
 # Video Episodes
 surround.video_episodes_generation_configuration.number_environment_runners = 4
 surround.video_episodes_generation_configuration.environment_configuration = {
@@ -74,6 +38,8 @@ surround.trajectory_dataset_generation_configuration.number_iterations = 800
 surround.trajectory_dataset_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 2500
 
 # Trajectory Dataset Generation With Rending
+surround.trajectory_dataset_with_rending_generation_configuration.file_name = 'trajectory_dataset_with_color_rendering.h5'
+surround.trajectory_dataset_with_rending_generation_configuration.image_compression_configuration.update({'grayscale': False,})
 surround.trajectory_dataset_with_rending_generation_configuration.number_environment_runners = 4
 surround.trajectory_dataset_with_rending_generation_configuration.number_iterations = 40
 surround.trajectory_dataset_with_rending_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 1_000
@@ -98,8 +64,8 @@ surround.surrogate_policy_training_configuration.data_loader_max_blocks_in_memor
 # Latent Space Analysis
 max_numbers_clusters = 30
 surround.latent_space_analysis_configuration.numbers_clusters = list(range(2, max_numbers_clusters+1))
-surround.latent_space_analysis_configuration.number_data = 5_000
-surround.latent_space_analysis_configuration.number_points_for_silhouette_score = 5_000
-surround.latent_space_analysis_configuration.number_data_projection_2d = 5_000
+surround.latent_space_analysis_configuration.number_data = 50_000
+surround.latent_space_analysis_configuration.number_points_for_silhouette_score = 10_000
+surround.latent_space_analysis_configuration.number_data_projection_2d = 10_000
 surround.latent_space_analysis_configuration.number_data_with_rending = 10_000
 surround.latent_space_analysis_configuration.clustering_arguments = {'n_init': 10}

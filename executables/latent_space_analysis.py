@@ -31,6 +31,10 @@ def latent_space_analysis(
         device=torch.device('cpu'),
 ):
     surrogate_policy_checkpoint_paths: List[Path] = process_surrogate_policy_checkpoint_paths(surrogate_policy_directory)
+    assert len(surrogate_policy_checkpoint_paths) > 0, (
+        f"No surrogate policy checkpoint paths found in '{surrogate_policy_directory}'. "
+        "Please ensure the directory exists and contains valid checkpoint files."
+    )
 
     latent_space_analysis_configuration: LatentSpaceAnalysisConfiguration = experimentation_configuration.latent_space_analysis_configuration
 
@@ -47,6 +51,7 @@ def latent_space_analysis(
     actions: np.array = actions.cpu().numpy()
 
     for number_clusters in latent_space_analysis_configuration.numbers_clusters:
+        print('clustering in observation space : ' + str(number_clusters) + ' clusters')
         _, observation_cluster_labels = clustering(
             data=observations,
             number_clusters=number_clusters,
@@ -58,6 +63,7 @@ def latent_space_analysis(
             value=observation_cluster_labels,
         )
 
+        print('clustering in action space : ' + str(number_clusters) + ' clusters')
         _, action_cluster_labels = clustering(
             data=actions,
             number_clusters=number_clusters,
@@ -68,6 +74,7 @@ def latent_space_analysis(
             number_clusters=number_clusters,
             value=action_cluster_labels,
         )
+        print()
 
     observations_with_rending, renderings, _ = get_data(
         dataset_names=['observations', 'renderings', 'actions'],
@@ -156,14 +163,14 @@ def latent_space_analysis(
         del surrogate_policy
 
     for number_clusters in latent_space_analysis_configuration.numbers_clusters:
-        local_path = surrogate_policy_checkpoint_path.relative_to(experimentation_configuration.surrogate_policy_storage_path).parents[2]
+        local_path = surrogate_policy_checkpoint_paths[0].relative_to(experimentation_configuration.surrogate_policy_storage_path).parents[2]
         latent_space_analysis_storage_path = experimentation_configuration.latent_space_analysis_storage_path / local_path / (str(number_clusters) + '_clusters')
         latent_space_analysis_result.save_result_for_one_number_clusters(
             number_clusters=number_clusters,
             path=latent_space_analysis_storage_path,
         )
 
-    local_path = surrogate_policy_checkpoint_path.relative_to(experimentation_configuration.surrogate_policy_storage_path).parents[2]
+    local_path = surrogate_policy_checkpoint_paths[0].relative_to(experimentation_configuration.surrogate_policy_storage_path).parents[2]
     latent_space_analysis_storage_path = experimentation_configuration.latent_space_analysis_storage_path / local_path
     latent_space_analysis_result.save_result_for_all_number_clusters(
         numbers_clusters=latent_space_analysis_configuration.numbers_clusters,

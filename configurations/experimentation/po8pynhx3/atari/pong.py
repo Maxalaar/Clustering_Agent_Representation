@@ -39,12 +39,14 @@ pong.trajectory_dataset_generation_configuration.number_iterations = 400
 pong.trajectory_dataset_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 2500
 
 # Trajectory Dataset Generation With Rending
+pong.trajectory_dataset_with_rending_generation_configuration.file_name = 'trajectory_dataset_with_color_rendering.h5'
+pong.trajectory_dataset_with_rending_generation_configuration.image_compression_configuration.update({'grayscale': False,})
 pong.trajectory_dataset_with_rending_generation_configuration.number_environment_runners = 4
 pong.trajectory_dataset_with_rending_generation_configuration.number_iterations = 40
 pong.trajectory_dataset_with_rending_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 1_000
 
 # Surrogate Policy Training
-pong.surrogate_policy_training_configuration.training_name = 'base'
+pong.surrogate_policy_training_configuration.training_name = 'small_v2'
 pong.surrogate_policy_training_configuration.architecture_type = CnnSurrogatePolicy
 pong.surrogate_policy_training_configuration.number_surrogate_policies_to_train = 3
 pong.surrogate_policy_training_configuration.maximum_training_epoch_by_policy = 100
@@ -52,7 +54,7 @@ pong.surrogate_policy_training_configuration.model_checkpoint_time_interval = ti
 pong.surrogate_policy_training_configuration.batch_size = 2048
 pong.surrogate_policy_training_configuration.architecture_configuration = {
     'configuration_cnn': [(16, 4, 2), (32, 4, 2), (64, 4, 2), (128, 4, 2)],
-    'configuration_hidden_layers': [128,],
+    'configuration_hidden_layers': [64],
     'indexes_latent_space_to_clusterize': [10,],
 }
 
@@ -63,6 +65,7 @@ pong.surrogate_policy_training_configuration.data_loader_max_blocks_in_memory = 
 # Latent Space Analysis
 max_numbers_clusters = 30
 pong.latent_space_analysis_configuration.numbers_clusters = list(range(2, max_numbers_clusters+1))
+pong.latent_space_analysis_configuration.indexes_latent_space_to_clusterize = [8,]
 pong.latent_space_analysis_configuration.number_data = 50_000
 pong.latent_space_analysis_configuration.number_points_for_silhouette_score = 1_000
 pong.latent_space_analysis_configuration.number_data_projection_2d = 10_000

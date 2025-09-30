@@ -59,7 +59,7 @@ bipedal_walker.surrogate_policy_evaluation_configuration.number_environment_runn
 bipedal_walker.surrogate_policy_evaluation_configuration.number_gpus_per_environment_runners = 0.1
 
 # Latent Space Analysis
-max_numbers_clusters = 20
+max_numbers_clusters = 30
 bipedal_walker.latent_space_analysis_configuration.numbers_clusters = list(range(2, max_numbers_clusters+1))
 bipedal_walker.latent_space_analysis_configuration.number_data_with_rending = 10_000
 bipedal_walker.latent_space_analysis_configuration.indexes_latent_space_to_clusterize = [5,]

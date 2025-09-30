@@ -56,6 +56,13 @@ breakout.trajectory_dataset_generation_configuration.number_environment_runners 
 breakout.trajectory_dataset_generation_configuration.number_iterations = 100
 breakout.trajectory_dataset_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 10_000
 
+# Trajectory Dataset Generation With Rending
+breakout.trajectory_dataset_with_rending_generation_configuration.file_name = 'trajectory_dataset_with_color_rendering.h5'
+breakout.trajectory_dataset_with_rending_generation_configuration.image_compression_configuration.update({'grayscale': False,})
+breakout.trajectory_dataset_with_rending_generation_configuration.number_environment_runners = 4
+breakout.trajectory_dataset_with_rending_generation_configuration.number_iterations = 40
+breakout.trajectory_dataset_with_rending_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 1_000
+
 # Latent Space Analysis
 max_numbers_clusters = 30
 breakout.latent_space_analysis_configuration.numbers_clusters = list(range(2, max_numbers_clusters+1))

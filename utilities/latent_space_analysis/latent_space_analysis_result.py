@@ -12,6 +12,50 @@ from sklearn.metrics import (
 from utilities.save_dictionary_to_file import save_dictionary_to_file
 
 
+def save_results_txt(metrics: dict, path: Path) -> None:
+    """
+    Sauvegarde les résultats de chaque métrique dans un fichier .txt séparé.
+
+    Args:
+        metrics: Dictionnaire de métriques (ex: {"silhouette": [0.88, 1.14, ...], ...})
+        output_dir: Répertoire de sortie pour les fichiers .txt
+    """
+    path.mkdir(exist_ok=True)  # Crée le répertoire s'il n'existe pas
+
+    # On suppose que toutes les métriques ont la même longueur
+    number_clusters_list = list(metrics.values())[0]
+    clusters = range(2, len(number_clusters_list) + 2)
+
+    for metric_name, values in metrics.items():
+        file_path = path / f"{metric_name}.txt"
+        with open(file_path, "w") as f:
+            for cluster, value in zip(clusters, values):
+                f.write(f"({cluster},{value:.2f})\n")
+        print(f"Fichier sauvegardé : {file_path}")
+
+def generate_pdf_figures(metrics: dict, path: Path) -> None:
+    """
+    Generates and saves a PDF figure for each metric.
+
+    Args:
+        metrics: Dictionary of metrics (e.g., {"silhouette": [0.88, 1.14, ...], ...})
+        path: Output directory for PDFs
+    """
+    number_clusters_list = list(range(2, len(list(metrics.values())[0]) + 2))
+
+    for metric_name, values in metrics.items():
+        plt.figure(figsize=(6, 4))
+        plt.plot(number_clusters_list, values, marker="o", label=metric_name)
+        plt.xlabel("Number of clusters")
+        plt.title(metric_name.replace('_', ' ').title())
+        plt.grid(True)
+        plt.legend()
+        file_path = path / f"{metric_name}.pdf"
+        plt.savefig(file_path, format="pdf")
+        plt.close()
+        print(f"Figure saved: {file_path}")
+
+
 class LatentSpaceAnalysisResult:
     def __init__(self):
         self.data: Dict[str, Dict[int, List]] = {}
@@ -38,8 +82,8 @@ class LatentSpaceAnalysisResult:
             'clustering_quality': information['silhouette_score'],
             'clustering_universality': information['clustering_between_surrogate_policies'],
             'abstraction_score': {
-                'rand_score': information['clustering_between_surrogate_policies']['rand_score']['mean'] - max(information['latent_space_and_observation_clustering']['rand_score']['mean'], information['latent_space_and_action_clustering']['rand_score']['mean']),
-                'adjusted_rand_score': information['clustering_between_surrogate_policies']['adjusted_rand_score']['mean'] - max(information['latent_space_and_observation_clustering']['adjusted_rand_score']['mean'], information['latent_space_and_action_clustering']['adjusted_rand_score']['mean']),
+                'rand_score': 1 - max(information['latent_space_and_observation_clustering']['rand_score']['mean'], information['latent_space_and_action_clustering']['rand_score']['mean']),
+                'adjusted_rand_score': 1 - max(information['latent_space_and_observation_clustering']['adjusted_rand_score']['mean'], information['latent_space_and_action_clustering']['adjusted_rand_score']['mean']),
             }
         }
 
@@ -87,22 +131,8 @@ class LatentSpaceAnalysisResult:
             "abstraction_score_adjusted_rand_score": abstraction_score_adjusted_rand_score_list,
         }
 
-        # Générer et sauvegarder une figure par métrique
-        for metric_name, values in metrics.items():
-            plt.figure(figsize=(6, 4))
-            plt.plot(number_clusters_list, values, marker="o", label=metric_name)
-            plt.xlabel("Number of clusters")
-            # plt.ylabel(metric_name.replace("_", " ").title())
-            # plt.title(metric_name)
-            plt.title(metric_name.replace('_', ' ').title())
-            plt.grid(True)
-            plt.legend()
-
-            file_path = path / f"{metric_name}.pdf"
-            plt.savefig(file_path, format="pdf")
-            plt.close()
-
-            print(f"Figure sauvegardée : {file_path}")
+        generate_pdf_figures(metrics=metrics, path=path)
+        save_results_txt(metrics=metrics, path=path)
 
     def compute_silhouette_score(self, number_clusters: int):
         try:
