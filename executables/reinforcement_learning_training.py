@@ -10,6 +10,7 @@ from ray.rllib.algorithms.ppo import PPOConfig, PPO
 from ray.rllib.algorithms.appo import APPOConfig, APPO
 from ray.rllib.algorithms.dqn import DQNConfig, DQN
 from ray.rllib.connectors.env_to_module import FlattenObservations
+from ray.rllib.core.rl_module import MultiRLModuleSpec
 from ray.rllib.core.rl_module.default_model_config import DefaultModelConfig
 from ray.rllib.utils.from_config import NotProvided
 from ray.rllib.algorithms import AlgorithmConfig, Algorithm
@@ -71,6 +72,7 @@ def reinforcement_learning_training(experimentation_configuration: Experimentati
         env=experimentation_configuration.environment_name,
         env_config=experimentation_configuration.environment_configuration,
         normalize_actions=reinforcement_learning_configuration.normalize_actions,
+        disable_env_checking=reinforcement_learning_configuration.disable_environment_checking,
     )
 
     # Reinforcement Learning Module
@@ -83,6 +85,13 @@ def reinforcement_learning_training(experimentation_configuration: Experimentati
     if reinforcement_learning_configuration.architecture_configuration is not None:
         algorithm_configuration.rl_module(
             model_config=reinforcement_learning_configuration.architecture_configuration,
+        )
+
+    # Multi Agent
+    if reinforcement_learning_configuration.is_multi_agent_training:
+        algorithm_configuration.multi_agent(
+            policies=reinforcement_learning_configuration.policies,
+            policy_mapping_fn=reinforcement_learning_configuration.policy_mapping_function,
         )
 
     # Training

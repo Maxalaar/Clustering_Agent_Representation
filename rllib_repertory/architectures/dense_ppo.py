@@ -31,10 +31,12 @@ class DensePPO(TorchRLModule, ValueFunctionAPI):
         # Dictionnaire pour stocker les activations via hooks
         self.activations = {}
 
+        print('Observation Space : ' + str(self.observation_space))
+        print('Observation Space shape : ' + str(self.observation_space.shape))
+        print('Action Space : ' + str(self.action_space))
+
         self.inpout_size = get_preprocessor(self.observation_space)(self.observation_space).size
         self.output_size = self.get_inference_action_dist_cls().required_input_dim(space=self.action_space)
-
-        print('Observation Space shape : ' + str(self.observation_space.shape))
 
         if self.use_same_encoder_actor_critic:
             self.encoder_layers = create_dense_architecture(

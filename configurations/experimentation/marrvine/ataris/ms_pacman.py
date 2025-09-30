@@ -10,12 +10,12 @@ ms_pacman = ExperimentationConfiguration(
 )
 ms_pacman.environment_configuration = {
     'game_name': 'MsPacman-v5',
-    'repeat_action_probability': 0.05,
     'use_life_equal_episode': True,
+    'repeat_action_probability': 0.05,
     'frameskip': 5,
     'resize_observation_shape': (64, 64),
     'convert_to_grayscale': True,
-    'reward_scale_factor': 0.05,
+    'reward_scale_factor': 1e-3,
     'frame_stack_len': 4,
     'normalize_observation': True,
     'observation_numpy_type': np.float16,
@@ -36,8 +36,8 @@ ms_pacman.reinforcement_learning_configuration.number_gpus_per_environment_runne
 ms_pacman.reinforcement_learning_configuration.evaluation_num_environment_runners = 4
 
 ms_pacman.reinforcement_learning_configuration.rollout_fragment_length = 2048
-ms_pacman.reinforcement_learning_configuration.train_batch_size = 2048 * 8
-ms_pacman.reinforcement_learning_configuration.minibatch_size = 2048
+ms_pacman.reinforcement_learning_configuration.train_batch_size = 2048 * 16
+ms_pacman.reinforcement_learning_configuration.minibatch_size = 2048 * 2
 ms_pacman.reinforcement_learning_configuration.lambda_gae = 0.95
 ms_pacman.reinforcement_learning_configuration.kullback_leibler_coefficient = 0.5
 ms_pacman.reinforcement_learning_configuration.clip_policy_parameter = 0.1

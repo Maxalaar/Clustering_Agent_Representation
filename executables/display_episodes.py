@@ -16,7 +16,7 @@ from utilities.get_configuration_class import get_configuration_class
 def display_episodes_with_human_rendering(
     reinforcement_learning_path: Path,
     local_mode: bool = False,
-    display_observation: bool = False,
+    explore: bool = False,
 ):
     warnings.filterwarnings("ignore", category=DeprecationWarning)
     ray.init(local_mode=local_mode)
@@ -35,10 +35,6 @@ def display_episodes_with_human_rendering(
     algorithm_configuration.env_config.update({
         'render_mode': 'rgb_array',
     })
-    if display_observation:
-        algorithm_configuration.env_config.update({
-            'display_observation': True,
-        })
 
     algorithm_configuration.learners(
         num_learners=0,
@@ -58,7 +54,7 @@ def display_episodes_with_human_rendering(
         evaluation_parallel_to_training=False,
         evaluation_duration_unit='episodes',
         evaluation_sample_timeout_s=60*60,
-        evaluation_config=AlgorithmConfig.overrides(explore=False),
+        evaluation_config=AlgorithmConfig.overrides(explore=explore),
     )
 
     algorithm: Algorithm = algorithm_configuration.build()
@@ -77,15 +73,15 @@ if __name__ == '__main__':
     )
 
     parser.add_argument(
-        '--local_mode',
+        '--explore',
         action='store_true',
-        help="Run RLlib in local mode."
+        help="Agent explore during the episode."
     )
 
     parser.add_argument(
-        '--display_observation',
+        '--local_mode',
         action='store_true',
-        help="Display agent observation."
+        help="Run RLlib in local mode."
     )
 
     arguments = parser.parse_args()
@@ -94,4 +90,8 @@ if __name__ == '__main__':
     if not reinforcement_learning_path.is_absolute():
         reinforcement_learning_path = Path.cwd() / reinforcement_learning_path
 
-    display_episodes_with_human_rendering(reinforcement_learning_path, local_mode=arguments.local_mode, display_observation=arguments.display_observation)
+    display_episodes_with_human_rendering(
+        reinforcement_learning_path,
+        local_mode=arguments.local_mode,
+        explore=arguments.explore,
+    )
