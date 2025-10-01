@@ -4,12 +4,21 @@ import tkinter as tk
 
 
 class NeuralNetworkVisualizer:
-    def __init__(self, model, width=800, height=600, neuron_radius=20, max_connections_per_layer=None):
+    def __init__(
+            self,
+            model,
+            width=800,
+            height=600,
+            neuron_radius=20,
+            max_connections_per_layer=None,
+            batch_index_to_visualize: int = 0,
+    ):
         self.model = model
         self.width = width
         self.height = height
         self.neuron_radius = neuron_radius
         self.max_connections_per_layer = max_connections_per_layer
+        self.batch_index_to_visualize = batch_index_to_visualize
 
         self.window = tk.Toplevel()
         self.window.title("Neural Network Visualizer")
@@ -98,7 +107,7 @@ class NeuralNetworkVisualizer:
         )
 
     def _save_activation(self, idx, tensor):
-        act = tensor.detach().cpu()[0] if tensor.dim() > 1 else tensor.detach().cpu()
+        act = tensor.detach().cpu()[self.batch_index_to_visualize] if tensor.dim() > 1 else tensor.detach().cpu()
         self._activations[idx] = act  # Store as tensor
 
     # def _save_activation(self, idx, tensor):
