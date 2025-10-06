@@ -22,7 +22,6 @@ if __name__ == '__main__':
         'pip install bokeh',
         'pip install selenium',
         'pip install imbalanced-learn',
-        'pip install "gymnasium>=1.1.0"',
         'pip install pettingzoo',
         'pip install "ale-py>=0.11.1"',
         'pip install Box2D',
@@ -36,6 +35,7 @@ if __name__ == '__main__':
         'pip install wandb',
         'pip install vizdoom',
         'pip install godot-rl',
+        'pip install "gymnasium>=1.1.0"',
         # 'pip install minihack',
 
         # 'conda install -c conda-forge pyopengl',

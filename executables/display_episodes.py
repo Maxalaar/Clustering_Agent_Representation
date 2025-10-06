@@ -11,16 +11,21 @@ from rllib_repertory.find_best_checkpoint_path import find_best_reinforcement_le
 from rllib_repertory.get_checkpoint_algorithm_configuration import get_checkpoint_algorithm_configuration
 from rllib_repertory.register_human_rendering_environment_creator import register_human_rendering_environment_creator
 from utilities.get_configuration_class import get_configuration_class
+from utilities.neural_network_visualizer_callbacks import NeuralNetworkVisualizerCallbacks
 
 
 def display_episodes_with_human_rendering(
+    experimentation_configuration: ExperimentationConfiguration,
     reinforcement_learning_path: Path,
-    local_mode: bool = False,
-    explore: bool = False,
 ):
     warnings.filterwarnings("ignore", category=DeprecationWarning)
-    ray.init(local_mode=local_mode)
+    ray.init(
+        local_mode=experimentation_configuration.ray_local_mode,
+        _temp_dir=experimentation_configuration.ray_temporary_directory,
+    )
     register_environments()
+
+    display_episodes_configuration = experimentation_configuration.display_episodes_configuration
 
     best_checkpoints_path: Path = find_best_reinforcement_learning_checkpoint_path(reinforcement_learning_path)
     algorithm_configuration = get_checkpoint_algorithm_configuration(best_checkpoints_path)
@@ -35,6 +40,10 @@ def display_episodes_with_human_rendering(
     algorithm_configuration.env_config.update({
         'render_mode': 'rgb_array',
     })
+
+    algorithm_configuration.env_config.update(
+        display_episodes_configuration.environment_configuration
+    )
 
     algorithm_configuration.learners(
         num_learners=0,
@@ -54,8 +63,13 @@ def display_episodes_with_human_rendering(
         evaluation_parallel_to_training=False,
         evaluation_duration_unit='episodes',
         evaluation_sample_timeout_s=60*60,
-        evaluation_config=AlgorithmConfig.overrides(explore=explore),
+        evaluation_config=AlgorithmConfig.overrides(explore=display_episodes_configuration.explore),
     )
+
+    if display_episodes_configuration.use_neural_network_visualizer:
+        algorithm_configuration.callbacks(
+            NeuralNetworkVisualizerCallbacks
+        )
 
     algorithm: Algorithm = algorithm_configuration.build()
 
@@ -67,31 +81,26 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Generate episode human_rendering from policy.')
 
     parser.add_argument(
+        '--experimentation_configuration_file',
+        type=str,
+        help="The path of the experimentation configuration file (e.g., './configurations/experimentation/cartpole.py')"
+    )
+
+    parser.add_argument(
         '--reinforcement_learning_path',
         type=str,
         help="The path of repository with the reinforcement learning checkpoint (e.g., './experiments/cartpole/reinforcement_learning/base')"
     )
 
-    parser.add_argument(
-        '--explore',
-        action='store_true',
-        help="Agent explore during the episode."
-    )
-
-    parser.add_argument(
-        '--local_mode',
-        action='store_true',
-        help="Run RLlib in local mode."
-    )
 
     arguments = parser.parse_args()
+    configuration_class = get_configuration_class(arguments.experimentation_configuration_file)
 
     reinforcement_learning_path = Path(arguments.reinforcement_learning_path)
     if not reinforcement_learning_path.is_absolute():
         reinforcement_learning_path = Path.cwd() / reinforcement_learning_path
 
     display_episodes_with_human_rendering(
-        reinforcement_learning_path,
-        local_mode=arguments.local_mode,
-        explore=arguments.explore,
+        experimentation_configuration=configuration_class,
+        reinforcement_learning_path=reinforcement_learning_path,
     )

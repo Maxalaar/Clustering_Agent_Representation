@@ -2,6 +2,7 @@ from pathlib import Path
 from typing import Optional, List
 import yaml
 
+from configurations.structure.display_episodes_configuration import DisplayEpisodesConfiguration
 from configurations.structure.latent_space_analysis_configuration import LatentSpaceAnalysisConfiguration
 from configurations.structure.reinforcement_learning_configuration import ReinforcementLearningConfiguration
 from configurations.structure.rendering_trajectory_dataset_generation_configuration import \
@@ -62,6 +63,9 @@ class ExperimentationConfiguration:
         # Latent Space Analysis
         self.latent_space_analysis_storage_path: Path = self.experimentation_storage_path / 'latent_space_analysis'
         self.latent_space_analysis_configuration: Optional[LatentSpaceAnalysisConfiguration] = LatentSpaceAnalysisConfiguration()
+
+        # Display Episodes
+        self.display_episodes_configuration: Optional[DisplayEpisodesConfiguration] = DisplayEpisodesConfiguration()
 
     def environment_to_yaml_file(self, directory: Path):
         directory.mkdir(parents=True, exist_ok=True)
