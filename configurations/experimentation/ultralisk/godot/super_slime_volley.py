@@ -1,3 +1,4 @@
+from ray.rllib.utils.from_config import NotProvided
 from torch.nn import LeakyReLU
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
@@ -14,7 +15,7 @@ super_slime_volley.environment_configuration = {
     'show_window': False,
     'speedup': 20.0,
     'max_step': 2_000,
-    'reward_scale_factor': 1e-1,
+    'reward_scale_factor': 1.0,
     'frame_stack_len': 1,
 }
 
@@ -36,27 +37,40 @@ super_slime_volley.reinforcement_learning_configuration.number_cpus_per_learner 
 super_slime_volley.reinforcement_learning_configuration.number_gpus_per_environment_runners = 0
 super_slime_volley.reinforcement_learning_configuration.evaluation_num_environment_runners = 0
 
-super_slime_volley.reinforcement_learning_configuration.batch_mode = 'complete_episodes'
-super_slime_volley.reinforcement_learning_configuration.rollout_fragment_length = 512
+# super_slime_volley.reinforcement_learning_configuration.batch_mode = 'complete_episodes'
+# super_slime_volley.reinforcement_learning_configuration.rollout_fragment_length = 512
 super_slime_volley.reinforcement_learning_configuration.train_batch_size = 2048 * 4
-super_slime_volley.reinforcement_learning_configuration.minibatch_size = 2048
-super_slime_volley.reinforcement_learning_configuration.number_epochs = 16
+super_slime_volley.reinforcement_learning_configuration.minibatch_size = 1024
+super_slime_volley.reinforcement_learning_configuration.number_epochs = 8
 super_slime_volley.reinforcement_learning_configuration.clip_policy_parameter = 0.2
-super_slime_volley.reinforcement_learning_configuration.entropy_coefficient = 0.005
+super_slime_volley.reinforcement_learning_configuration.entropy_coefficient = 0.01
 
 super_slime_volley.reinforcement_learning_configuration.architecture = DensePPO
 super_slime_volley.reinforcement_learning_configuration.architecture_configuration = {
     # 'use_same_encoder_actor_critic': True,
-    # 'configuration_encoder_hidden_layers': [32, 64,],
-    # 'configuration_hidden_layers': [32,],
+    # 'configuration_encoder_hidden_layers': [64, 128,],
+    # 'configuration_hidden_layers': [64,],
     # 'activation_function': LeakyReLU(),
 
-    'configuration_encoder_hidden_layers': [64, 128, 64],
+    'configuration_encoder_hidden_layers': [64, 64],
     'activation_function_class': LeakyReLU,
 }
 
 super_slime_volley.reinforcement_learning_configuration.is_multi_agent_training = True
-super_slime_volley.reinforcement_learning_configuration.policies = {'base_policy'}
+
+# super_slime_volley.reinforcement_learning_configuration.policies = {'base_policy'}
+# def my_policy_mapping_fn(agent_id, episode, **kwargs):
+#     return 'base_policy'
+
+super_slime_volley.reinforcement_learning_configuration.policies = {
+    '0',
+    '1',
+    '2',
+    '3',
+}
 def my_policy_mapping_fn(agent_id, episode, **kwargs):
-    return 'base_policy'
+    return agent_id[-1]
+
 super_slime_volley.reinforcement_learning_configuration.policy_mapping_function = my_policy_mapping_fn
+super_slime_volley.reinforcement_learning_configuration.checkpoint_score_attribute = 'ray/tune/num_env_steps_trained_lifetime'
+

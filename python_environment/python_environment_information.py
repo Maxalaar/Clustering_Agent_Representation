@@ -2,7 +2,7 @@ import ray
 import sys
 import os
 import torch
-import tensorflow
+# import tensorflow
 
 
 def environment_information():
@@ -18,7 +18,7 @@ def environment_information():
     print('Python version:', sys.version)
     print('Ray version:', ray.__version__)
     print('PyTorch version:', torch.__version__)
-    print('Tensorflow version:', tensorflow.__version__)
+    # print('Tensorflow version:', tensorflow.__version__)
     print()
 
     # Check CUDA availability and display GPU information

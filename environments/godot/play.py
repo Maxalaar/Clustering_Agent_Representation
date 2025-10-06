@@ -27,7 +27,7 @@ if __name__ == "__main__":
     ray.init(local_mode=False)
     register_environments()
 
-    reinforcement_learning_path = Path('/mnt/873a422e-1bf1-4c0b-b123-e47e6872b379/Programming_Projects/Pycharm_Projects/Clustering_Agent_Latent_Space/experiments/godot/super_slime_volley/reinforcement_learning/base/version_3')
+    reinforcement_learning_path = Path('/mnt/873a422e-1bf1-4c0b-b123-e47e6872b379/Programming_Projects/Pycharm_Projects/Clustering_Agent_Latent_Space/experiments/godot/super_slime_volley/reinforcement_learning/base/version_0')
     best_checkpoints_path: Path = find_best_reinforcement_learning_checkpoint_path(reinforcement_learning_path)
     algorithm_configuration = get_checkpoint_algorithm_configuration(best_checkpoints_path)
 
@@ -60,7 +60,7 @@ if __name__ == "__main__":
         evaluation_parallel_to_training=False,
         evaluation_duration_unit='episodes',
         evaluation_sample_timeout_s=60 * 60,
-        evaluation_config=AlgorithmConfig.overrides(explore=False),
+        evaluation_config=AlgorithmConfig.overrides(explore=True),
     )
 
     class MyCallbacks(DefaultCallbacks):

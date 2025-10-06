@@ -99,6 +99,9 @@ class Gogot(MultiAgentEnv):
         self.current_step: Optional[int] = None
         self.max_step: Optional[int] = environment_configuration.get("max_step", None)
 
+        self.observation_space = gym.spaces.Dict(self.observation_spaces)
+        self.action_space = gym.spaces.Dict(self.action_spaces)
+
     def reset(self, seed=None, options=None):
         observation, information = self.environment.reset(seed=seed)
         self.current_step = 0
