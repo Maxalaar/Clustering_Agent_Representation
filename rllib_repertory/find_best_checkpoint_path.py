@@ -11,10 +11,11 @@ from configurations.structure.experimentation_configuration import Experimentati
 
 
 def find_best_reinforcement_learning_checkpoint_path(
+        experimentation_configuration: ExperimentationConfiguration,
         reinforcement_learning_path: Path,
 ):
     analysis = ExperimentAnalysis(reinforcement_learning_path)
-    metric = 'evaluation/env_runners/episode_return_mean'
+    metric = experimentation_configuration.reinforcement_learning_configuration.checkpoint_score_attribute  #'evaluation/env_runners/episode_return_mean'
 
     best_trial: Trial = analysis.get_best_trial(metric=metric, mode='max')
 

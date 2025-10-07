@@ -27,7 +27,10 @@ def display_episodes_with_human_rendering(
 
     display_episodes_configuration = experimentation_configuration.display_episodes_configuration
 
-    best_checkpoints_path: Path = find_best_reinforcement_learning_checkpoint_path(reinforcement_learning_path)
+    best_checkpoints_path: Path = find_best_reinforcement_learning_checkpoint_path(
+        experimentation_configuration,
+        reinforcement_learning_path,
+    )
     algorithm_configuration = get_checkpoint_algorithm_configuration(best_checkpoints_path)
 
     human_rendering_environment_name = register_human_rendering_environment_creator(

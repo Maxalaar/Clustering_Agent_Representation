@@ -72,5 +72,5 @@ def my_policy_mapping_fn(agent_id, episode, **kwargs):
     return agent_id[-1]
 
 super_slime_volley.reinforcement_learning_configuration.policy_mapping_function = my_policy_mapping_fn
-super_slime_volley.reinforcement_learning_configuration.checkpoint_score_attribute = 'ray/tune/num_env_steps_trained_lifetime'
+super_slime_volley.reinforcement_learning_configuration.checkpoint_score_attribute = 'num_episodes_lifetime'
 
