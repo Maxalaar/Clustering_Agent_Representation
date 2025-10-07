@@ -11,6 +11,7 @@ class NeuralNetworkVisualizer:
             height=600,
             neuron_radius=20,
             max_connections_per_layer=None,
+            window_title: str = 'Neural Network Visualizer',
             batch_index_to_visualize: int = 0,
     ):
         self.model = model
@@ -21,7 +22,7 @@ class NeuralNetworkVisualizer:
         self.batch_index_to_visualize = batch_index_to_visualize
 
         self.window = tk.Toplevel()
-        self.window.title("Neural Network Visualizer")
+        self.window.title(window_title)
         self.canvas = tk.Canvas(self.window, width=self.width, height=self.height, bg='white')
         self.canvas.pack()
 

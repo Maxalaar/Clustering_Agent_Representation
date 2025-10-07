@@ -11,7 +11,7 @@ from rllib_repertory.find_best_checkpoint_path import find_best_reinforcement_le
 from rllib_repertory.get_checkpoint_algorithm_configuration import get_checkpoint_algorithm_configuration
 from rllib_repertory.register_human_rendering_environment_creator import register_human_rendering_environment_creator
 from utilities.get_configuration_class import get_configuration_class
-from utilities.neural_network_visualizer_callbacks import NeuralNetworkVisualizerCallbacks
+from utilities.neural_network_visualizer_callbacks import create_neural_network_visualizer_callback
 
 
 def display_episodes_with_human_rendering(
@@ -71,7 +71,12 @@ def display_episodes_with_human_rendering(
 
     if display_episodes_configuration.use_neural_network_visualizer:
         algorithm_configuration.callbacks(
-            NeuralNetworkVisualizerCallbacks
+            create_neural_network_visualizer_callback(
+                is_multi_agents = experimentation_configuration.reinforcement_learning_configuration.is_multi_agents_training,
+                max_connections_per_layer = display_episodes_configuration.max_connections_per_layer,
+                policies_name = display_episodes_configuration.policies_name,
+                policies_name_to_batch_indices_to_visualize= display_episodes_configuration.policies_name_to_batch_indices_to_visualize,
+            )
         )
 
     algorithm: Algorithm = algorithm_configuration.build()

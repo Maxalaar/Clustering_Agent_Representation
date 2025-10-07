@@ -1,8 +1,10 @@
-from typing import Dict
+from typing import Dict, List, Optional
 
 
 class DisplayEpisodesConfiguration:
     explore: bool = False
     use_neural_network_visualizer: bool = False
-    neural_network_visualizer_configuration = {}
+    max_connections_per_layer = 30
+    policies_name: List[str] = []
+    policies_name_to_batch_indices_to_visualize: Optional[Dict[str, int]] = None
     environment_configuration: Dict = {}

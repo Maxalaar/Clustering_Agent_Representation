@@ -52,7 +52,7 @@ super_slime_volley.reinforcement_learning_configuration.architecture_configurati
     'activation_function_class': LeakyReLU,
 }
 
-super_slime_volley.reinforcement_learning_configuration.is_multi_agent_training = True
+super_slime_volley.reinforcement_learning_configuration.is_multi_agents_training = True
 
 # super_slime_volley.reinforcement_learning_configuration.policies = {'base_policy'}
 # def my_policy_mapping_fn(agent_id, episode, **kwargs):
@@ -72,3 +72,8 @@ super_slime_volley.reinforcement_learning_configuration.evaluation_interval = 50
 super_slime_volley.reinforcement_learning_configuration.checkpoint_frequency = 50
 super_slime_volley.reinforcement_learning_configuration.evaluation_duration = 10
 super_slime_volley.reinforcement_learning_configuration.checkpoint_score_attribute = 'num_episodes_lifetime'
+
+# Display Episodes
+super_slime_volley.display_episodes_configuration.use_neural_network_visualizer = False
+super_slime_volley.display_episodes_configuration.max_connections_per_layer = 20
+super_slime_volley.display_episodes_configuration.policies_name = ['0', '1']

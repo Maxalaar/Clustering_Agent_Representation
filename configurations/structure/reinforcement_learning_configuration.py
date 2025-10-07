@@ -42,7 +42,7 @@ class ReinforcementLearningConfiguration:
         self.gradient_clip_by: str = NotProvided
 
         # Multi Agent
-        self.is_multi_agent_training: bool = False
+        self.is_multi_agents_training: bool = False
         self.policies: Optional[Dict[str]] = None
         self.policy_mapping_function: Optional[Callable] = None
 

@@ -58,7 +58,7 @@ fps.reinforcement_learning_configuration.architecture_configuration = {
     'activation_function': LeakyReLU(),
 }
 
-fps.reinforcement_learning_configuration.is_multi_agent_training = True
+fps.reinforcement_learning_configuration.is_multi_agents_training = True
 fps.reinforcement_learning_configuration.policies = {'base_policy'}
 def my_policy_mapping_fn(agent_id, episode, **kwargs):
     return 'base_policy'
