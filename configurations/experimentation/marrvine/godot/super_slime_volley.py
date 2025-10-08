@@ -76,4 +76,4 @@ super_slime_volley.reinforcement_learning_configuration.checkpoint_score_attribu
 # Display Episodes
 super_slime_volley.display_episodes_configuration.use_neural_network_visualizer = False
 super_slime_volley.display_episodes_configuration.max_connections_per_layer = 20
-super_slime_volley.display_episodes_configuration.policies_name = ['0', '1']
+super_slime_volley.display_episodes_configuration.policies_name = ['0']
