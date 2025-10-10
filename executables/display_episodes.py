@@ -72,7 +72,7 @@ def display_episodes_with_human_rendering(
     if display_episodes_configuration.use_neural_network_visualizer:
         algorithm_configuration.callbacks(
             create_neural_network_visualizer_callback(
-                is_multi_agents = experimentation_configuration.reinforcement_learning_configuration.is_multi_agents_training,
+                is_multi_agents = experimentation_configuration.reinforcement_learning_configuration.is_multi_agents,
                 max_connections_per_layer = display_episodes_configuration.max_connections_per_layer,
                 policies_name = display_episodes_configuration.policies_name,
                 policies_name_to_batch_indices_to_visualize= display_episodes_configuration.policies_name_to_batch_indices_to_visualize,
@@ -102,13 +102,13 @@ if __name__ == '__main__':
 
 
     arguments = parser.parse_args()
-    configuration_class = get_configuration_class(arguments.experimentation_configuration_file)
+    experimentation_configuration = get_configuration_class(arguments.experimentation_configuration_file)
 
     reinforcement_learning_path = Path(arguments.reinforcement_learning_path)
     if not reinforcement_learning_path.is_absolute():
         reinforcement_learning_path = Path.cwd() / reinforcement_learning_path
 
     display_episodes_with_human_rendering(
-        experimentation_configuration=configuration_class,
+        experimentation_configuration=experimentation_configuration,
         reinforcement_learning_path=reinforcement_learning_path,
     )

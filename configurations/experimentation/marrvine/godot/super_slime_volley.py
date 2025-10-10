@@ -52,7 +52,7 @@ super_slime_volley.reinforcement_learning_configuration.architecture_configurati
     'activation_function_class': LeakyReLU,
 }
 
-super_slime_volley.reinforcement_learning_configuration.is_multi_agents_training = True
+super_slime_volley.reinforcement_learning_configuration.is_multi_agents = True
 
 # super_slime_volley.reinforcement_learning_configuration.policies = {'base_policy'}
 # def my_policy_mapping_fn(agent_id, episode, **kwargs):

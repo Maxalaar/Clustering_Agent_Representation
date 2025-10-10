@@ -63,7 +63,21 @@ def create_neural_network_visualizer_callback(
                             )
                         )
                 else:
-                    pass
+                    rl_module: RLModule = rl_module
+
+
+                    if policies_name_to_batch_indices_to_visualize is not None:
+                        batch_index_to_visualize = 0
+                    else:
+                        batch_index_to_visualize = 0
+
+                    self.neural_network_visualizers.append(
+                        NeuralNetworkVisualizer(
+                            rl_module.actor_layers,
+                            max_connections_per_layer=self.max_connections_per_layer,
+                            batch_index_to_visualize=batch_index_to_visualize,
+                        )
+                    )
 
             for neural_network_visualizer in self.neural_network_visualizers:
                 neural_network_visualizer.update()

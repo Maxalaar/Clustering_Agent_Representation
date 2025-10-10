@@ -91,7 +91,7 @@ def reinforcement_learning_training(
         )
 
     # Multi Agent
-    if reinforcement_learning_configuration.is_multi_agents_training:
+    if reinforcement_learning_configuration.is_multi_agents:
         algorithm_configuration.multi_agent(
             policies=reinforcement_learning_configuration.policies,
             policy_mapping_fn=reinforcement_learning_configuration.policy_mapping_function,
