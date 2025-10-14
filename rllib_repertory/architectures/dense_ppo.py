@@ -127,6 +127,18 @@ class DensePPO(TorchRLModule, ValueFunctionAPI):
 
         return output
 
+    def forward_onnx(self, dummy_observation: torch.Tensor, **kwargs) -> torch.Tensor:
+
+        if self.use_same_encoder_actor_critic:
+            encoder_output = self.encoder_layers(dummy_observation)
+            action_distribution_inputs = self.actor_layers(encoder_output)
+        else:
+            action_distribution_inputs = self.actor_layers(dummy_observation)
+
+        dummy_action = self.get_inference_action_dist_cls().from_logits(action_distribution_inputs).to_deterministic().sample()
+
+        return dummy_action
+
     @override(ValueFunctionAPI)
     def compute_values(
             self,

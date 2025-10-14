@@ -14,6 +14,16 @@ from environments.register_environments import register_environments
 from rllib_repertory.find_best_checkpoint_path import find_best_reinforcement_learning_checkpoint_path
 from rllib_repertory.get_checkpoint_algorithm_configuration import get_checkpoint_algorithm_configuration
 from utilities.get_configuration_class import get_configuration_class
+from ray.rllib.core.columns import Columns
+
+
+class OnnxWrapper(torch.nn.Module):
+    def __init__(self, model):
+        super().__init__()
+        self.model = model
+
+    def forward(self, x):
+        return self.model.forward_onnx(x)
 
 
 def rl_module_to_onnx(
@@ -26,7 +36,7 @@ def rl_module_to_onnx(
     dummy_observation = torch.Tensor(rl_module.observation_space.sample()).to(rl_module.device)
 
     torch.onnx.export(
-        model=rl_module.actor_layers,
+        model=OnnxWrapper(rl_module),
         args=dummy_observation,
         f=onnx_path / str(policy_name + '.onnx'),
         export_params=True,
