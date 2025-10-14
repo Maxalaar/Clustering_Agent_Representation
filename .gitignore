@@ -2,5 +2,6 @@
 /experiments/
 /temporary/
 /criann_logs/
+/environments/godot/executable/
 __pycache__/
 .idea/
