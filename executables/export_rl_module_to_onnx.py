@@ -39,6 +39,7 @@ def verify_onnx_export(
         dummy_observation = torch.Tensor(rl_module.observation_space.sample())
         dummy_batch_observation.append(dummy_observation)
     dummy_batch_observation = torch.stack(dummy_batch_observation, dim=0).to(rl_module.device)
+    # dummy_batch_observation = torch.zeros_like(dummy_batch_observation)
 
     dummy_batch_state = torch.zeros(1).float()
 
@@ -49,6 +50,7 @@ def verify_onnx_export(
     }
 
     onnxruntime_outputs = onnxruntime_session.run(None, onnxruntime_inputs)
+    onnxruntime_action_distribution = onnxruntime_outputs[0]
 
     with torch.no_grad():
         batch = {
@@ -56,11 +58,15 @@ def verify_onnx_export(
             Columns.STATE_IN: dummy_batch_state
         }
         rl_module_output = rl_module._forward_inference(batch)
+        rl_module_action_distribution = rl_module_output[Columns.ACTION_DIST_INPUTS].cpu().numpy()
 
-    differance = onnxruntime_outputs[0] - rl_module_output[Columns.ACTION_DIST_INPUTS].cpu().numpy()
+    differance = onnxruntime_action_distribution - rl_module_action_distribution
     # error = np.mean(np.sum(differance**2, axis=1))
     error = np.mean(np.abs(differance))
-    print('Error RL Module vs ONNX : ' + str(error))
+    print('RLModule action distribution: ' + str(rl_module_action_distribution))
+    print('Onnx action distribution: ' + str(onnxruntime_action_distribution))
+    print('Error RL Module vs ONNX: ' + str(error))
+    pass
 
 
 def rl_module_to_onnx(
@@ -68,7 +74,7 @@ def rl_module_to_onnx(
     policy_name: str,
     onnx_path: Path,
 ):
-    print('Export policy : ' + policy_name)
+    print('Export policy: ' + policy_name)
     batch_size = 32
     dummy_observation = torch.Tensor(rl_module.observation_space.sample()).to(rl_module.device)
 
