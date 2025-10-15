@@ -1,10 +1,12 @@
 import argparse
 import os
 
+import numpy as np
 import torch
 from pathlib import Path
 
 import ray
+import onnxruntime
 from ray.rllib.algorithms import Algorithm
 from ray.rllib.core import DEFAULT_MODULE_ID
 from ray.rllib.core.rl_module import RLModule, MultiRLModule
@@ -22,35 +24,91 @@ class OnnxWrapper(torch.nn.Module):
         super().__init__()
         self.model = model
 
-    def forward(self, x):
-        return self.model.forward_onnx(x)
+    def forward(self, dummy_observation, dummy_state):
+        return self.model.forward_onnx(dummy_observation, dummy_state)
+
+
+def verify_onnx_export(
+        onnx_file_path: Path,
+        rl_module: RLModule,
+        batch_size: int = 1024,
+):
+
+    dummy_batch_observation = []
+    for _ in range(batch_size):
+        dummy_observation = torch.Tensor(rl_module.observation_space.sample())
+        dummy_batch_observation.append(dummy_observation)
+    dummy_batch_observation = torch.stack(dummy_batch_observation, dim=0).to(rl_module.device)
+
+    dummy_batch_state = torch.zeros(1).float()
+
+    onnxruntime_session = onnxruntime.InferenceSession(str(onnx_file_path))
+    onnxruntime_inputs = {
+        "obs": dummy_batch_observation.cpu().numpy(),
+        "state_ins": dummy_batch_state.cpu().numpy(),
+    }
+
+    onnxruntime_outputs = onnxruntime_session.run(None, onnxruntime_inputs)
+
+    with torch.no_grad():
+        batch = {
+            Columns.OBS: dummy_batch_observation,
+            Columns.STATE_IN: dummy_batch_state
+        }
+        rl_module_output = rl_module._forward_inference(batch)
+
+    differance = onnxruntime_outputs[0] - rl_module_output[Columns.ACTION_DIST_INPUTS].cpu().numpy()
+    # error = np.mean(np.sum(differance**2, axis=1))
+    error = np.mean(np.abs(differance))
+    print('Error RL Module vs ONNX : ' + str(error))
 
 
 def rl_module_to_onnx(
     rl_module: RLModule,
-    policy_name,
+    policy_name: str,
     onnx_path: Path,
 ):
-
-    rl_module.inference_only = False
+    print('Export policy : ' + policy_name)
+    batch_size = 32
     dummy_observation = torch.Tensor(rl_module.observation_space.sample()).to(rl_module.device)
 
+    dummy_batch_observation = dummy_observation.repeat(batch_size, 1)
+    dummy_batch_state = torch.zeros(1).float()
+
+    onnxable_model = OnnxWrapper(rl_module)
+    onnx_file_path: Path = onnx_path / str(policy_name + '.onnx')
+
     torch.onnx.export(
-        model=OnnxWrapper(rl_module),
-        args=dummy_observation,
-        f=onnx_path / str(policy_name + '.onnx'),
-        export_params=True,
+        onnxable_model,
+        args=(dummy_batch_observation, dummy_batch_state),
+        f=onnx_file_path,
         opset_version=17,
-        do_constant_folding=True,
-        input_names=['input'],
-        output_names=['output'],
+        input_names=["obs", "state_ins"],
+        output_names=["output", "state_outs"],
+        dynamic_axes={
+            "obs": {0: "batch_size"},
+            "state_ins": {0: "batch_size"},  # variable length axes
+            "output": {0: "batch_size"},
+            "state_outs": {0: "batch_size"},
+        },
     )
 
+    print('Exported ONNX: ' + str(onnx_file_path))
 
+    verify_onnx_export(
+        onnx_file_path=onnx_file_path,
+        rl_module = rl_module,
+    )
+
+    print()
+
+
+import godot_rl.wrappers.onnx.stable_baselines_export
+from godot_rl.wrappers.onnx.stable_baselines_export import export_model_as_onnx
 # https://github.com/ray-project/ray/blob/master/rllib/examples/inference/policy_inference_after_training.py
 # https://github.com/edbeeching/godot_rl_agents/blob/main/examples/rllib_example.py
 # https://github.com/edbeeching/godot_rl_agents_examples/blob/main/examples/CrossTheRoad/Tutorial/tutorial.md
-def export_rllib_model_onnx(
+def export_rl_module_to_onnx(
     experimentation_configuration: ExperimentationConfiguration,
     reinforcement_learning_path: Path,
 ):
@@ -122,7 +180,7 @@ if __name__ == '__main__':
     if not reinforcement_learning_path.is_absolute():
         reinforcement_learning_path = Path.cwd() / reinforcement_learning_path
 
-    export_rllib_model_onnx(
+    export_rl_module_to_onnx(
         experimentation_configuration,
         reinforcement_learning_path,
     )
