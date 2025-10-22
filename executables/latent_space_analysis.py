@@ -11,6 +11,7 @@ from configurations.structure.latent_space_analysis_configuration import LatentS
 from lightning_repertory.architectures.base_surrogate_policy import BaseSurrogatePolicy
 
 from utilities.get_configuration_class import get_configuration_class
+from utilities.latent_space_analysis.batch_clustering import batch_clustering
 from utilities.latent_space_analysis.create_latent_space_analysis_directory import create_latent_space_analysis_directory
 from utilities.latent_space_analysis.get_data import get_data
 from utilities.latent_space_analysis.clustering import clustering
@@ -49,14 +50,21 @@ def latent_space_analysis(
     )
     observations: np.array = observations.cpu().numpy()
     actions: np.array = actions.cpu().numpy()
+    number_data: int = 10_000
 
     for number_clusters in latent_space_analysis_configuration.numbers_clusters:
         print('clustering in observation space : ' + str(number_clusters) + ' clusters')
-        _, observation_cluster_labels = clustering(
-            data=observations,
+        clustering_function, _ = clustering(
+            data=observations[:number_data],
             number_clusters=number_clusters,
             clustering_arguments=latent_space_analysis_configuration.clustering_arguments,
         )
+        observation_cluster_labels = batch_clustering(
+            data=observations,
+            clustering_function=clustering_function,
+            batch_size=5_000,
+        )
+
         latent_space_analysis_result.add(
             metric_name='observation_cluster_labels',
             number_clusters=number_clusters,
