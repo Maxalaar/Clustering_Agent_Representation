@@ -9,7 +9,7 @@ def register_human_rendering_environment_creator(environment_name: str):
     def human_rendering_environment_creator(configuration: dict):
         environment_creator = _Registry().get('env_creator', environment_name)
         environment = environment_creator(configuration)
-        if environment.render_mode is not None:
+        if environment.render_mode is not None and environment.render_mode != 'human':
             human_rendering_environment = gymnasium.wrappers.HumanRendering(environment)
         else:
             human_rendering_environment = environment

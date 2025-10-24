@@ -150,6 +150,7 @@ def reinforcement_learning_training(
         num_cpus_per_env_runner=reinforcement_learning_configuration.number_cpus_per_environment_runners,
         num_gpus_per_env_runner=reinforcement_learning_configuration.number_gpus_per_environment_runners,
         compress_observations=reinforcement_learning_configuration.compress_observations,
+        sample_timeout_s=reinforcement_learning_configuration.sample_timeout_s,
     )
 
     if reinforcement_learning_configuration.flatten_observations:

@@ -43,7 +43,7 @@ def apply_rgb_wrappers(environment, environment_configuration):
     if frame_stack_len is not None:
         environment = FrameStackObservation(environment, stack_size=frame_stack_len)
 
-    # Convert to float32
+    # Convert to observation_numpy_type
     observation_numpy_type = environment_configuration.get('observation_numpy_type', None)
     if observation_numpy_type is not None:
         environment = DtypeObservation(environment, dtype=observation_numpy_type)
