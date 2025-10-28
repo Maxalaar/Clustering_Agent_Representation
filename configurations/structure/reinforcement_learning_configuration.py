@@ -79,6 +79,7 @@ class ReinforcementLearningConfiguration:
         self.number_cpus_per_environment_runners: int = NotProvided
         self.number_gpus_per_environment_runners: float = NotProvided
         self.compress_observations: bool = NotProvided
+        self.sample_timeout_s: int = NotProvided
 
         # Learners
         self.number_learners: int = NotProvided
@@ -91,6 +92,7 @@ class ReinforcementLearningConfiguration:
         self.evaluation_duration_unit: str = NotProvided
         self.evaluation_duration: int = 100
         self.evaluation_parallel_to_training: bool = NotProvided
+        self.evaluation_sample_timeout_s: int = NotProvided
 
         # Callbacks
         self.callback: DefaultCallbacks = NotProvided

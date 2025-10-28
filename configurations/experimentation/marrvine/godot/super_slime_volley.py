@@ -36,7 +36,7 @@ super_slime_volley.reinforcement_learning_configuration.evaluation_num_environme
 # super_slime_volley.reinforcement_learning_configuration.batch_mode = 'complete_episodes'
 # super_slime_volley.reinforcement_learning_configuration.rollout_fragment_length = 512
 super_slime_volley.reinforcement_learning_configuration.train_batch_size = 2048 * 4
-super_slime_volley.reinforcement_learning_configuration.minibatch_size = 1024
+# super_slime_volley.reinforcement_learning_configuration.minibatch_size = 1024
 # super_slime_volley.reinforcement_learning_configuration.number_epochs = 8
 super_slime_volley.reinforcement_learning_configuration.clip_policy_parameter = 0.2
 super_slime_volley.reinforcement_learning_configuration.entropy_coefficient = 0.01

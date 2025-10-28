@@ -1,4 +1,5 @@
 from pathlib import Path
+import pprint
 from typing import Dict, List
 from itertools import combinations
 import warnings
@@ -32,6 +33,15 @@ def save_results_txt(metrics: dict, path: Path) -> None:
             for cluster, value in zip(clusters, values):
                 f.write(f"({cluster},{value:.2f})\n")
         print(f"Fichier sauvegardé : {file_path}")
+
+def save_summary_results_txt(metrics: dict, path: Path, filename: str = "results.txt") -> None:
+    path.mkdir(parents=True, exist_ok=True)
+    file_path = path / filename
+
+    with open(file_path, "w") as f:
+        pprint.pprint(metrics, stream=f, indent=2, width=80, compact=False)
+
+    print(f"File saved: {file_path}")
 
 def generate_pdf_figures(metrics: dict, path: Path) -> None:
     """
@@ -131,8 +141,26 @@ class LatentSpaceAnalysisResult:
             "abstraction_score_adjusted_rand_score": abstraction_score_adjusted_rand_score_list,
         }
 
+        summary_metrics = {
+            "mean_clustering_quality": np.mean(clustering_quality_list),
+            "std_clustering_quality": np.std(clustering_quality_list),
+
+            "mean_clustering_universality_rand_score": np.mean(clustering_universality_rand_score_list),
+            "std_clustering_universality_rand_score": np.std(clustering_universality_rand_score_list),
+
+            "mean_clustering_universality_adjusted_rand_score": np.mean(clustering_universality_adjusted_rand_score_list),
+            "std_clustering_universality_adjusted_rand_score": np.std(clustering_universality_adjusted_rand_score_list),
+
+            "mean_abstraction_score_rand_score": np.mean(abstraction_score_rand_score_list),
+            "std_abstraction_score_rand_score": np.std(abstraction_score_rand_score_list),
+
+            "mean_abstraction_score_adjusted_rand_score": np.mean(abstraction_score_adjusted_rand_score_list),
+            "std_abstraction_score_adjusted_rand_score": np.std(abstraction_score_adjusted_rand_score_list),
+        }
+
         generate_pdf_figures(metrics=metrics, path=path)
         save_results_txt(metrics=metrics, path=path)
+        save_summary_results_txt(metrics=summary_metrics, path=path, filename='summary_metrics.txt')
 
     def compute_silhouette_score(self, number_clusters: int):
         try:
