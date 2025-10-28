@@ -43,13 +43,13 @@ super_slime_volley.reinforcement_learning_configuration.entropy_coefficient = 0.
 
 super_slime_volley.reinforcement_learning_configuration.architecture = DensePPO
 super_slime_volley.reinforcement_learning_configuration.architecture_configuration = {
-    # 'use_same_encoder_actor_critic': True,
-    # 'configuration_encoder_hidden_layers': [64, 128,],
-    # 'configuration_hidden_layers': [64,],
-    # 'activation_function': LeakyReLU(),
-
-    'configuration_encoder_hidden_layers': [64, 64],
+    'use_same_encoder_actor_critic': True,
+    'configuration_encoder_hidden_layers': [64, 128,],
+    'configuration_hidden_layers': [64,],
     'activation_function_class': LeakyReLU,
+
+    # 'configuration_encoder_hidden_layers': [64, 64],
+    # 'activation_function_class': LeakyReLU,
 }
 
 super_slime_volley.reinforcement_learning_configuration.is_multi_agents = True
@@ -59,13 +59,13 @@ super_slime_volley.reinforcement_learning_configuration.is_multi_agents = True
 #     return 'base_policy'
 
 super_slime_volley.reinforcement_learning_configuration.policies = {
-    '0',
-    '1',
-    '2',
-    '3',
+    'left_0',
+    'left_1',
+    'right_0',
+    'right_1',
 }
 def my_policy_mapping_fn(agent_id, episode, **kwargs):
-    return agent_id[-1]
+    return agent_id
 
 super_slime_volley.reinforcement_learning_configuration.policy_mapping_function = my_policy_mapping_fn
 super_slime_volley.reinforcement_learning_configuration.evaluation_interval = 50

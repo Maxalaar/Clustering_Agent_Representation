@@ -63,8 +63,10 @@ def verify_onnx_export(
     differance = onnxruntime_action_distribution - rl_module_action_distribution
     # error = np.mean(np.sum(differance**2, axis=1))
     error = np.mean(np.abs(differance))
-    print('RLModule action distribution: ' + str(rl_module_action_distribution))
-    print('Onnx action distribution: ' + str(onnxruntime_action_distribution))
+    print('RLModule action distribution:')
+    print(str(rl_module_action_distribution))
+    print('Onnx action distribution:')
+    print(str(onnxruntime_action_distribution))
     print('Error RL Module vs ONNX: ' + str(error))
     pass
 
