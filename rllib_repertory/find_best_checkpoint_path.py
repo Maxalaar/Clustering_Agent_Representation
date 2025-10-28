@@ -2,6 +2,7 @@ from typing import List, Optional
 from datetime import datetime
 from pathlib import Path
 
+from ray._private.dict import unflattened_lookup
 from ray.train import Checkpoint
 from ray.train._internal.session import _TrainingResult
 from ray.tune import ExperimentAnalysis
@@ -16,13 +17,17 @@ def find_best_reinforcement_learning_checkpoint_path(
 ):
     analysis = ExperimentAnalysis(reinforcement_learning_path)
     metric = experimentation_configuration.reinforcement_learning_configuration.checkpoint_score_attribute
+    mode = experimentation_configuration.reinforcement_learning_configuration.checkpoint_score_order
 
-    best_trial: Trial = analysis.get_best_trial(metric=metric, mode='max')
+    best_trial: Trial = analysis.get_best_trial(
+        metric=metric,
+        mode=mode,
+    )
 
     best_checkpoint: Checkpoint = analysis.get_best_checkpoint(
         trial=best_trial,
         metric=metric,
-        mode='max'
+        mode=mode,
     )
     best_checkpoint_metric: Optional[dict] = None
 
@@ -38,7 +43,9 @@ def find_best_reinforcement_learning_checkpoint_path(
     creation_time = datetime.strptime(best_checkpoint_metric['date'], '%Y-%m-%d_%H-%M-%S')
 
     print('Best checkpoint is create on: ' + creation_time.strftime("On %B %d, %Y at %H:%M and %S seconds."))
-    print('Best checkpoint reward mean in evaluation: ' + str(best_checkpoint_metric['evaluation']['env_runners']['episode_return_mean']))
+    print('Metric use : ' + str(metric))
+    print('Mode use : ' + str(mode))
+    print('Best checkpoint metric value : ' + str(unflattened_lookup(metric, best_checkpoint_metric)))
     print('Best checkpoint path : ' + str(best_checkpoint.path))
     print()
 

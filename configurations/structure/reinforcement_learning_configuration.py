@@ -92,6 +92,7 @@ class ReinforcementLearningConfiguration:
         self.evaluation_duration_unit: str = NotProvided
         self.evaluation_duration: int = 100
         self.evaluation_parallel_to_training: bool = NotProvided
+        self.evaluation_sample_timeout_s: int = NotProvided
 
         # Callbacks
         self.callback: DefaultCallbacks = NotProvided

@@ -171,6 +171,7 @@ def reinforcement_learning_training(
         evaluation_num_env_runners=reinforcement_learning_configuration.evaluation_num_environment_runners,
         evaluation_duration=reinforcement_learning_configuration.evaluation_duration,
         evaluation_parallel_to_training=reinforcement_learning_configuration.evaluation_parallel_to_training,
+        evaluation_sample_timeout_s=reinforcement_learning_configuration.evaluation_sample_timeout_s,
     )
 
     # Callbacks
