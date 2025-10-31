@@ -8,6 +8,7 @@ from ray.rllib.core.rl_module import RLModule
 from ray.rllib.core.rl_module.default_model_config import DefaultModelConfig
 from ray.rllib.utils.from_config import NotProvided
 from ray.rllib.utils.typing import LearningRateOrSchedule
+from torch.optim import Optimizer
 
 from rllib_repertory.architectures.dense_ppo import DensePPO
 
@@ -40,6 +41,7 @@ class ReinforcementLearningConfiguration:
         self.number_epochs: int = NotProvided
         self.gradient_clip: float = NotProvided
         self.gradient_clip_by: str = NotProvided
+        self.optimizer: Dict = NotProvided
 
         # Multi Agent
         self.is_multi_agents: bool = False

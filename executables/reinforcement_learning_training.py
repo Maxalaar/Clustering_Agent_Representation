@@ -106,6 +106,7 @@ def reinforcement_learning_training(
         num_epochs=reinforcement_learning_configuration.number_epochs,
         grad_clip=reinforcement_learning_configuration.gradient_clip,
         grad_clip_by=reinforcement_learning_configuration.gradient_clip_by,
+        optimizer=reinforcement_learning_configuration.optimizer,
     )
     if reinforcement_learning_configuration.exploration_configuration is not NotProvided:
         algorithm_configuration.exploration_config = reinforcement_learning_configuration.exploration_configuration
