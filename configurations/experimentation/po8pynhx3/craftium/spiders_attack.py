@@ -23,7 +23,9 @@ spiders_attack.ray_local_mode = False
 spiders_attack.reinforcement_learning_configuration.flatten_observations = False
 spiders_attack.reinforcement_learning_configuration.evaluation_duration = 10
 
+# spiders_attack.reinforcement_learning_configuration.training_name = 'appo'
 # spiders_attack.reinforcement_learning_configuration.algorithm_name = 'APPO'
+
 spiders_attack.reinforcement_learning_configuration.architecture = CnnPPO
 spiders_attack.reinforcement_learning_configuration.architecture_configuration = {
     'configuration_cnn': [(16, 4, 2), (32, 4, 2), (64, 4, 2), (128, 4, 2)],
