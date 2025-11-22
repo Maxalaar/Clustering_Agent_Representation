@@ -9,7 +9,6 @@ from lightning_repertory.architectures.base_surrogate_policy import BaseSurrogat
 from lightning_repertory.clustering_modules.base_clustering_module import BaseClusteringModule
 from lightning_repertory.convex_soft_weight_reinitialisation import convex_soft_weight_reinitialisation
 from lightning_repertory.h5_data_module import H5DataModule
-from utilities.find_optimal_cluster_number import find_optimal_cluster_number
 
 
 def get_embeddings_from_data_module(number_data, data_module: H5DataModule, surrogate_policy):
@@ -59,14 +58,7 @@ class DeepEmbeddingClustering(BaseClusteringModule):
         self.number_iterations_before_reclustering = number_iterations_before_reclustering
         self.current_iteration: int = 0
         self.clustering_configuration = clustering_configuration
-
-        if number_clusters == 'auto':
-            self.number_clusters = find_optimal_cluster_number(
-                x=get_embeddings_from_data_module(self.number_data_kmeans, data_module, surrogate_policy).to('cuda'),
-                silhouette_subset_size=5_000,
-            )
-        else:
-            self.number_clusters = number_clusters
+        self.number_clusters = number_clusters
 
         # Initialize DEC module with learnable cluster centers (NaNs at start)
         initial_centers = nn.Parameter(torch.full((self.number_clusters, embeddings_shape[1]), float('nan')), requires_grad=True)

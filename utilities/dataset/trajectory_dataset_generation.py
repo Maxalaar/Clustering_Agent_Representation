@@ -1,5 +1,3 @@
-import argparse
-
 import ray
 import warnings
 from pathlib import Path
@@ -11,7 +9,8 @@ from environments.register_environments import register_environments
 from rllib_repertory.find_best_checkpoint_path import find_best_reinforcement_learning_checkpoint_path
 from rllib_repertory.get_checkpoint_algorithm_configuration import get_checkpoint_algorithm_configuration
 from rllib_repertory.save_trajectory_callback import SaveTrajectoryCallback
-from utilities.display_h5_file_information import display_h5_file_information
+from utilities.dataset.delete_invalid_parquet import delete_invalid_parquet
+from utilities.dataset.summarize_parquet_directory import summarize_parquet_directory
 
 
 def trajectory_dataset_generation(experimentation_configuration: ExperimentationConfiguration, reinforcement_learning_path: Path, save_rendering: bool = False):
@@ -25,19 +24,19 @@ def trajectory_dataset_generation(experimentation_configuration: Experimentation
 
     local_path = reinforcement_learning_path.relative_to(experimentation_configuration.reinforcement_learning_storage_path)
     if save_rendering:
-        path_file: Path = experimentation_configuration.dataset_path / local_path / experimentation_configuration.trajectory_dataset_with_rending_generation_configuration.file_name
+        directory_path: Path = experimentation_configuration.dataset_path / local_path / experimentation_configuration.trajectory_dataset_with_rending_generation_configuration.directory_name
     else:
-        path_file: Path = experimentation_configuration.dataset_path / local_path / experimentation_configuration.trajectory_dataset_generation_configuration.file_name
+        directory_path: Path = experimentation_configuration.dataset_path / local_path / experimentation_configuration.trajectory_dataset_generation_configuration.directory_name
 
     def create_save_trajectory_callback():
         return SaveTrajectoryCallback(
-            h5_file_path=path_file,
+            directory_path=directory_path,
             save_rendering=save_rendering,
             image_compression_function=experimentation_configuration.trajectory_dataset_with_rending_generation_configuration.image_compression_function,
             image_compression_configuration=experimentation_configuration.trajectory_dataset_with_rending_generation_configuration.image_compression_configuration,
         )
 
-    best_checkpoints_path: Path = find_best_reinforcement_learning_checkpoint_path(reinforcement_learning_path)
+    best_checkpoints_path: Path = find_best_reinforcement_learning_checkpoint_path(experimentation_configuration, reinforcement_learning_path)
     algorithm_configuration = get_checkpoint_algorithm_configuration(best_checkpoints_path)
 
     if save_rendering:
@@ -63,8 +62,9 @@ def trajectory_dataset_generation(experimentation_configuration: Experimentation
     )
     algorithm_configuration.evaluation(
         evaluation_num_env_runners=trajectory_dataset_generation_configuration.number_environment_runners,
-        evaluation_duration_unit='timesteps',
-        evaluation_duration=trajectory_dataset_generation_configuration.minimal_steps_per_iteration_per_environment_runners,
+        evaluation_duration_unit=trajectory_dataset_generation_configuration.duration_unit,
+        evaluation_duration=trajectory_dataset_generation_configuration.duration_per_iteration,
+        evaluation_sample_timeout_s=trajectory_dataset_generation_configuration.evaluation_sample_timeout_s,
     )
 
     algorithm_configuration.callbacks(create_save_trajectory_callback)
@@ -73,7 +73,8 @@ def trajectory_dataset_generation(experimentation_configuration: Experimentation
     algorithm.restore(str(best_checkpoints_path))
 
     for i in range(trajectory_dataset_generation_configuration.number_iterations):
+        print('start iteration: ' + str(i+1))
         algorithm.evaluate()
-        print('iteration: ' + str(i))
 
-    display_h5_file_information(path_file)
+    delete_invalid_parquet(directory_path)
+    summarize_parquet_directory(directory_path)

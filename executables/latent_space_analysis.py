@@ -13,7 +13,7 @@ from lightning_repertory.architectures.base_surrogate_policy import BaseSurrogat
 from utilities.get_configuration_class import get_configuration_class
 from utilities.latent_space_analysis.batch_clustering import batch_clustering
 from utilities.latent_space_analysis.create_latent_space_analysis_directory import create_latent_space_analysis_directory
-from utilities.latent_space_analysis.get_data import get_data
+from utilities.dataset.get_data import get_data
 from utilities.latent_space_analysis.clustering import clustering
 from utilities.latent_space_analysis.latent_space_analysis_result import LatentSpaceAnalysisResult
 from utilities.latent_space_analysis.latent_space_projection_2d import latent_space_projection_2d
@@ -26,8 +26,8 @@ from utilities.process_surrogate_policy_checkpoint_paths import process_surrogat
 
 def latent_space_analysis(
         experimentation_configuration: ExperimentationConfiguration,
-        trajectory_dataset_path: Path,
-        trajectory_dataset_with_rending_path: Path,
+        trajectory_directory: Path,
+        trajectory_with_rendering_directory: Path,
         surrogate_policy_directory: Path,
         device=torch.device('cpu'),
 ):
@@ -42,9 +42,9 @@ def latent_space_analysis(
     latent_space_analysis_result = LatentSpaceAnalysisResult()
 
     observations, actions = get_data(
-        dataset_names=['observations', 'actions'],
+        dataset_directory=trajectory_directory,
+        column_names=['observations', 'actions'],
         data_number=latent_space_analysis_configuration.number_data,
-        trajectory_dataset_file_path=trajectory_dataset_path,
         device=device,
         shuffle=True,
     )
@@ -84,10 +84,10 @@ def latent_space_analysis(
         )
         print()
 
-    observations_with_rending, renderings, _ = get_data(
-        dataset_names=['observations', 'renderings', 'actions'],
+    observations_with_rending, renderings = get_data(
+        dataset_directory=trajectory_with_rendering_directory,
+        column_names=['observations', 'renderings'],
         data_number=latent_space_analysis_configuration.number_data_with_rending,
-        trajectory_dataset_file_path=trajectory_dataset_with_rending_path,
         device=device,
         shuffle=False,
     )
@@ -125,6 +125,7 @@ def latent_space_analysis(
         )
 
         for number_clusters in latent_space_analysis_configuration.numbers_clusters:
+            print("Analyse " + str(number_clusters) + "clusters.")
             latent_space_analysis_storage_path = create_latent_space_analysis_directory(
                 surrogate_policy_checkpoint_path,
                 number_clusters,
@@ -195,15 +196,15 @@ if __name__ == '__main__':
     )
 
     parser.add_argument(
-        '--trajectory_dataset_path',
+        '--trajectory_directory',
         type=str,
-        help="The path of trajectory dataset directory (e.g., './experiments/cartpole/datasets/base/trajectory_dataset.h5')"
+        help="The path of the  (e.g., './experiments/atari/cartpole/datasets/base/version_0/trajectory/')"
     )
 
     parser.add_argument(
-        '--trajectory_dataset_with_rending_path',
+        '--trajectory_with_rendering_directory',
         type=str,
-        help="The path of trajectory dataset directory (e.g., './experiments/cartpole/datasets/base/trajectory_dataset_with_rending.h5')"
+        help="The path of the  (e.g., './experiments/atari/cartpole/datasets/base/version_0/trajectory_with_rendering/')"
     )
 
     parser.add_argument(
@@ -216,13 +217,13 @@ if __name__ == '__main__':
     arguments = parser.parse_args()
     configuration_class = get_configuration_class(arguments.experimentation_configuration_file)
 
-    trajectory_dataset_path = Path(arguments.trajectory_dataset_path)
-    if not trajectory_dataset_path.is_absolute():
-        trajectory_dataset_path = Path.cwd() / trajectory_dataset_path
+    trajectory_directory = Path(arguments.trajectory_directory)
+    if not trajectory_directory.is_absolute():
+        trajectory_directory = Path.cwd() / trajectory_directory
 
-    trajectory_dataset_with_rending_path = Path(arguments.trajectory_dataset_with_rending_path)
-    if not trajectory_dataset_with_rending_path.is_absolute():
-        trajectory_dataset_with_rending_path = Path.cwd() / trajectory_dataset_with_rending_path
+    trajectory_with_rendering_directory = Path(arguments.trajectory_with_rendering_directory)
+    if not trajectory_with_rendering_directory.is_absolute():
+        trajectory_with_rendering_directory = Path.cwd() / trajectory_with_rendering_directory
 
     for path in arguments.surrogate_policy_directory:
-        latent_space_analysis(configuration_class, trajectory_dataset_path, trajectory_dataset_with_rending_path, Path(path))
+        latent_space_analysis(configuration_class, trajectory_directory, trajectory_with_rendering_directory, Path(path))

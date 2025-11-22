@@ -26,7 +26,7 @@ bipedal_walker.reinforcement_learning_configuration.clip_policy_parameter = 0.1
 # Trajectory Dataset Generation
 bipedal_walker.trajectory_dataset_generation_configuration.number_environment_runners = 4
 bipedal_walker.trajectory_dataset_generation_configuration.number_iterations = 2000
-bipedal_walker.trajectory_dataset_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 1000
+bipedal_walker.trajectory_dataset_generation_configuration.duration_per_iteration = 1000
 
 # Rendering Trajectory Dataset Generation
 bipedal_walker.trajectory_dataset_with_rending_generation_configuration.image_compression_configuration = {
@@ -36,7 +36,7 @@ bipedal_walker.trajectory_dataset_with_rending_generation_configuration.image_co
 }
 bipedal_walker.trajectory_dataset_with_rending_generation_configuration.number_environment_runners = 2
 bipedal_walker.trajectory_dataset_with_rending_generation_configuration.number_iterations = 50
-bipedal_walker.trajectory_dataset_with_rending_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 1000
+bipedal_walker.trajectory_dataset_with_rending_generation_configuration.duration_per_iteration = 1000
 
 # Surrogate Policy Training
 bipedal_walker.surrogate_policy_training_configuration.training_name = 'base'

@@ -14,7 +14,6 @@ def silhouette_score_latent_space(
     indices = torch.randperm(embeddings.shape[0])[:number_points]
     silhouette_score = cython_silhouette_score(X=embeddings[indices], labels=cluster_labels[indices])
     information = 'Kmeans in latent space silhouette score : ' + str(silhouette_score)
-    print(information)
     if save_path is not None:
         with open(save_path / 'information.txt', 'a') as file:
             file.write(information)

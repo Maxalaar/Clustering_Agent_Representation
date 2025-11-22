@@ -26,7 +26,7 @@ def batch_clustering(
 
     # Créer un générateur pour itérer sur les lots
     if show_progress:
-        iterator = tqdm(range(0, n_samples, batch_size), desc="Clustering par lots")
+        iterator = tqdm(range(0, n_samples, batch_size), desc="Clustering by lots")
     else:
         iterator = range(0, n_samples, batch_size)
 

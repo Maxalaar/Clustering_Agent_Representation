@@ -59,14 +59,14 @@ tetris.video_episodes_generation_configuration.environment_configuration = {
 # Trajectory Dataset Generation
 tetris.trajectory_dataset_generation_configuration.number_environment_runners = 8
 tetris.trajectory_dataset_generation_configuration.number_iterations = 800
-tetris.trajectory_dataset_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 2500
+tetris.trajectory_dataset_generation_configuration.duration_per_iteration = 2500
 
 # Trajectory Dataset Generation With Rending
 tetris.trajectory_dataset_with_rending_generation_configuration.file_name = 'trajectory_dataset_with_color_rendering.h5'
 tetris.trajectory_dataset_with_rending_generation_configuration.image_compression_configuration.update({'grayscale': False,})
 tetris.trajectory_dataset_with_rending_generation_configuration.number_environment_runners = 4
 tetris.trajectory_dataset_with_rending_generation_configuration.number_iterations = 40
-tetris.trajectory_dataset_with_rending_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 1_000
+tetris.trajectory_dataset_with_rending_generation_configuration.duration_per_iteration = 1_000
 
 # Display Episodes
 tetris.display_episodes_configuration.use_neural_network_visualizer = False

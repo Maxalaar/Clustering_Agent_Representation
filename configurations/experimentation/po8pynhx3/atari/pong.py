@@ -36,14 +36,14 @@ pong.video_episodes_generation_configuration.environment_configuration = {
 # Trajectory Dataset Generation
 pong.trajectory_dataset_generation_configuration.number_environment_runners = 8
 pong.trajectory_dataset_generation_configuration.number_iterations = 400
-pong.trajectory_dataset_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 2500
+pong.trajectory_dataset_generation_configuration.duration_per_iteration = 2500
 
 # Trajectory Dataset Generation With Rending
 pong.trajectory_dataset_with_rending_generation_configuration.file_name = 'trajectory_dataset_with_color_rendering.h5'
 pong.trajectory_dataset_with_rending_generation_configuration.image_compression_configuration.update({'grayscale': False,})
 pong.trajectory_dataset_with_rending_generation_configuration.number_environment_runners = 4
 pong.trajectory_dataset_with_rending_generation_configuration.number_iterations = 40
-pong.trajectory_dataset_with_rending_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 1_000
+pong.trajectory_dataset_with_rending_generation_configuration.duration_per_iteration = 1_000
 
 # Surrogate Policy Training
 pong.surrogate_policy_training_configuration.training_name = 'small_v2'

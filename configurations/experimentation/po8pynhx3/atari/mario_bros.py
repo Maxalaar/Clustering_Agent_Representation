@@ -78,14 +78,14 @@ mario_bros.video_episodes_generation_configuration.environment_configuration = {
 # Trajectory Dataset Generation
 mario_bros.trajectory_dataset_generation_configuration.number_environment_runners = 8
 mario_bros.trajectory_dataset_generation_configuration.number_iterations = 800
-mario_bros.trajectory_dataset_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 2500
+mario_bros.trajectory_dataset_generation_configuration.duration_per_iteration = 2500
 
 # Trajectory Dataset Generation With Rending
 mario_bros.trajectory_dataset_with_rending_generation_configuration.file_name = 'trajectory_dataset_with_color_rendering.h5'
 mario_bros.trajectory_dataset_with_rending_generation_configuration.image_compression_configuration.update({'grayscale': False,})
 mario_bros.trajectory_dataset_with_rending_generation_configuration.number_environment_runners = 4
 # mario_bros.trajectory_dataset_with_rending_generation_configuration.number_iterations = 4
-mario_bros.trajectory_dataset_with_rending_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 10_000
+mario_bros.trajectory_dataset_with_rending_generation_configuration.duration_per_iteration = 10_000
 
 # Surrogate Policy Training
 mario_bros.surrogate_policy_training_configuration.training_name = 'base'

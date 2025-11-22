@@ -73,12 +73,12 @@ berzerk.reinforcement_learning_configuration.architecture_configuration = {
 # Trajectory Dataset Generation
 berzerk.trajectory_dataset_generation_configuration.number_environment_runners = 8
 berzerk.trajectory_dataset_generation_configuration.number_iterations = 800
-berzerk.trajectory_dataset_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 2500
+berzerk.trajectory_dataset_generation_configuration.duration_per_iteration = 2500
 
 # Trajectory Dataset Generation With Rending
 berzerk.trajectory_dataset_with_rending_generation_configuration.number_environment_runners = 4
 berzerk.trajectory_dataset_with_rending_generation_configuration.number_iterations = 40
-berzerk.trajectory_dataset_with_rending_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 1_000
+berzerk.trajectory_dataset_with_rending_generation_configuration.duration_per_iteration = 1_000
 
 # Surrogate Policy Training
 berzerk.surrogate_policy_training_configuration.training_name = 'base_v2'

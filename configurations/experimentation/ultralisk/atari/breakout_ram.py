@@ -56,4 +56,4 @@ breakout_ram.video_episodes_generation_configuration.minimal_number_videos = 50
 # Trajectory Dataset Generation
 breakout_ram.trajectory_dataset_generation_configuration.number_environment_runners = 1
 breakout_ram.trajectory_dataset_generation_configuration.number_iterations = 100
-breakout_ram.trajectory_dataset_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 10_000
+breakout_ram.trajectory_dataset_generation_configuration.duration_per_iteration = 10_000

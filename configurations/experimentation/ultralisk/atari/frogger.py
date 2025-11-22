@@ -54,7 +54,7 @@ frogger.reinforcement_learning_configuration.architecture_configuration = {
 # Trajectory Dataset Generation
 frogger.trajectory_dataset_generation_configuration.number_environment_runners = 1
 frogger.trajectory_dataset_generation_configuration.number_iterations = 20
-frogger.trajectory_dataset_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 10_000
+frogger.trajectory_dataset_generation_configuration.duration_per_iteration = 10_000
 
 # Surrogate Policy Training Configuration
 # frogger.surrogate_policy_training_configuration: SurrogatePolicyTrainingConfiguration = frogger.surrogate_policy_training_configuration

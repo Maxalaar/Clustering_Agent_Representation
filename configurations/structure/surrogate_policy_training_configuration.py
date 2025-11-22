@@ -25,10 +25,11 @@ class SurrogatePolicyTrainingConfiguration:
         self.clustering_loss_coefficient: Union[float, Scheduler] = 1.0
 
         self.data_loader_number_workers: int = 2
-        self.data_loader_block_size: int = 1024
-        self.data_loader_max_blocks_in_memory: int = 4
+        self.data_loader_prefetch_factor: int = 2
+        self.chunk_size: int = 10_000
         self.model_checkpoint_time_interval: timedelta = timedelta(minutes=10)
         self.evaluation_every_n_epoch: int = 10
+        self.train_ratio: float = 0.8
 
         self.number_surrogate_policies_to_train = 1
         self.maximum_training_epoch_by_policy: Optional[int] = None

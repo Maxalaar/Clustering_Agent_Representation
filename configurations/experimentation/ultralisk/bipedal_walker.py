@@ -42,13 +42,13 @@ bipedal_walker.reinforcement_learning_configuration.clip_policy_parameter = 0.02
 # # bipedal_walker.trajectory_dataset_generation_configuration.number_environment_runners = 10
 # # bipedal_walker.trajectory_dataset_generation_configuration.number_gpus_per_environment_runners = 1/bipedal_walker.trajectory_dataset_generation_configuration.number_environment_runners
 # # bipedal_walker.trajectory_dataset_generation_configuration.number_iterations = 300
-# # bipedal_walker.trajectory_dataset_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 1_000
+# # bipedal_walker.trajectory_dataset_generation_configuration.duration_per_iteration = 1_000
 #
 # bipedal_walker.trajectory_dataset_generation_configuration.save_rendering = True
 # bipedal_walker.trajectory_dataset_generation_configuration.number_environment_runners = 5
 # bipedal_walker.trajectory_dataset_generation_configuration.number_gpus_per_environment_runners = 1/bipedal_walker.trajectory_dataset_generation_configuration.number_environment_runners
 # bipedal_walker.trajectory_dataset_generation_configuration.number_iterations = 10
-# bipedal_walker.trajectory_dataset_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 1_000
+# bipedal_walker.trajectory_dataset_generation_configuration.duration_per_iteration = 1_000
 #
 # # Surrogate Policy Training
 # bipedal_walker.surrogate_policy_training_configuration.mini_chunk_size = 100_000

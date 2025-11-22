@@ -3,7 +3,6 @@ from pathlib import Path
 from typing import Optional, List
 
 import pytorch_lightning as pl
-import ray
 from ray.rllib.evaluation.rollout_worker import torch
 
 from pytorch_lightning.loggers import TensorBoardLogger
@@ -11,19 +10,19 @@ from pytorch_lightning.callbacks import ModelCheckpoint
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
 from configurations.structure.surrogate_policy_training_configuration import SurrogatePolicyTrainingConfiguration
-from lightning_repertory.h5_data_module import H5DataModule
-from utilities.display_h5_file_information import display_h5_file_information
+from lightning_repertory.parquet_data_module import ParquetDataModule
+from utilities.dataset.get_parquet_shapes import get_parquet_shape
+from utilities.dataset.summarize_parquet_directory import summarize_parquet_directory
 from utilities.get_configuration_class import get_configuration_class
 from utilities.process_surrogate_policy_checkpoint_paths import process_surrogate_policy_checkpoint_paths
 
 
 def surrogate_policy_training(
         experimentation_configuration: ExperimentationConfiguration,
-        trajectory_dataset_path: Path,
+        trajectory_directory_path: Path,
         surrogate_policy_checkpoint_path: Optional[Path] = None,
 ):
-    trajectory_dataset_file_path = trajectory_dataset_path / 'trajectory_dataset.h5'
-    display_h5_file_information(trajectory_dataset_file_path)
+    summarize_parquet_directory(trajectory_directory_path)
 
     torch.set_float32_matmul_precision('medium')
 
@@ -32,16 +31,6 @@ def surrogate_policy_training(
 
     for surrogate_policy_training_configuration in experimentation_configuration.surrogate_policy_training_configuration:
         surrogate_policy_training_configuration: SurrogatePolicyTrainingConfiguration
-        data_module = H5DataModule(
-            h5_path=trajectory_dataset_file_path,
-            dataset_names=['observations', 'action_distribution_inputs'],
-            batch_size=surrogate_policy_training_configuration.batch_size,
-            num_workers=surrogate_policy_training_configuration.data_loader_number_workers,
-            block_size=surrogate_policy_training_configuration.data_loader_block_size,
-            max_blocks_in_memory=surrogate_policy_training_configuration.data_loader_max_blocks_in_memory,
-        )
-
-        data_module.setup()
 
         surrogate_policy_checkpoint_paths: List[Path] = [None] * surrogate_policy_training_configuration.number_surrogate_policies_to_train
         if surrogate_policy_checkpoint_path is not None:
@@ -49,14 +38,27 @@ def surrogate_policy_training(
             if len(surrogate_policy_checkpoint_paths) < surrogate_policy_training_configuration.number_surrogate_policies_to_train:
                 raise ValueError('')
 
-        # Dans la boucle for policy_id...
+        data_module = ParquetDataModule(
+            dataset_directory=trajectory_directory_path,
+            column_names=['observations', 'action_distribution_inputs'],
+            batch_size=surrogate_policy_training_configuration.batch_size,
+            num_workers=surrogate_policy_training_configuration.data_loader_number_workers,
+            prefetch_factor=surrogate_policy_training_configuration.data_loader_prefetch_factor,
+            train_ratio=surrogate_policy_training_configuration.train_ratio,
+            chunk_size=surrogate_policy_training_configuration.chunk_size,
+        )
+        data_module.setup()
+        input_shape = get_parquet_shape(directory_path=trajectory_directory_path, column_name='observations')
+        output_shape = get_parquet_shape(directory_path=trajectory_directory_path, column_name='action_distribution_inputs')
+
         for policy_id in range(surrogate_policy_training_configuration.number_surrogate_policies_to_train):
             print(
-                f"Starting training of surrogate policy {policy_id + 1}/{surrogate_policy_training_configuration.number_surrogate_policies_to_train}")
+                f"Starting training of surrogate policy {policy_id + 1}/{surrogate_policy_training_configuration.number_surrogate_policies_to_train}"
+            )
 
             surrogate_policy = surrogate_policy_training_configuration.architecture_type(
-                input_shape=data_module.shapes['observations'],
-                output_shape=data_module.shapes['action_distribution_inputs'],
+                input_shape=input_shape,
+                output_shape=output_shape,
                 data_module=data_module,
                 learning_rate=surrogate_policy_training_configuration.learning_rate,
                 clustering_module=surrogate_policy_training_configuration.clustering_module,
@@ -91,7 +93,6 @@ def surrogate_policy_training(
                 callbacks=[checkpoint_callback],
             )
 
-            # Entraînement sans spécifier ckpt_path
             trainer.fit(
                 model=surrogate_policy,
                 train_dataloaders=data_module.train_dataloader(),
@@ -108,13 +109,13 @@ if __name__ == '__main__':
     )
 
     parser.add_argument(
-        '--trajectory_dataset_path',
+        '--trajectory_directory',
         type=str,
-        help="The path of trajectory dataset directory (e.g., './experiments/cartpole/datasets/base/')"
+        help="The path of the  (e.g., './experiments/atari/cartpole/datasets/base/version_0/trajectory/')"
     )
 
     parser.add_argument(
-        '--surrogate_policy_checkpoint_path',
+        '--surrogate_policy_checkpoint',
         type=str,
         help="Optional argument that allows resuming training by specifying a checkpoint of a substitute policy (e.g., './experiments/cartpole/surrogate_policy/base/version_[...]/checkpoints/[...].ckpt')"
     )
@@ -122,15 +123,15 @@ if __name__ == '__main__':
     arguments = parser.parse_args()
     configuration_class = get_configuration_class(arguments.experimentation_configuration_file)
 
-    trajectory_dataset_path = Path(arguments.trajectory_dataset_path)
-    if not trajectory_dataset_path.is_absolute():
-        trajectory_dataset_path = Path.cwd() / trajectory_dataset_path
+    trajectory_directory = Path(arguments.trajectory_directory)
+    if not trajectory_directory.is_absolute():
+        trajectory_directory = Path.cwd() / trajectory_directory
 
-    if arguments.surrogate_policy_checkpoint_path is not None:
-        surrogate_policy_checkpoint_path = Path(arguments.surrogate_policy_checkpoint_path)
-        if not surrogate_policy_checkpoint_path.is_absolute():
-            surrogate_policy_checkpoint_path = Path.cwd() / surrogate_policy_checkpoint_path
+    if arguments.surrogate_policy_checkpoint is not None:
+        surrogate_policy_checkpoint = Path(arguments.surrogate_policy_checkpoint)
+        if not surrogate_policy_checkpoint.is_absolute():
+            surrogate_policy_checkpoint = Path.cwd() / surrogate_policy_checkpoint
     else:
-        surrogate_policy_checkpoint_path = None
+        surrogate_policy_checkpoint = None
 
-    surrogate_policy_training(configuration_class, trajectory_dataset_path, surrogate_policy_checkpoint_path)
+    surrogate_policy_training(configuration_class, trajectory_directory, surrogate_policy_checkpoint)

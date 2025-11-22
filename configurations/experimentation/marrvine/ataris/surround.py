@@ -72,12 +72,12 @@ surround.video_episodes_generation_configuration.environment_configuration = {
 # Trajectory Dataset Generation
 surround.trajectory_dataset_generation_configuration.number_environment_runners = 8
 surround.trajectory_dataset_generation_configuration.number_iterations = 800
-surround.trajectory_dataset_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 2500
+surround.trajectory_dataset_generation_configuration.duration_per_iteration = 2500
 
 # Trajectory Dataset Generation With Rending
 surround.trajectory_dataset_with_rending_generation_configuration.number_environment_runners = 4
 surround.trajectory_dataset_with_rending_generation_configuration.number_iterations = 40
-surround.trajectory_dataset_with_rending_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 1_000
+surround.trajectory_dataset_with_rending_generation_configuration.duration_per_iteration = 1_000
 
 # Surrogate Policy Training
 surround.surrogate_policy_training_configuration.training_name = 'base'

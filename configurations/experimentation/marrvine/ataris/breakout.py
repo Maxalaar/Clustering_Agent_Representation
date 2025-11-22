@@ -70,12 +70,12 @@ breakout.video_episodes_generation_configuration.environment_configuration = {
 # Trajectory Dataset Generation
 breakout.trajectory_dataset_generation_configuration.number_environment_runners = 8
 breakout.trajectory_dataset_generation_configuration.number_iterations = 800
-breakout.trajectory_dataset_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 2500
+breakout.trajectory_dataset_generation_configuration.duration_per_iteration = 2500
 
 # Trajectory Dataset Generation With Rending
 breakout.trajectory_dataset_with_rending_generation_configuration.number_environment_runners = 4
 breakout.trajectory_dataset_with_rending_generation_configuration.number_iterations = 40
-breakout.trajectory_dataset_with_rending_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 1_000
+breakout.trajectory_dataset_with_rending_generation_configuration.duration_per_iteration = 1_000
 
 # Surrogate Policy Training
 breakout.surrogate_policy_training_configuration.training_name = 'base'
