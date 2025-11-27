@@ -59,7 +59,7 @@ bipedal_walker.reinforcement_learning_configuration.clip_policy_parameter = 0.02
 # }
 # bipedal_walker.surrogate_policy_training_configuration.clustering_function_configuration.update({
 #     'number_clusters': 4,
-#     'number_points_for_silhouette_score': 1_000,
+#     'number_data_silhouette_score': 1_000,
 #     'memory_size': 100_000,
 # })
 # bipedal_walker.surrogate_policy_training_configuration.batch_size = 5_000

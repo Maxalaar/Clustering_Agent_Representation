@@ -5,9 +5,9 @@ import torch
 from torch import nn
 
 from lightning_repertory.architectures.base_surrogate_policy import BaseSurrogatePolicy
+from lightning_repertory.parquet_data_module import ParquetDataModule
 from utilities.create_cnn_architecture import create_cnn_architecture
 from utilities.create_dense_architecture import create_dense_architecture
-from lightning_repertory.h5_data_module import H5DataModule
 
 
 class CnnSurrogatePolicy(BaseSurrogatePolicy):
@@ -15,7 +15,7 @@ class CnnSurrogatePolicy(BaseSurrogatePolicy):
             self,
             input_shape,
             output_shape,
-            data_module: H5DataModule,
+            data_module: ParquetDataModule,
             configuration_cnn: List[Tuple[int, int, int]] = [(16, 4, 2), (32, 4, 2), (64, 4, 2), (128, 4, 2)],
             configuration_hidden_layers: List[int] = [512, 256, 128],
             indexes_latent_space_to_clusterize: List[int] = [12],

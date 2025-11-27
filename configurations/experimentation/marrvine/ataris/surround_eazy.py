@@ -99,7 +99,7 @@ surround_eazy.surrogate_policy_training_configuration.data_loader_max_blocks_in_
 max_numbers_clusters = 30
 surround_eazy.latent_space_analysis_configuration.numbers_clusters = list(range(2, max_numbers_clusters+1))
 surround_eazy.latent_space_analysis_configuration.number_data = 5_000
-surround_eazy.latent_space_analysis_configuration.number_points_for_silhouette_score = 5_000
+surround_eazy.latent_space_analysis_configuration.number_data_silhouette_score = 5_000
 surround_eazy.latent_space_analysis_configuration.number_data_projection_2d = 5_000
 surround_eazy.latent_space_analysis_configuration.number_data_with_rending = 10_000
 surround_eazy.latent_space_analysis_configuration.clustering_arguments = {'n_init': 10}

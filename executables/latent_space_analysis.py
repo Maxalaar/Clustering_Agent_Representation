@@ -50,19 +50,18 @@ def latent_space_analysis(
     )
     observations: np.array = observations.cpu().numpy()
     actions: np.array = actions.cpu().numpy()
-    number_data: int = 10_000
 
     for number_clusters in latent_space_analysis_configuration.numbers_clusters:
         print('clustering in observation space : ' + str(number_clusters) + ' clusters')
         clustering_function, _ = clustering(
-            data=observations[:number_data],
+            data=observations[:latent_space_analysis_configuration.number_data_clustering_observation_space],
             number_clusters=number_clusters,
             clustering_arguments=latent_space_analysis_configuration.clustering_arguments,
         )
         observation_cluster_labels = batch_clustering(
             data=observations,
             clustering_function=clustering_function,
-            batch_size=5_000,
+            batch_size=latent_space_analysis_configuration.batch_size_clustering_observation_space,
         )
 
         latent_space_analysis_result.add(
@@ -98,6 +97,7 @@ def latent_space_analysis(
         surrogate_policy: BaseSurrogatePolicy = load_surrogate_policy(surrogate_policy_checkpoint_path)
         surrogate_policy = surrogate_policy.eval()
 
+        print('Projection observations in embeddings.')
         embeddings = surrogate_policy.projection_clustering_space(
             observations=torch.Tensor(observations),
             use_no_grade=True,
@@ -119,23 +119,26 @@ def latent_space_analysis(
         projection_2d_indices = torch.randperm(embeddings.shape[0])[:latent_space_analysis_configuration.number_data_projection_2d].cpu().numpy()
         projection_2d_embeddings = embeddings[projection_2d_indices]
 
+        print('Projection embeddings in tow dimensions.')
         projection_2d = latent_space_projection_2d(
             embeddings=projection_2d_embeddings,
             projection_2d_arguments=latent_space_analysis_configuration.projection_2d_arguments,
         )
 
         for number_clusters in latent_space_analysis_configuration.numbers_clusters:
-            print("Analyse " + str(number_clusters) + "clusters.")
-            latent_space_analysis_storage_path = create_latent_space_analysis_directory(
+            print("Analyse " + str(number_clusters) + " clusters")
+            latent_space_analysis_result_storage_path, latent_space_analysis_model_storage_path = create_latent_space_analysis_directory(
                 surrogate_policy_checkpoint_path,
                 number_clusters,
                 experimentation_configuration,
             )
 
+            print('Clustering embeddings.')
             clustering_function, embedding_cluster_labels = clustering(
                 data=embeddings,
                 number_clusters=number_clusters,
                 clustering_arguments=latent_space_analysis_configuration.clustering_arguments,
+                save_path=latent_space_analysis_model_storage_path,
             )
             latent_space_analysis_result.add(
                 metric_name='embedding_cluster_labels',
@@ -143,11 +146,12 @@ def latent_space_analysis(
                 value=embedding_cluster_labels,
             )
 
+            print('Compute clustering silhouette score.')
             silhouette_score = silhouette_score_latent_space(
                 embeddings=embeddings,
                 cluster_labels=embedding_cluster_labels,
-                number_points=latent_space_analysis_configuration.number_points_for_silhouette_score,
-                save_path=latent_space_analysis_storage_path,
+                number_points=latent_space_analysis_configuration.number_data_silhouette_score,
+                save_path=latent_space_analysis_result_storage_path,
             )
             latent_space_analysis_result.add(
                 metric_name='silhouette_scores',
@@ -155,10 +159,11 @@ def latent_space_analysis(
                 value=silhouette_score,
             )
 
+            print('Generate representation of clusters.')
             representation_clusters(
                 embeddings=embeddings_with_rending,
                 renderings=renderings,
-                save_path=latent_space_analysis_storage_path,
+                save_path=latent_space_analysis_result_storage_path,
                 clustering_function=clustering_function,
             )
 
@@ -166,24 +171,24 @@ def latent_space_analysis(
             representation_projection_2d(
                 projection_2d=projection_2d,
                 cluster_labels=projection_2d_cluster_labels,
-                save_path=latent_space_analysis_storage_path,
+                save_path=latent_space_analysis_result_storage_path,
             )
 
         del surrogate_policy
 
     for number_clusters in latent_space_analysis_configuration.numbers_clusters:
         local_path = surrogate_policy_checkpoint_paths[0].relative_to(experimentation_configuration.surrogate_policy_storage_path).parents[2]
-        latent_space_analysis_storage_path = experimentation_configuration.latent_space_analysis_storage_path / local_path / (str(number_clusters) + '_clusters')
+        latent_space_analysis_result_storage_path = experimentation_configuration.latent_space_analysis_result_storage_path / local_path / (str(number_clusters) + '_clusters')
         latent_space_analysis_result.save_result_for_one_number_clusters(
             number_clusters=number_clusters,
-            path=latent_space_analysis_storage_path,
+            path=latent_space_analysis_result_storage_path,
         )
 
     local_path = surrogate_policy_checkpoint_paths[0].relative_to(experimentation_configuration.surrogate_policy_storage_path).parents[2]
-    latent_space_analysis_storage_path = experimentation_configuration.latent_space_analysis_storage_path / local_path
+    latent_space_analysis_result_storage_path = experimentation_configuration.latent_space_analysis_result_storage_path / local_path
     latent_space_analysis_result.save_result_for_all_number_clusters(
         numbers_clusters=latent_space_analysis_configuration.numbers_clusters,
-        path=latent_space_analysis_storage_path,
+        path=latent_space_analysis_result_storage_path,
     )
 
 

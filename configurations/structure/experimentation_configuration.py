@@ -63,6 +63,8 @@ class ExperimentationConfiguration:
 
         # Latent Space Analysis
         self.latent_space_analysis_storage_path: Path = self.experimentation_storage_path / 'latent_space_analysis'
+        self.latent_space_analysis_result_storage_path: Path = self.latent_space_analysis_storage_path / 'result'
+        self.latent_space_analysis_model_storage_path: Path = self.latent_space_analysis_storage_path / 'model'
         self.latent_space_analysis_configuration: Optional[LatentSpaceAnalysisConfiguration] = LatentSpaceAnalysisConfiguration()
 
         # Display Episodes

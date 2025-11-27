@@ -64,7 +64,7 @@ space_invaders.surrogate_policy_training_configuration.data_loader_max_blocks_in
 max_numbers_clusters = 30
 space_invaders.latent_space_analysis_configuration.numbers_clusters = list(range(2, max_numbers_clusters+1))
 space_invaders.latent_space_analysis_configuration.number_data = 50_000
-space_invaders.latent_space_analysis_configuration.number_points_for_silhouette_score = 1_000
+space_invaders.latent_space_analysis_configuration.number_data_silhouette_score = 1_000
 space_invaders.latent_space_analysis_configuration.number_data_projection_2d = 10_000
 space_invaders.latent_space_analysis_configuration.number_data_with_rending = 10_000
 space_invaders.latent_space_analysis_configuration.clustering_arguments = {'n_init': 10}

@@ -55,8 +55,8 @@ class Kmeans(nn.Module):
         new_labels = cluster_labels_all[-embeddings.size(0):]
 
         # # Compute the silhouette score if needed
-        # if self.number_points_for_silhouette_score is not None:
-        #     indices = torch.randperm(all_embeddings.size(0))[:self.number_points_for_silhouette_score]
+        # if self.number_data_silhouette_score is not None:
+        #     indices = torch.randperm(all_embeddings.size(0))[:self.number_data_silhouette_score]
         #     silhouette_score = self.silhouette_score(
         #         X=all_embeddings[indices].detach(),
         #         labels=cluster_labels_all[indices].detach()

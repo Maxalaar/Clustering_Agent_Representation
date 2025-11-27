@@ -67,7 +67,7 @@ breakout.trajectory_dataset_with_rending_generation_configuration.duration_per_i
 max_numbers_clusters = 30
 breakout.latent_space_analysis_configuration.numbers_clusters = list(range(2, max_numbers_clusters+1))
 breakout.latent_space_analysis_configuration.number_data = 50_000
-breakout.latent_space_analysis_configuration.number_points_for_silhouette_score = 1_000
+breakout.latent_space_analysis_configuration.number_data_silhouette_score = 1_000
 breakout.latent_space_analysis_configuration.number_data_projection_2d = 10_000
 breakout.latent_space_analysis_configuration.number_data_with_rending = 10_000
 breakout.latent_space_analysis_configuration.clustering_arguments = {'n_init': 10}

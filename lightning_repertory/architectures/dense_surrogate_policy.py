@@ -7,7 +7,7 @@ from torch import nn
 from torch.optim import Adam
 
 from lightning_repertory.architectures.base_surrogate_policy import BaseSurrogatePolicy
-from lightning_repertory.h5_data_module import H5DataModule
+from lightning_repertory.parquet_data_module import ParquetDataModule
 from utilities.create_dense_architecture import create_dense_architecture
 
 
@@ -16,7 +16,7 @@ class DenseSurrogatePolicy(BaseSurrogatePolicy):
             self,
             input_shape,
             output_shape,
-            data_module: H5DataModule,
+            data_module: ParquetDataModule,
             configuration_hidden_layers: Optional[List[int]] = None,
             configuration_layer_normalizations: Optional[List[bool]] = None,
             activation_function_class: nn.Module = nn.LeakyReLU,

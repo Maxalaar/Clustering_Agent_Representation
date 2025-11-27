@@ -5,7 +5,7 @@ import pytorch_lightning as pl
 from torch import nn
 from torch.optim import Adam
 
-from lightning_repertory.h5_data_module import H5DataModule
+from lightning_repertory.parquet_data_module import ParquetDataModule
 
 
 class BaseSurrogatePolicy(pl.LightningModule):
@@ -13,7 +13,7 @@ class BaseSurrogatePolicy(pl.LightningModule):
             self,
             input_shape,
             output_shape,
-            data_module: H5DataModule,
+            data_module: ParquetDataModule,
             activation_function_class: nn.Module = nn.LeakyReLU,
             learning_rate: float = 1e-4,
             clustering_module: Optional[nn.Module] = None,
