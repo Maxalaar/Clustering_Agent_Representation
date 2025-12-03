@@ -1,86 +1,72 @@
-import os
 import cv2
-import re
+import numpy as np
+from pathlib import Path
+import uuid
 
 
-def make_cluster_videos(input_path: str, output_path: str, fps: int = 25):
+def make_cluster_videos(
+    renderings: np.ndarray,
+    cluster_labels: np.ndarray,
+    save_path: Path,
+    fps: int = 15,
+):
     """
-    Create one video per cluster folder. Images inside clusters must be named like: image_123.png
-    Sorting is done by the numeric part of the filename.
+    Create videos corresponding to consecutive segments where the agent stays
+    in the same cluster. Each segment produces one video. The videos are saved
+    in a folder dedicated to the cluster ID.
 
     Parameters
     ----------
-    input_path : str
-        Directory containing cluster folders.
-    output_path : str
-        Directory where videos will be stored.
+    renderings : np.ndarray
+        Array of frames with shape (N, H, W, C). Must be uint8.
+    cluster_labels : np.ndarray
+        Array of shape (N,), containing cluster labels for each frame index.
+    save_path : Path
+        Base directory where cluster videos will be saved. One subfolder per cluster.
     fps : int, optional
         Frames per second of the generated videos (default = 25).
     """
 
-    # Regex to extract number from "image_123.png"
-    number_pattern = re.compile(r"(\d+)")
+    assert len(renderings) == len(cluster_labels), \
+        "renderings and cluster_labels must have the same length"
 
-    def extract_number(filename: str):
-        match = number_pattern.search(filename)
-        return int(match.group(0)) if match else float("inf")
+    save_path = Path(save_path)
+    save_path.mkdir(parents=True, exist_ok=True)
 
-    # Create output folder if it doesn't exist
-    os.makedirs(output_path, exist_ok=True)
+    # Detect segments where the cluster remains constant
+    segments = []
+    start = 0
 
-    # Loop through directories containing "cluster"
-    for item in os.listdir(input_path):
-        cluster_path = os.path.join(input_path, item)
+    for i in range(1, len(cluster_labels)):
+        if cluster_labels[i] != cluster_labels[i - 1]:  # end of current segment
+            segments.append((cluster_labels[start], start, i))  # (cluster_id, start, end)
+            start = i
+    segments.append((cluster_labels[start], start, len(cluster_labels)))  # last segment
 
-        if not os.path.isdir(cluster_path) or not item.startswith("cluster"):
+    # For each segment -> save video
+    for cluster_id, start_idx, end_idx in segments:
+        frames = renderings[start_idx:end_idx]
+
+        # Skip segments too short to make a video
+        if len(frames) < 2:
             continue
 
-        # Extract only the cluster number
-        cluster_number_match = re.search(r"cluster_(\d+)", item)
-        if cluster_number_match:
-            cluster_number = cluster_number_match.group(1)
-        else:
-            print(f"Could not extract cluster number from {item}, skipping...")
-            continue
+        # Create directory for this cluster if needed
+        cluster_dir = save_path / f"cluster_{cluster_id}"
+        cluster_dir.mkdir(exist_ok=True)
 
-        # Collect image paths and sort numerically
-        images = [
-            f for f in os.listdir(cluster_path)
-            if f.lower().endswith((".png", ".jpg", ".jpeg"))
-        ]
-        images = sorted(images, key=extract_number)
-        images = [os.path.join(cluster_path, img) for img in images]
+        # Create random filename
+        filename = cluster_dir / f"{uuid.uuid4().hex}.mp4"
 
-        if not images:
-            print(f"No images found in {item}, skipping...")
-            continue
-
-        # Read first image to get dimensions
-        first_img = cv2.imread(images[0])
-        height, width, _ = first_img.shape
-
-        # Filename is only the cluster number
-        video_filename = os.path.join(output_path, f"{cluster_number}.mp4")
-        print(f"Creating video: {video_filename}")
-
+        # Video dimensions
+        h, w, c = frames[0].shape
         fourcc = cv2.VideoWriter_fourcc(*"mp4v")
-        video_writer = cv2.VideoWriter(video_filename, fourcc, fps, (width, height))
+        writer = cv2.VideoWriter(str(filename), fourcc, fps, (w, h))
 
-        # Add frames
-        for img_path in images:
-            frame = cv2.imread(img_path)
-            if frame is None:
-                print(f"Error loading {img_path}, skipping...")
-                continue
-            video_writer.write(frame)
+        # Write frames
+        for frame in frames:
+            writer.write(frame[..., ::-1] if frame.shape[-1] == 3 else frame)
 
-        video_writer.release()
-        print(f"Saved video for cluster {cluster_number}")
+        writer.release()
 
-    print("All cluster videos have been generated.")
-
-
-if __name__ == '__main__':
-    input_path = '/home/malaarabiou/Programming_Projects/Pycharm_Projects/Clustering_Agent_Latent_Space/experiments/atari/surround/latent_space_analysis/base/4_clusters/version_0'
-    output_path = '/home/malaarabiou/Programming_Projects/Pycharm_Projects/Clustering_Agent_Latent_Space/experiments/atari/surround/videos/cluster_videos/debug'
-    make_cluster_videos(input_path=input_path, output_path=output_path)
+    print("All cluster segment videos have been generated for one episode.")

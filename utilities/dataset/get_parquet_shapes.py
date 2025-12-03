@@ -4,6 +4,8 @@ import pyarrow.parquet as pq
 import numpy as np
 import io
 
+from utilities.dataset.process_value import process_value
+
 
 def get_parquet_shape(directory_path: Path, column_name: str):
     # Trouver le premier fichier parquet
@@ -28,13 +30,6 @@ def get_parquet_shape(directory_path: Path, column_name: str):
     # Prendre uniquement la première ligne
     sample = table[column_name][0].as_py()
     sample_type = table[column_name].type
-
-    # Si la donnée est un binaire base64 contenant un tableau NumPy
-    if str(sample_type) == "binary":
-        sample_bytes = base64.b64decode(sample)
-        sample_numpy = np.load(io.BytesIO(sample_bytes), allow_pickle=False)
-        shape = sample_numpy.shape
-    else:
-        shape = np.array(sample).shape
+    shape = process_value(sample).shape
 
     return shape

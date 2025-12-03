@@ -215,8 +215,7 @@ if __name__ == '__main__':
     parser.add_argument(
         '--surrogate_policy_directory',
         type=str,
-        nargs='+',
-        help="One or more directories path containing .ckpt files of the surrogate policy."
+        help="Directory path containing .ckpt files of the surrogate policy."
     )
 
     arguments = parser.parse_args()
@@ -230,5 +229,8 @@ if __name__ == '__main__':
     if not trajectory_with_rendering_directory.is_absolute():
         trajectory_with_rendering_directory = Path.cwd() / trajectory_with_rendering_directory
 
-    for path in arguments.surrogate_policy_directory:
-        latent_space_analysis(configuration_class, trajectory_directory, trajectory_with_rendering_directory, Path(path))
+    surrogate_policy_directory = Path(arguments.surrogate_policy_directory)
+    if not surrogate_policy_directory.is_absolute():
+        surrogate_policy_directory = Path.cwd() / surrogate_policy_directory
+
+    latent_space_analysis(configuration_class, trajectory_directory, trajectory_with_rendering_directory, surrogate_policy_directory)

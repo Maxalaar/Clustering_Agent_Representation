@@ -1,5 +1,3 @@
-import base64
-import io
 import math
 import warnings
 from pathlib import Path
@@ -8,6 +6,8 @@ from typing import Optional, List, Dict, Any, Iterator, Tuple
 import numpy as np
 import pyarrow.parquet as pq
 from torch.utils.data import IterableDataset, get_worker_info
+
+from utilities.dataset.process_value import process_value
 
 
 class ParquetIterableDataset(IterableDataset):
@@ -111,30 +111,6 @@ class ParquetIterableDataset(IterableDataset):
 
         return assigned_ranges
 
-    def _process_value(self, value: Any) -> np.ndarray:
-        """
-        Process a single cell value from the Parquet file.
-        Handles base64-encoded numpy arrays stored as bytes.
-
-        Args:
-            value: Raw value from parquet file (can be bytes or any other type)
-
-        Returns:
-            Numpy array representation of the value
-        """
-        # Check if value is stored as bytes (likely base64-encoded numpy array)
-        if isinstance(value, bytes):
-            try:
-                # Decode base64 and load as numpy array
-                value_bytes = base64.b64decode(value)
-                return np.load(io.BytesIO(value_bytes), allow_pickle=False)
-            except Exception as e:
-                warnings.warn(f"Failed to decode bytes: {e}")
-                return np.array([])
-        else:
-            # For non-bytes values, convert directly to numpy array
-            return np.array(value)
-
     def _iter_range(
             self,
             file_path: Path,
@@ -167,7 +143,7 @@ class ParquetIterableDataset(IterableDataset):
                 # Process each column value and create a sample dictionary
                 sample = {}
                 for col_name, value in row.items():
-                    sample[col_name] = self._process_value(value)
+                    sample[col_name] = process_value(value)
                 yield sample
 
         except Exception as e:
