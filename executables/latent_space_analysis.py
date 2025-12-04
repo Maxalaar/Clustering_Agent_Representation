@@ -9,10 +9,11 @@ from pathlib import Path
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
 from configurations.structure.latent_space_analysis_configuration import LatentSpaceAnalysisConfiguration
 from lightning_repertory.architectures.base_surrogate_policy import BaseSurrogatePolicy
+from utilities.create_directory import create_directory
 
 from utilities.get_configuration_class import get_configuration_class
+from utilities.get_surrogate_policy_name import get_surrogate_policy_name
 from utilities.latent_space_analysis.batch_clustering import batch_clustering
-from utilities.latent_space_analysis.create_latent_space_analysis_directory import create_latent_space_analysis_directory
 from utilities.dataset.get_data import get_data
 from utilities.latent_space_analysis.clustering import clustering
 from utilities.latent_space_analysis.latent_space_analysis_result import LatentSpaceAnalysisResult
@@ -38,6 +39,10 @@ def latent_space_analysis(
     )
 
     latent_space_analysis_configuration: LatentSpaceAnalysisConfiguration = experimentation_configuration.latent_space_analysis_configuration
+    images_storage_path = experimentation_configuration.images_path / 'clusters' / latent_space_analysis_configuration.analysis_name
+    create_directory(images_storage_path)
+    clustering_models_storage_path = experimentation_configuration.latent_space_analysis_storage_path / latent_space_analysis_configuration.analysis_name / 'clustering_models'
+    create_directory(clustering_models_storage_path)
 
     latent_space_analysis_result = LatentSpaceAnalysisResult()
 
@@ -53,14 +58,14 @@ def latent_space_analysis(
 
     for number_clusters in latent_space_analysis_configuration.numbers_clusters:
         print('clustering in observation space : ' + str(number_clusters) + ' clusters')
-        clustering_function, _ = clustering(
+        clustering_model, _ = clustering(
             data=observations[:latent_space_analysis_configuration.number_data_clustering_observation_space],
             number_clusters=number_clusters,
             clustering_arguments=latent_space_analysis_configuration.clustering_arguments,
         )
         observation_cluster_labels = batch_clustering(
             data=observations,
-            clustering_function=clustering_function,
+            clustering_model=clustering_model,
             batch_size=latent_space_analysis_configuration.batch_size_clustering_observation_space,
         )
 
@@ -94,6 +99,10 @@ def latent_space_analysis(
     renderings: np.array = renderings.cpu().numpy()
 
     for surrogate_policy_checkpoint_path in surrogate_policy_checkpoint_paths:
+        surrogate_policy_name = get_surrogate_policy_name(
+            experimentation_configuration,
+            surrogate_policy_checkpoint_path,
+        )
         surrogate_policy: BaseSurrogatePolicy = load_surrogate_policy(surrogate_policy_checkpoint_path)
         surrogate_policy = surrogate_policy.eval()
 
@@ -126,19 +135,19 @@ def latent_space_analysis(
         )
 
         for number_clusters in latent_space_analysis_configuration.numbers_clusters:
+            number_clusters_name = str(number_clusters) + '_clusters'
             print("Analyse " + str(number_clusters) + " clusters")
-            latent_space_analysis_result_storage_path, latent_space_analysis_model_storage_path = create_latent_space_analysis_directory(
-                surrogate_policy_checkpoint_path,
-                number_clusters,
-                experimentation_configuration,
-            )
+            number_clusters_images_storage_path = images_storage_path / number_clusters_name / surrogate_policy_name
+            create_directory(number_clusters_images_storage_path)
+            number_clusters_clustering_model_storage_path = clustering_models_storage_path / number_clusters_name / surrogate_policy_name
+            create_directory(number_clusters_clustering_model_storage_path)
 
             print('Clustering embeddings.')
-            clustering_function, embedding_cluster_labels = clustering(
+            clustering_model, embedding_cluster_labels = clustering(
                 data=embeddings,
                 number_clusters=number_clusters,
                 clustering_arguments=latent_space_analysis_configuration.clustering_arguments,
-                save_path=latent_space_analysis_model_storage_path,
+                save_path=number_clusters_clustering_model_storage_path,
             )
             latent_space_analysis_result.add(
                 metric_name='embedding_cluster_labels',
@@ -151,7 +160,7 @@ def latent_space_analysis(
                 embeddings=embeddings,
                 cluster_labels=embedding_cluster_labels,
                 number_points=latent_space_analysis_configuration.number_data_silhouette_score,
-                save_path=latent_space_analysis_result_storage_path,
+                save_path=number_clusters_images_storage_path,
             )
             latent_space_analysis_result.add(
                 metric_name='silhouette_scores',
@@ -163,29 +172,28 @@ def latent_space_analysis(
             representation_clusters(
                 embeddings=embeddings_with_rending,
                 renderings=renderings,
-                save_path=latent_space_analysis_result_storage_path,
-                clustering_function=clustering_function,
+                save_path=number_clusters_images_storage_path,
+                clustering_model=clustering_model,
             )
 
             projection_2d_cluster_labels = embedding_cluster_labels[projection_2d_indices]
             representation_projection_2d(
                 projection_2d=projection_2d,
                 cluster_labels=projection_2d_cluster_labels,
-                save_path=latent_space_analysis_result_storage_path,
+                save_path=number_clusters_images_storage_path,
             )
 
         del surrogate_policy
 
     for number_clusters in latent_space_analysis_configuration.numbers_clusters:
-        local_path = surrogate_policy_checkpoint_paths[0].relative_to(experimentation_configuration.surrogate_policy_storage_path).parents[2]
-        latent_space_analysis_result_storage_path = experimentation_configuration.latent_space_analysis_result_storage_path / local_path / (str(number_clusters) + '_clusters')
+        number_clusters_name = str(number_clusters) + '_clusters'
+        latent_space_analysis_result_storage_path = images_storage_path / number_clusters_name
         latent_space_analysis_result.save_result_for_one_number_clusters(
             number_clusters=number_clusters,
             path=latent_space_analysis_result_storage_path,
         )
 
-    local_path = surrogate_policy_checkpoint_paths[0].relative_to(experimentation_configuration.surrogate_policy_storage_path).parents[2]
-    latent_space_analysis_result_storage_path = experimentation_configuration.latent_space_analysis_result_storage_path / local_path
+    latent_space_analysis_result_storage_path = images_storage_path
     latent_space_analysis_result.save_result_for_all_number_clusters(
         numbers_clusters=latent_space_analysis_configuration.numbers_clusters,
         path=latent_space_analysis_result_storage_path,

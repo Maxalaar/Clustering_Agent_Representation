@@ -27,7 +27,8 @@ class ExperimentationConfiguration:
 
         self.experimentation_name: str = experimentation_name
         self.experimentation_storage_path: Path = Path.cwd() / 'experiments' / self.experimentation_name
-        self.video_path: Path = self.experimentation_storage_path / 'videos'
+        self.videos_path: Path = self.experimentation_storage_path / 'videos'
+        self.images_path: Path = self.experimentation_storage_path / 'images'
         self.dataset_path: Path = self.experimentation_storage_path / 'datasets'
         self.onnx_path: Path = self.experimentation_storage_path / 'onnx'
 
@@ -44,7 +45,7 @@ class ExperimentationConfiguration:
         self.reinforcement_learning_configuration: Optional[ReinforcementLearningConfiguration] = ReinforcementLearningConfiguration()
 
         # Video Episodes
-        self.video_episodes_storage_path: Path = self.video_path / 'episodes'
+        self.video_episodes_storage_path: Path = self.videos_path / 'episodes'
         self.video_episodes_generation_configuration: Optional[VideoEpisodesGenerationConfiguration] = VideoEpisodesGenerationConfiguration()
 
         # Trajectory Dataset
@@ -65,12 +66,10 @@ class ExperimentationConfiguration:
 
         # Latent Space Analysis
         self.latent_space_analysis_storage_path: Path = self.experimentation_storage_path / 'latent_space_analysis'
-        self.latent_space_analysis_result_storage_path: Path = self.latent_space_analysis_storage_path / 'result'
-        self.latent_space_analysis_model_storage_path: Path = self.latent_space_analysis_storage_path / 'model'
         self.latent_space_analysis_configuration: Optional[LatentSpaceAnalysisConfiguration] = LatentSpaceAnalysisConfiguration()
 
         # Video Clusters
-        self.video_clusters_storage_path: Path = self.video_path / 'clusters'
+        self.video_clusters_storage_path: Path = self.videos_path / 'clusters'
         self.video_clusters_generation_configuration: Optional[VideoClustersGenerationConfiguration] = VideoClustersGenerationConfiguration()
 
         # Clusters Semantic Analysis

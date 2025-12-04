@@ -3,6 +3,7 @@ from typing import Optional, List
 
 class LatentSpaceAnalysisConfiguration:
     def __init__(self):
+        self.analysis_name = 'base'
         self.number_data: int = 500_000
         self.number_data_with_rending: int = 5_000
         self.number_data_clustering_observation_space = 10_000

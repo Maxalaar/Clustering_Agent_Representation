@@ -62,9 +62,10 @@ surround.surrogate_policy_training_configuration.data_loader_prefetch_factor = 2
 surround.surrogate_policy_training_configuration.chunk_size = 5_000
 
 # Latent Space Analysis
-max_numbers_clusters = 4
+max_numbers_clusters = 30
 surround.latent_space_analysis_configuration.numbers_clusters = list(range(2, max_numbers_clusters+1))
 surround.latent_space_analysis_configuration.number_data = 50_000
+surround.latent_space_analysis_configuration.number_data_clustering_observation_space = 25_000
 surround.latent_space_analysis_configuration.number_data_silhouette_score = 10_000
 surround.latent_space_analysis_configuration.number_data_projection_2d = 10_000
 surround.latent_space_analysis_configuration.number_data_with_rending = 5_000
@@ -72,4 +73,4 @@ surround.latent_space_analysis_configuration.clustering_arguments = {'n_init': 1
 
 # Video Clusters
 surround.video_clusters_generation_configuration.numbers_clusters = [3, 4]
-surround.video_episodes_generation_configuration.number_episodes_per_cluster = 5
+surround.video_clusters_generation_configuration.number_episodes = 5

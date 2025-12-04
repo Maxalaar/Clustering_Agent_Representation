@@ -4,7 +4,7 @@ from tqdm import tqdm
 
 def batch_clustering(
         data: np.ndarray,
-        clustering_function: callable,
+        clustering_model: callable,
         batch_size: int,
         show_progress: bool = True
 ) -> np.ndarray:
@@ -35,7 +35,7 @@ def batch_clustering(
         batch_data = data[start_idx:end_idx]
 
         # Appliquer la fonction de clustering sur le lot
-        batch_labels = clustering_function(batch_data)
+        batch_labels = clustering_model.predict(batch_data)
         all_labels[start_idx:end_idx] = batch_labels
 
     return all_labels

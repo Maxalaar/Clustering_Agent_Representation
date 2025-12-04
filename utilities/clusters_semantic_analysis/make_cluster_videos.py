@@ -1,7 +1,6 @@
 import cv2
 import numpy as np
 from pathlib import Path
-import uuid
 
 
 def make_cluster_videos(
@@ -9,6 +8,7 @@ def make_cluster_videos(
     cluster_labels: np.ndarray,
     save_path: Path,
     fps: int = 15,
+    min_steps_per_video: int = 10,
 ):
     """
     Create videos corresponding to consecutive segments where the agent stays
@@ -25,6 +25,9 @@ def make_cluster_videos(
         Base directory where cluster videos will be saved. One subfolder per cluster.
     fps : int, optional
         Frames per second of the generated videos (default = 25).
+    min_steps_per_video : int, optional
+        Minimum number of frames required to create a video.
+        If a segment is shorter, the video is skipped.
     """
 
     assert len(renderings) == len(cluster_labels), \
@@ -39,7 +42,7 @@ def make_cluster_videos(
 
     for i in range(1, len(cluster_labels)):
         if cluster_labels[i] != cluster_labels[i - 1]:  # end of current segment
-            segments.append((cluster_labels[start], start, i))  # (cluster_id, start, end)
+            segments.append((cluster_labels[start], start, i))
             start = i
     segments.append((cluster_labels[start], start, len(cluster_labels)))  # last segment
 
@@ -47,16 +50,18 @@ def make_cluster_videos(
     for cluster_id, start_idx, end_idx in segments:
         frames = renderings[start_idx:end_idx]
 
-        # Skip segments too short to make a video
-        if len(frames) < 2:
+        # Vérification du nombre minimal de steps
+        if len(frames) < min_steps_per_video:
             continue
 
         # Create directory for this cluster if needed
         cluster_dir = save_path / f"cluster_{cluster_id}"
         cluster_dir.mkdir(exist_ok=True)
 
-        # Create random filename
-        filename = cluster_dir / f"{uuid.uuid4().hex}.mp4"
+        # Count existing videos to generate video_X.mp4
+        existing_videos = list(cluster_dir.glob("video_*.mp4"))
+        video_index = len(existing_videos)
+        filename = cluster_dir / f"video_{video_index}.mp4"
 
         # Video dimensions
         h, w, c = frames[0].shape
