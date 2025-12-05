@@ -9,7 +9,8 @@ class VideoClustersGenerationConfiguration:
         self.batch_size_projection_clustering_space: int = 1024
         self.number_episodes: int = 10
         self.numbers_clusters: List = [2, 3, 4, 5, 6]
-
-
+        self.frame_per_second: int = 15
+        self.min_steps_per_video: int = 10
+        self.min_steps_same_cluster: int = 5
 
 

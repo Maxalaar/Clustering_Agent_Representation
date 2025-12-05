@@ -79,6 +79,9 @@ def video_clusters_generation(
                     renderings=renderings,
                     cluster_labels=cluster_labels,
                     save_path=experimentation_configuration.video_clusters_storage_path / surrogate_policy_name / number_clusters_name,
+                    frame_per_second=video_clusters_generation_configuration.frame_per_second,
+                    min_steps_per_video=video_clusters_generation_configuration.min_steps_per_video,
+                    min_steps_same_cluster=video_clusters_generation_configuration.min_steps_same_cluster,
                 )
 
 

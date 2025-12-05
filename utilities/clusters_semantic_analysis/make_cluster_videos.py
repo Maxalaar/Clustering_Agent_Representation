@@ -7,13 +7,14 @@ def make_cluster_videos(
     renderings: np.ndarray,
     cluster_labels: np.ndarray,
     save_path: Path,
-    fps: int = 15,
+    frame_per_second: int = 15,
     min_steps_per_video: int = 10,
+    min_steps_same_cluster: int = 5,
 ):
     """
     Create videos corresponding to consecutive segments where the agent stays
-    in the same cluster. Each segment produces one video. The videos are saved
-    in a folder dedicated to the cluster ID.
+    in the same cluster, except that very short interruptions (less than
+    `min_steps_same_cluster`) do NOT break the segment.
 
     Parameters
     ----------
@@ -27,7 +28,9 @@ def make_cluster_videos(
         Frames per second of the generated videos (default = 25).
     min_steps_per_video : int, optional
         Minimum number of frames required to create a video.
-        If a segment is shorter, the video is skipped.
+    min_steps_same_cluster : int, optional
+        Minimal number of consecutive frames required to consider
+        a true change of cluster. Shorter interruptions are ignored.
     """
 
     assert len(renderings) == len(cluster_labels), \
@@ -36,39 +39,57 @@ def make_cluster_videos(
     save_path = Path(save_path)
     save_path.mkdir(parents=True, exist_ok=True)
 
-    # Detect segments where the cluster remains constant
+    # Build a corrected label sequence where short interruptions are removed
+    corrected_labels = cluster_labels.copy()
+
+    start = 0
+    for i in range(1, len(cluster_labels)):
+        if cluster_labels[i] != cluster_labels[i - 1]:
+            # Tentative end of a segment
+            seg_start = start
+            seg_end = i
+            seg_len = seg_end - seg_start
+
+            # If the segment is too short, overwrite it with previous cluster
+            if seg_len < min_steps_same_cluster and seg_start > 0:
+                corrected_labels[seg_start:seg_end] = corrected_labels[seg_start - 1]
+
+            start = i
+
+    # --- Last segment ---
+    last_seg_len = len(cluster_labels) - start
+    if last_seg_len < min_steps_same_cluster and start > 0:
+        corrected_labels[start:] = corrected_labels[start - 1]
+
+    # Detect segments in the corrected sequence
     segments = []
     start = 0
 
-    for i in range(1, len(cluster_labels)):
-        if cluster_labels[i] != cluster_labels[i - 1]:  # end of current segment
-            segments.append((cluster_labels[start], start, i))
+    for i in range(1, len(corrected_labels)):
+        if corrected_labels[i] != corrected_labels[i - 1]:
+            segments.append((corrected_labels[start], start, i))
             start = i
-    segments.append((cluster_labels[start], start, len(cluster_labels)))  # last segment
 
-    # For each segment -> save video
+    segments.append((corrected_labels[start], start, len(corrected_labels)))
+
+    # Generate videos for each segment
     for cluster_id, start_idx, end_idx in segments:
         frames = renderings[start_idx:end_idx]
 
-        # Vérification du nombre minimal de steps
         if len(frames) < min_steps_per_video:
             continue
 
-        # Create directory for this cluster if needed
         cluster_dir = save_path / f"cluster_{cluster_id}"
         cluster_dir.mkdir(exist_ok=True)
 
-        # Count existing videos to generate video_X.mp4
         existing_videos = list(cluster_dir.glob("video_*.mp4"))
         video_index = len(existing_videos)
         filename = cluster_dir / f"video_{video_index}.mp4"
 
-        # Video dimensions
         h, w, c = frames[0].shape
         fourcc = cv2.VideoWriter_fourcc(*"mp4v")
-        writer = cv2.VideoWriter(str(filename), fourcc, fps, (w, h))
+        writer = cv2.VideoWriter(str(filename), fourcc, frame_per_second, (w, h))
 
-        # Write frames
         for frame in frames:
             writer.write(frame[..., ::-1] if frame.shape[-1] == 3 else frame)
 
