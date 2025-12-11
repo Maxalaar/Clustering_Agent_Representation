@@ -14,16 +14,8 @@ from utilities.save_dictionary_to_file import save_dictionary_to_file
 
 
 def save_results_txt(metrics: dict, path: Path) -> None:
-    """
-    Sauvegarde les résultats de chaque métrique dans un fichier .txt séparé.
+    path.mkdir(exist_ok=True)
 
-    Args:
-        metrics: Dictionnaire de métriques (ex: {"silhouette": [0.88, 1.14, ...], ...})
-        output_dir: Répertoire de sortie pour les fichiers .txt
-    """
-    path.mkdir(exist_ok=True)  # Crée le répertoire s'il n'existe pas
-
-    # On suppose que toutes les métriques ont la même longueur
     number_clusters_list = list(metrics.values())[0]
     clusters = range(2, len(number_clusters_list) + 2)
 
@@ -32,7 +24,7 @@ def save_results_txt(metrics: dict, path: Path) -> None:
         with open(file_path, "w") as f:
             for cluster, value in zip(clusters, values):
                 f.write(f"({cluster},{value:.2f})\n")
-        print(f"Fichier sauvegardé : {file_path}")
+        print(f"File saved : {file_path}")
 
 def save_summary_results_txt(metrics: dict, path: Path, filename: str = "results.txt") -> None:
     path.mkdir(parents=True, exist_ok=True)

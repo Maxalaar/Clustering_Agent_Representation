@@ -51,4 +51,4 @@ multi_slime_volley.surrogate_policy_training_configuration = surrogate_policy_tr
 # Latent Space Analysis
 multi_slime_volley.latent_space_analysis_configuration.number_data = 200_000
 multi_slime_volley.latent_space_analysis_configuration.number_data_projection_2d = 10_000
-multi_slime_volley.latent_space_analysis_configuration.number_points_for_silhouette_score = 10_000
+multi_slime_volley.latent_space_analysis_configuration.number_data_silhouette_score = 10_000

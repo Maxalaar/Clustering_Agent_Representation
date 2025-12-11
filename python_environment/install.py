@@ -36,6 +36,17 @@ if __name__ == '__main__':
         'pip install vizdoom',
         'pip install godot-rl',
         'pip install "gymnasium>=1.1.0"',
+
+        # LLM
+        'conda install "ffmpeg"',
+        'pip install torchvision',
+        'pip install transformers',
+        'pip install accelerate',
+        'pip install -U vllm',
+        'pip install qwen-vl-utils==0.0.14',
+        'pip install torch-c-dlpack-ext',
+        'pip install torchcodec',
+
         # 'pip install minihack',
 
         # 'conda install -c conda-forge pyopengl',

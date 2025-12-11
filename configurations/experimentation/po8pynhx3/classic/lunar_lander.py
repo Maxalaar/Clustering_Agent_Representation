@@ -26,7 +26,7 @@ lunar_lander.reinforcement_learning_configuration.clip_policy_parameter = 0.1
 # Trajectory Dataset Generation
 lunar_lander.trajectory_dataset_generation_configuration.number_environment_runners = 4
 lunar_lander.trajectory_dataset_generation_configuration.number_iterations = 2000
-lunar_lander.trajectory_dataset_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 1000
+lunar_lander.trajectory_dataset_generation_configuration.duration_per_iteration = 1000
 
 # Rendering Trajectory Dataset Generation
 lunar_lander.trajectory_dataset_with_rending_generation_configuration.image_compression_configuration = {
@@ -36,7 +36,7 @@ lunar_lander.trajectory_dataset_with_rending_generation_configuration.image_comp
 }
 lunar_lander.trajectory_dataset_with_rending_generation_configuration.number_environment_runners = 2
 lunar_lander.trajectory_dataset_with_rending_generation_configuration.number_iterations = 50
-lunar_lander.trajectory_dataset_with_rending_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 1000
+lunar_lander.trajectory_dataset_with_rending_generation_configuration.duration_per_iteration = 1000
 
 # # Surrogate Policy Training
 # lunar_lander.surrogate_policy_training_configuration.training_name = 'base'

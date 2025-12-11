@@ -71,14 +71,14 @@ ms_pacman.video_episodes_generation_configuration.environment_configuration = {
 # Trajectory Dataset Generation
 ms_pacman.trajectory_dataset_generation_configuration.number_environment_runners = 8
 ms_pacman.trajectory_dataset_generation_configuration.number_iterations = 800
-ms_pacman.trajectory_dataset_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 2500
+ms_pacman.trajectory_dataset_generation_configuration.duration_per_iteration = 2500
 
 # Trajectory Dataset Generation With Rending
 ms_pacman.trajectory_dataset_with_rending_generation_configuration.file_name = 'trajectory_dataset_with_color_rendering.h5'
 ms_pacman.trajectory_dataset_with_rending_generation_configuration.image_compression_configuration.update({'grayscale': False,})
 ms_pacman.trajectory_dataset_with_rending_generation_configuration.number_environment_runners = 4
 ms_pacman.trajectory_dataset_with_rending_generation_configuration.number_iterations = 40
-ms_pacman.trajectory_dataset_with_rending_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 1_000
+ms_pacman.trajectory_dataset_with_rending_generation_configuration.duration_per_iteration = 1_000
 
 # Surrogate Policy Training
 ms_pacman.surrogate_policy_training_configuration.training_name = 'base'
@@ -101,7 +101,7 @@ ms_pacman.surrogate_policy_training_configuration.data_loader_max_blocks_in_memo
 max_numbers_clusters = 30
 ms_pacman.latent_space_analysis_configuration.numbers_clusters = list(range(2, max_numbers_clusters+1))
 ms_pacman.latent_space_analysis_configuration.number_data = 50_000
-ms_pacman.latent_space_analysis_configuration.number_points_for_silhouette_score = 5_000
+ms_pacman.latent_space_analysis_configuration.number_data_silhouette_score = 5_000
 ms_pacman.latent_space_analysis_configuration.number_data_projection_2d = 10_000
 ms_pacman.latent_space_analysis_configuration.number_data_with_rending = 10_000
 ms_pacman.latent_space_analysis_configuration.clustering_arguments = {'n_init': 10}

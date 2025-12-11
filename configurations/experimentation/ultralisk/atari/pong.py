@@ -68,7 +68,7 @@ pong.reinforcement_learning_configuration.training_name = 'no_repeat_action'
 # Trajectory Dataset Generation
 pong.trajectory_dataset_generation_configuration.number_environment_runners = 1
 pong.trajectory_dataset_generation_configuration.number_iterations = 100
-pong.trajectory_dataset_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 1000
+pong.trajectory_dataset_generation_configuration.duration_per_iteration = 1000
 
 # Surrogate Policy Training
 pong.surrogate_policy_training_configuration.architecture_type = CnnSurrogatePolicy

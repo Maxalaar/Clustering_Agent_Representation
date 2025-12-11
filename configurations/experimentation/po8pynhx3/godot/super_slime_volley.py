@@ -10,7 +10,7 @@ super_slime_volley = ExperimentationConfiguration(
 )
 
 super_slime_volley.environment_configuration = {
-    'env_path': '/home/malaarabiou/Programming_Projects/Pycharm_Projects/Clustering_Agent_Latent_Space/temporary/godot_games/Super_Slime_Volley/Super_Slime_Volley.x86_64',
+    'env_path': '/home/malaarabiou/Programming_Projects/Pycharm_Projects/Clustering_Agent_Latent_Space/temporary/godot_games/super_slime_volley/Super_Slime_Volley.x86_64',
     'action_repeat': None,
     'show_window': False,
     'speedup': 20.0,
@@ -74,6 +74,9 @@ super_slime_volley.reinforcement_learning_configuration.evaluation_duration = 10
 super_slime_volley.reinforcement_learning_configuration.checkpoint_score_attribute = 'num_episodes_lifetime'
 
 # Display Episodes
+super_slime_volley.display_episodes_configuration.environment_configuration = {
+    'env_path': '/home/malaarabiou/Programming_Projects/Pycharm_Projects/Clustering_Agent_Latent_Space/temporary/godot_games/super_slime_volley/Super_Slime_Volley.x86_64',
+}
 super_slime_volley.display_episodes_configuration.use_neural_network_visualizer = False
 super_slime_volley.display_episodes_configuration.max_connections_per_layer = 20
-super_slime_volley.display_episodes_configuration.policies_name = ['0']
+super_slime_volley.display_episodes_configuration.policies_name = ['left_0']

@@ -70,12 +70,12 @@ breakout.video_episodes_generation_configuration.environment_configuration = {
 # Trajectory Dataset Generation
 breakout.trajectory_dataset_generation_configuration.number_environment_runners = 8
 breakout.trajectory_dataset_generation_configuration.number_iterations = 800
-breakout.trajectory_dataset_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 2500
+breakout.trajectory_dataset_generation_configuration.duration_per_iteration = 2500
 
 # Trajectory Dataset Generation With Rending
 breakout.trajectory_dataset_with_rending_generation_configuration.number_environment_runners = 4
 breakout.trajectory_dataset_with_rending_generation_configuration.number_iterations = 40
-breakout.trajectory_dataset_with_rending_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 1_000
+breakout.trajectory_dataset_with_rending_generation_configuration.duration_per_iteration = 1_000
 
 # Surrogate Policy Training
 breakout.surrogate_policy_training_configuration.training_name = 'base'
@@ -98,7 +98,7 @@ breakout.surrogate_policy_training_configuration.data_loader_max_blocks_in_memor
 max_numbers_clusters = 30
 breakout.latent_space_analysis_configuration.numbers_clusters = list(range(2, max_numbers_clusters+1))
 breakout.latent_space_analysis_configuration.number_data = 5_000
-breakout.latent_space_analysis_configuration.number_points_for_silhouette_score = 5_000
+breakout.latent_space_analysis_configuration.number_data_silhouette_score = 5_000
 breakout.latent_space_analysis_configuration.number_data_projection_2d = 5_000
 breakout.latent_space_analysis_configuration.number_data_with_rending = 10_000
 breakout.latent_space_analysis_configuration.clustering_arguments = {'n_init': 10}

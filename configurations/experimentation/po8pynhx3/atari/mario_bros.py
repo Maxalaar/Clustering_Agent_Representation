@@ -78,14 +78,14 @@ mario_bros.video_episodes_generation_configuration.environment_configuration = {
 # Trajectory Dataset Generation
 mario_bros.trajectory_dataset_generation_configuration.number_environment_runners = 8
 mario_bros.trajectory_dataset_generation_configuration.number_iterations = 800
-mario_bros.trajectory_dataset_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 2500
+mario_bros.trajectory_dataset_generation_configuration.duration_per_iteration = 2500
 
 # Trajectory Dataset Generation With Rending
 mario_bros.trajectory_dataset_with_rending_generation_configuration.file_name = 'trajectory_dataset_with_color_rendering.h5'
 mario_bros.trajectory_dataset_with_rending_generation_configuration.image_compression_configuration.update({'grayscale': False,})
 mario_bros.trajectory_dataset_with_rending_generation_configuration.number_environment_runners = 4
 # mario_bros.trajectory_dataset_with_rending_generation_configuration.number_iterations = 4
-mario_bros.trajectory_dataset_with_rending_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 10_000
+mario_bros.trajectory_dataset_with_rending_generation_configuration.duration_per_iteration = 10_000
 
 # Surrogate Policy Training
 mario_bros.surrogate_policy_training_configuration.training_name = 'base'
@@ -109,7 +109,7 @@ max_numbers_clusters = 30
 mario_bros.latent_space_analysis_configuration.numbers_clusters = list(range(2, max_numbers_clusters+1))
 mario_bros.latent_space_analysis_configuration.indexes_latent_space_to_clusterize = [8,]
 mario_bros.latent_space_analysis_configuration.number_data = 50_000
-mario_bros.latent_space_analysis_configuration.number_points_for_silhouette_score = 1_000
+mario_bros.latent_space_analysis_configuration.number_data_silhouette_score = 1_000
 mario_bros.latent_space_analysis_configuration.number_data_projection_2d = 10_000
 mario_bros.latent_space_analysis_configuration.number_data_with_rending = 10_000
 mario_bros.latent_space_analysis_configuration.clustering_arguments = {'n_init': 10}

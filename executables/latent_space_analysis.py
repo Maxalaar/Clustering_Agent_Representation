@@ -9,11 +9,12 @@ from pathlib import Path
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
 from configurations.structure.latent_space_analysis_configuration import LatentSpaceAnalysisConfiguration
 from lightning_repertory.architectures.base_surrogate_policy import BaseSurrogatePolicy
+from utilities.create_directory import create_directory
 
 from utilities.get_configuration_class import get_configuration_class
+from utilities.get_surrogate_policy_name import get_surrogate_policy_name
 from utilities.latent_space_analysis.batch_clustering import batch_clustering
-from utilities.latent_space_analysis.create_latent_space_analysis_directory import create_latent_space_analysis_directory
-from utilities.latent_space_analysis.get_data import get_data
+from utilities.dataset.get_data import get_data
 from utilities.latent_space_analysis.clustering import clustering
 from utilities.latent_space_analysis.latent_space_analysis_result import LatentSpaceAnalysisResult
 from utilities.latent_space_analysis.latent_space_projection_2d import latent_space_projection_2d
@@ -26,8 +27,8 @@ from utilities.process_surrogate_policy_checkpoint_paths import process_surrogat
 
 def latent_space_analysis(
         experimentation_configuration: ExperimentationConfiguration,
-        trajectory_dataset_path: Path,
-        trajectory_dataset_with_rending_path: Path,
+        trajectory_directory: Path,
+        trajectory_with_rendering_directory: Path,
         surrogate_policy_directory: Path,
         device=torch.device('cpu'),
 ):
@@ -38,31 +39,34 @@ def latent_space_analysis(
     )
 
     latent_space_analysis_configuration: LatentSpaceAnalysisConfiguration = experimentation_configuration.latent_space_analysis_configuration
+    images_storage_path = experimentation_configuration.images_path / 'clusters' / latent_space_analysis_configuration.analysis_name
+    create_directory(images_storage_path)
+    clustering_models_storage_path = experimentation_configuration.latent_space_analysis_storage_path / latent_space_analysis_configuration.analysis_name / 'clustering_models'
+    create_directory(clustering_models_storage_path)
 
     latent_space_analysis_result = LatentSpaceAnalysisResult()
 
     observations, actions = get_data(
-        dataset_names=['observations', 'actions'],
+        dataset_directory=trajectory_directory,
+        column_names=['observations', 'actions'],
         data_number=latent_space_analysis_configuration.number_data,
-        trajectory_dataset_file_path=trajectory_dataset_path,
         device=device,
         shuffle=True,
     )
     observations: np.array = observations.cpu().numpy()
     actions: np.array = actions.cpu().numpy()
-    number_data: int = 10_000
 
     for number_clusters in latent_space_analysis_configuration.numbers_clusters:
         print('clustering in observation space : ' + str(number_clusters) + ' clusters')
-        clustering_function, _ = clustering(
-            data=observations[:number_data],
+        clustering_model, _ = clustering(
+            data=observations[:latent_space_analysis_configuration.number_data_clustering_observation_space],
             number_clusters=number_clusters,
             clustering_arguments=latent_space_analysis_configuration.clustering_arguments,
         )
         observation_cluster_labels = batch_clustering(
             data=observations,
-            clustering_function=clustering_function,
-            batch_size=5_000,
+            clustering_model=clustering_model,
+            batch_size=latent_space_analysis_configuration.batch_size_clustering_observation_space,
         )
 
         latent_space_analysis_result.add(
@@ -84,10 +88,10 @@ def latent_space_analysis(
         )
         print()
 
-    observations_with_rending, renderings, _ = get_data(
-        dataset_names=['observations', 'renderings', 'actions'],
+    observations_with_rending, renderings = get_data(
+        dataset_directory=trajectory_with_rendering_directory,
+        column_names=['observations', 'renderings'],
         data_number=latent_space_analysis_configuration.number_data_with_rending,
-        trajectory_dataset_file_path=trajectory_dataset_with_rending_path,
         device=device,
         shuffle=False,
     )
@@ -95,9 +99,14 @@ def latent_space_analysis(
     renderings: np.array = renderings.cpu().numpy()
 
     for surrogate_policy_checkpoint_path in surrogate_policy_checkpoint_paths:
+        surrogate_policy_name = get_surrogate_policy_name(
+            experimentation_configuration,
+            surrogate_policy_checkpoint_path,
+        )
         surrogate_policy: BaseSurrogatePolicy = load_surrogate_policy(surrogate_policy_checkpoint_path)
         surrogate_policy = surrogate_policy.eval()
 
+        print('Projection observations in embeddings.')
         embeddings = surrogate_policy.projection_clustering_space(
             observations=torch.Tensor(observations),
             use_no_grade=True,
@@ -119,22 +128,26 @@ def latent_space_analysis(
         projection_2d_indices = torch.randperm(embeddings.shape[0])[:latent_space_analysis_configuration.number_data_projection_2d].cpu().numpy()
         projection_2d_embeddings = embeddings[projection_2d_indices]
 
+        print('Projection embeddings in tow dimensions.')
         projection_2d = latent_space_projection_2d(
             embeddings=projection_2d_embeddings,
             projection_2d_arguments=latent_space_analysis_configuration.projection_2d_arguments,
         )
 
         for number_clusters in latent_space_analysis_configuration.numbers_clusters:
-            latent_space_analysis_storage_path = create_latent_space_analysis_directory(
-                surrogate_policy_checkpoint_path,
-                number_clusters,
-                experimentation_configuration,
-            )
+            number_clusters_name = str(number_clusters) + '_clusters'
+            print("Analyse " + str(number_clusters) + " clusters")
+            number_clusters_images_storage_path = images_storage_path / number_clusters_name / surrogate_policy_name
+            create_directory(number_clusters_images_storage_path)
+            number_clusters_clustering_model_storage_path = clustering_models_storage_path / number_clusters_name / surrogate_policy_name
+            create_directory(number_clusters_clustering_model_storage_path)
 
-            clustering_function, embedding_cluster_labels = clustering(
+            print('Clustering embeddings.')
+            clustering_model, embedding_cluster_labels = clustering(
                 data=embeddings,
                 number_clusters=number_clusters,
                 clustering_arguments=latent_space_analysis_configuration.clustering_arguments,
+                save_path=number_clusters_clustering_model_storage_path,
             )
             latent_space_analysis_result.add(
                 metric_name='embedding_cluster_labels',
@@ -142,11 +155,12 @@ def latent_space_analysis(
                 value=embedding_cluster_labels,
             )
 
+            print('Compute clustering silhouette score.')
             silhouette_score = silhouette_score_latent_space(
                 embeddings=embeddings,
                 cluster_labels=embedding_cluster_labels,
-                number_points=latent_space_analysis_configuration.number_points_for_silhouette_score,
-                save_path=latent_space_analysis_storage_path,
+                number_points=latent_space_analysis_configuration.number_data_silhouette_score,
+                save_path=number_clusters_images_storage_path,
             )
             latent_space_analysis_result.add(
                 metric_name='silhouette_scores',
@@ -154,35 +168,35 @@ def latent_space_analysis(
                 value=silhouette_score,
             )
 
+            print('Generate representation of clusters.')
             representation_clusters(
                 embeddings=embeddings_with_rending,
                 renderings=renderings,
-                save_path=latent_space_analysis_storage_path,
-                clustering_function=clustering_function,
+                save_path=number_clusters_images_storage_path,
+                clustering_model=clustering_model,
             )
 
             projection_2d_cluster_labels = embedding_cluster_labels[projection_2d_indices]
             representation_projection_2d(
                 projection_2d=projection_2d,
                 cluster_labels=projection_2d_cluster_labels,
-                save_path=latent_space_analysis_storage_path,
+                save_path=number_clusters_images_storage_path,
             )
 
         del surrogate_policy
 
     for number_clusters in latent_space_analysis_configuration.numbers_clusters:
-        local_path = surrogate_policy_checkpoint_paths[0].relative_to(experimentation_configuration.surrogate_policy_storage_path).parents[2]
-        latent_space_analysis_storage_path = experimentation_configuration.latent_space_analysis_storage_path / local_path / (str(number_clusters) + '_clusters')
+        number_clusters_name = str(number_clusters) + '_clusters'
+        latent_space_analysis_result_storage_path = images_storage_path / number_clusters_name
         latent_space_analysis_result.save_result_for_one_number_clusters(
             number_clusters=number_clusters,
-            path=latent_space_analysis_storage_path,
+            path=latent_space_analysis_result_storage_path,
         )
 
-    local_path = surrogate_policy_checkpoint_paths[0].relative_to(experimentation_configuration.surrogate_policy_storage_path).parents[2]
-    latent_space_analysis_storage_path = experimentation_configuration.latent_space_analysis_storage_path / local_path
+    latent_space_analysis_result_storage_path = images_storage_path
     latent_space_analysis_result.save_result_for_all_number_clusters(
         numbers_clusters=latent_space_analysis_configuration.numbers_clusters,
-        path=latent_space_analysis_storage_path,
+        path=latent_space_analysis_result_storage_path,
     )
 
 
@@ -195,34 +209,36 @@ if __name__ == '__main__':
     )
 
     parser.add_argument(
-        '--trajectory_dataset_path',
+        '--trajectory_directory',
         type=str,
-        help="The path of trajectory dataset directory (e.g., './experiments/cartpole/datasets/base/trajectory_dataset.h5')"
+        help="The path of the  (e.g., './experiments/atari/cartpole/datasets/base/version_0/trajectory/')"
     )
 
     parser.add_argument(
-        '--trajectory_dataset_with_rending_path',
+        '--trajectory_with_rendering_directory',
         type=str,
-        help="The path of trajectory dataset directory (e.g., './experiments/cartpole/datasets/base/trajectory_dataset_with_rending.h5')"
+        help="The path of the  (e.g., './experiments/atari/cartpole/datasets/base/version_0/trajectory_with_rendering/')"
     )
 
     parser.add_argument(
         '--surrogate_policy_directory',
         type=str,
-        nargs='+',
-        help="One or more directories path containing .ckpt files of the surrogate policy."
+        help="Directory path containing .ckpt files of the surrogate policy."
     )
 
     arguments = parser.parse_args()
     configuration_class = get_configuration_class(arguments.experimentation_configuration_file)
 
-    trajectory_dataset_path = Path(arguments.trajectory_dataset_path)
-    if not trajectory_dataset_path.is_absolute():
-        trajectory_dataset_path = Path.cwd() / trajectory_dataset_path
+    trajectory_directory = Path(arguments.trajectory_directory)
+    if not trajectory_directory.is_absolute():
+        trajectory_directory = Path.cwd() / trajectory_directory
 
-    trajectory_dataset_with_rending_path = Path(arguments.trajectory_dataset_with_rending_path)
-    if not trajectory_dataset_with_rending_path.is_absolute():
-        trajectory_dataset_with_rending_path = Path.cwd() / trajectory_dataset_with_rending_path
+    trajectory_with_rendering_directory = Path(arguments.trajectory_with_rendering_directory)
+    if not trajectory_with_rendering_directory.is_absolute():
+        trajectory_with_rendering_directory = Path.cwd() / trajectory_with_rendering_directory
 
-    for path in arguments.surrogate_policy_directory:
-        latent_space_analysis(configuration_class, trajectory_dataset_path, trajectory_dataset_with_rending_path, Path(path))
+    surrogate_policy_directory = Path(arguments.surrogate_policy_directory)
+    if not surrogate_policy_directory.is_absolute():
+        surrogate_policy_directory = Path.cwd() / surrogate_policy_directory
+
+    latent_space_analysis(configuration_class, trajectory_directory, trajectory_with_rendering_directory, surrogate_policy_directory)

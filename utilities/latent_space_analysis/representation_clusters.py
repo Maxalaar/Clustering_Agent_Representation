@@ -10,9 +10,9 @@ def representation_clusters(
         embeddings: np.array,
         renderings: np.array,
         save_path: Path,
-        clustering_function,
+        clustering_model,
 ):
-    cluster_labels: torch.Tensor = torch.Tensor(clustering_function(embeddings))
+    cluster_labels: torch.Tensor = torch.Tensor(clustering_model.predict(embeddings))
     unique_cluster_labels: torch.Tensor = torch.unique(cluster_labels)
 
     for label in unique_cluster_labels:

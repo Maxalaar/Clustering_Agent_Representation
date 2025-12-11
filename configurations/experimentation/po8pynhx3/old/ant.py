@@ -34,12 +34,10 @@ ant.reinforcement_learning_configuration.clip_value_function_parameter = 2.0
 # ant.trajectory_dataset_generation_configuration.number_environment_runners = 10
 # ant.trajectory_dataset_generation_configuration.number_gpus_per_environment_runners = 1/ant.trajectory_dataset_generation_configuration.number_environment_runners
 # ant.trajectory_dataset_generation_configuration.number_iterations = 300
-# ant.trajectory_dataset_generation_configuration.minimal_steps_per_iteration_per_environment_runners = 1_000
 
 # ant.trajectory_dataset_generation_configuration.save_rendering = True
 # ant.trajectory_dataset_generation_configuration.number_environment_runners = 5
 # ant.trajectory_dataset_generation_configuration.number_iterations = 10
-# ant.trajectory_dataset_generation_configuration.minimal_steps_per_iteration = 1_000
 
 # Surrogate Policy Training
 ant.surrogate_policy_training_configuration.batch_size = 20_000

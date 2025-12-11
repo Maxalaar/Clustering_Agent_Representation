@@ -6,8 +6,7 @@ from cuml import KMeans, PCA
 import numpy as np
 from PIL import Image, ImageTk
 
-from lightning_repertory.architectures.dense_surrogate_policy import DenseSurrogatePolicy
-from utilities.latent_space_analysis.get_data import get_data
+from utilities.dataset.get_data import get_data
 from utilities.load_surrogate_policy import load_surrogate_policy
 
 

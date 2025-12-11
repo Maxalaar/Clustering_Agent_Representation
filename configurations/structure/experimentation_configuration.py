@@ -2,6 +2,7 @@ from pathlib import Path
 from typing import Optional, List
 import yaml
 
+from configurations.structure.clusters_semantic_analysis_configuration import ClustersSemanticAnalysisConfiguration
 from configurations.structure.display_episodes_configuration import DisplayEpisodesConfiguration
 from configurations.structure.latent_space_analysis_configuration import LatentSpaceAnalysisConfiguration
 from configurations.structure.reinforcement_learning_configuration import ReinforcementLearningConfiguration
@@ -12,6 +13,7 @@ from configurations.structure.surrogate_policy_evaluation_configuration import S
 from configurations.structure.surrogate_policy_training_configuration import SurrogatePolicyTrainingConfiguration
 from configurations.structure.trajectory_dataset_generation_configuration import \
     TrajectoryDatasetGenerationConfiguration
+from configurations.structure.video_clusters_generation_configuration import VideoClustersGenerationConfiguration
 from configurations.structure.video_episodes_generation_configuration import VideoEpisodesGenerationConfiguration
 
 
@@ -25,7 +27,9 @@ class ExperimentationConfiguration:
 
         self.experimentation_name: str = experimentation_name
         self.experimentation_storage_path: Path = Path.cwd() / 'experiments' / self.experimentation_name
-        self.video_path: Path = self.experimentation_storage_path / 'videos'
+        self.videos_path: Path = self.experimentation_storage_path / 'videos'
+        self.images_path: Path = self.experimentation_storage_path / 'images'
+        self.texts_path: Path = self.experimentation_storage_path / 'texts'
         self.dataset_path: Path = self.experimentation_storage_path / 'datasets'
         self.onnx_path: Path = self.experimentation_storage_path / 'onnx'
 
@@ -41,8 +45,8 @@ class ExperimentationConfiguration:
         self.reinforcement_learning_storage_path: Path = self.experimentation_storage_path / 'reinforcement_learning'
         self.reinforcement_learning_configuration: Optional[ReinforcementLearningConfiguration] = ReinforcementLearningConfiguration()
 
-        # Video
-        self.video_episodes_storage_path: Path = self.video_path / 'episodes'
+        # Video Episodes
+        self.video_episodes_storage_path: Path = self.videos_path / 'episodes'
         self.video_episodes_generation_configuration: Optional[VideoEpisodesGenerationConfiguration] = VideoEpisodesGenerationConfiguration()
 
         # Trajectory Dataset
@@ -64,6 +68,13 @@ class ExperimentationConfiguration:
         # Latent Space Analysis
         self.latent_space_analysis_storage_path: Path = self.experimentation_storage_path / 'latent_space_analysis'
         self.latent_space_analysis_configuration: Optional[LatentSpaceAnalysisConfiguration] = LatentSpaceAnalysisConfiguration()
+
+        # Video Clusters
+        self.video_clusters_storage_path: Path = self.videos_path / 'clusters'
+        self.video_clusters_generation_configuration: Optional[VideoClustersGenerationConfiguration] = VideoClustersGenerationConfiguration()
+
+        # Clusters Semantic Analysis
+        self.clusters_semantic_analysis_configuration: Optional[ClustersSemanticAnalysisConfiguration] = ClustersSemanticAnalysisConfiguration()
 
         # Display Episodes
         self.display_episodes_configuration: Optional[DisplayEpisodesConfiguration] = DisplayEpisodesConfiguration()
