@@ -38,15 +38,20 @@ super_slime_volley.reinforcement_learning_configuration.batch_mode = 'complete_e
 # super_slime_volley.reinforcement_learning_configuration.rollout_fragment_length = 512
 super_slime_volley.reinforcement_learning_configuration.train_batch_size = 2048 * 4
 super_slime_volley.reinforcement_learning_configuration.minibatch_size = 2048 * 4
-super_slime_volley.reinforcement_learning_configuration.number_epochs = 10
+# super_slime_volley.reinforcement_learning_configuration.number_epochs = 10
 super_slime_volley.reinforcement_learning_configuration.clip_policy_parameter = 0.2
-super_slime_volley.reinforcement_learning_configuration.entropy_coefficient = 0.01
-super_slime_volley.reinforcement_learning_configuration.optimizer = {
-    "type": "torch.optim.AdamW",
-    "weight_decay": 0.01,
-    "betas": (0.9, 0.999),
-    "eps": 1e-8,
-}
+# super_slime_volley.reinforcement_learning_configuration.learning_rate = 1e-3
+super_slime_volley.reinforcement_learning_configuration.entropy_coefficient = 0.005
+# super_slime_volley.reinforcement_learning_configuration.optimizer = {
+#     "type": "torch.optim.AdamW",
+#     "weight_decay": 0.01,
+#     "betas": (0.9, 0.999),
+#     "eps": 1e-8,
+# }
+# super_slime_volley.reinforcement_learning_configuration.optimizer = {
+#     # "type": "apex.optimizers.FusedLAMB",
+#     "type": "difhqosdfhoqsdhfoqsdhf",
+# }
 
 super_slime_volley.reinforcement_learning_configuration.architecture = DensePPO
 super_slime_volley.reinforcement_learning_configuration.architecture_configuration = {
@@ -55,7 +60,7 @@ super_slime_volley.reinforcement_learning_configuration.architecture_configurati
     # 'configuration_hidden_layers': [64,],
     # 'activation_function_class': LeakyReLU,
 
-    'configuration_hidden_layers': [256, 128, 64],
+    'configuration_hidden_layers': [64, 128, 256, 128, 64],
     'activation_function_class': LeakyReLU,
 }
 
