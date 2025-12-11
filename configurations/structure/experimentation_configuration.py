@@ -29,6 +29,7 @@ class ExperimentationConfiguration:
         self.experimentation_storage_path: Path = Path.cwd() / 'experiments' / self.experimentation_name
         self.videos_path: Path = self.experimentation_storage_path / 'videos'
         self.images_path: Path = self.experimentation_storage_path / 'images'
+        self.texts_path: Path = self.experimentation_storage_path / 'texts'
         self.dataset_path: Path = self.experimentation_storage_path / 'datasets'
         self.onnx_path: Path = self.experimentation_storage_path / 'onnx'
 

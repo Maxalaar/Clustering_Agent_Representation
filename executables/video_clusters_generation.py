@@ -10,8 +10,8 @@ from pathlib import Path
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
 from configurations.structure.video_clusters_generation_configuration import VideoClustersGenerationConfiguration
 from lightning_repertory.architectures.base_surrogate_policy import BaseSurrogatePolicy
-from utilities.clusters_semantic_analysis.make_cluster_videos import make_cluster_videos
-from utilities.clusters_semantic_analysis.process_clustering_model_checkpoint_paths import \
+from utilities.make_cluster_videos import make_cluster_videos
+from utilities.process_clustering_model_checkpoint_paths import \
     process_clustering_model_checkpoint_paths
 from utilities.dataset.get_episode import get_episode
 from utilities.find_matching_path import find_matching_path
