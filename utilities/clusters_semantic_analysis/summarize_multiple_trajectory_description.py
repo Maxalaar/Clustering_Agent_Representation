@@ -9,7 +9,18 @@ def summarize_multiple_trajectory_description(
     instruction: str,
     max_new_token: int,
 ):
-    combined_description = "\n".join(intra_cluster_trajectory_description_list)
+    combined_description = "\n--- description ---\n".join(intra_cluster_trajectory_description_list)
+
+    text = (
+        "Summarize these descriptions by focusing on what remains invariant across all situations, by following this structure:"
+        "a) Initial situation: [...] "
+        "b) Evolution: [...] "
+        "c) Final situation: [...]"
+    )
+
+    # text = (
+    #     "Summarize these descriptions by focusing on what remains invariant across all situations."
+    # )
 
     messages = [
         {
@@ -17,7 +28,8 @@ def summarize_multiple_trajectory_description(
             "content": [
                 {
                     "type": "text",
-                    "text": instruction + '\n\n' + combined_description,    # '\n\n' +  description_environment +
+                    # "text": instruction + '\n\n' + combined_description,    # '\n\n' +  description_environment +
+                    "text": text + '\n\n' + combined_description,
                 }
             ],
         }

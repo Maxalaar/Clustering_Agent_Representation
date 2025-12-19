@@ -40,12 +40,14 @@ if __name__ == '__main__':
         # LLM
         'conda install "ffmpeg"',
         'pip install torchvision',
+        # or pip install torchvision --index-url https://download.pytorch.org/whl/cu126
         'pip install transformers',
         'pip install accelerate',
         'pip install -U vllm',
         'pip install qwen-vl-utils==0.0.14',
         'pip install torch-c-dlpack-ext',
         'pip install torchcodec',
+        'pip install qwen-omni-utils',
 
         # 'pip install minihack',
 

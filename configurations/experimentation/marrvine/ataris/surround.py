@@ -104,3 +104,19 @@ surround.latent_space_analysis_configuration.number_data_silhouette_score = 5_00
 surround.latent_space_analysis_configuration.number_data_projection_2d = 5_000
 surround.latent_space_analysis_configuration.number_data_with_rending = 10_000
 surround.latent_space_analysis_configuration.clustering_arguments = {'n_init': 10}
+
+# Clusters Semantic Analysis
+surround.clusters_semantic_analysis_configuration.description_environment = "Game description: Surround is a two-player game where each player controls a vehicle that leaves a solid trail behind it. The goal is to force the opponent to collide with trail or the edges of the screen. The last remaining player wins the round."
+surround.clusters_semantic_analysis_configuration.name_model_trajectory_description = 'Qwen/Qwen3-VL-8B-Instruct'
+surround.clusters_semantic_analysis_configuration.instruction_trajectory_description = (
+    "Analyze the two videos showing different situations in the same environment. "
+    "For each situation, describe in detail the evolution of elements throughout its progression, without mentioning any score. "
+    "Highlight the differences between the two situations using the following format: "
+    "'Situation 1: [description of the evolution and key elements]' "
+    "and "
+    "'Situation 2: [description of the evolution and key elements]'."
+)
+surround.clusters_semantic_analysis_configuration.frames_per_video = 16
+surround.clusters_semantic_analysis_configuration.max_new_token_text_description = 512
+surround.clusters_semantic_analysis_configuration.max_new_token_summarize_description = 512
+surround.clusters_semantic_analysis_configuration.number_sample_per_cluster = 40

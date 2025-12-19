@@ -6,7 +6,9 @@ from transformers import AutoProcessor
 from configurations.structure.clusters_semantic_analysis_configuration import ClustersSemanticAnalysisConfiguration
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
 from utilities.clusters_semantic_analysis.collect_trajectory_description import collect_trajectory_description
+from utilities.clusters_semantic_analysis.create_cluster_description import create_cluster_description
 from utilities.clusters_semantic_analysis.create_multiple_trajectory_description import create_multiple_trajectory_description
+from utilities.clusters_semantic_analysis.evaluate_cluster_description import evaluate_cluster_description
 from utilities.clusters_semantic_analysis.summarize_multiple_trajectory_description import summarize_multiple_trajectory_description
 from utilities.get_configuration_class import get_configuration_class
 
@@ -16,30 +18,9 @@ def clusters_semantic_analysis(
     video_cluster_directory_path: Path,
     text_cluster_directory_path: Path,
 ):
-    # clusters_path = Path('experiments/atari/surround/videos/clusters/base_old/version_0/4_clusters')
     create_multiple_trajectory_description(experimentation_configuration, video_cluster_directory_path)
-
-    clusters_semantic_analysis_configuration: ClustersSemanticAnalysisConfiguration = experimentation_configuration.clusters_semantic_analysis_configuration
-    model = clusters_semantic_analysis_configuration.class_model_summarize_description.from_pretrained(
-        clusters_semantic_analysis_configuration.name_model_summarize_description,
-        dtype="auto",
-        device_map="auto"
-    )
-    processor = AutoProcessor.from_pretrained(clusters_semantic_analysis_configuration.name_model_summarize_description)
-
-    # clusters_path = Path('experiments/atari/surround/texts/base/4_clusters/')
-    cluster_folders = [folder for folder in text_cluster_directory_path.iterdir() if folder.is_dir()]
-    for cluster_folder in cluster_folders:
-        description_list = collect_trajectory_description(cluster_folder)
-        text = summarize_multiple_trajectory_description(
-            model,
-            processor,
-            description_environment=clusters_semantic_analysis_configuration.description_environment,
-            intra_cluster_trajectory_description_list=description_list,
-            instruction=clusters_semantic_analysis_configuration.instruction_summarize_description,
-            max_new_token=clusters_semantic_analysis_configuration.max_new_token_summarize_description
-        )
-        print(str(cluster_folder.name) + ' : ' + str(text))
+    create_cluster_description(experimentation_configuration, text_cluster_directory_path)
+    evaluate_cluster_description(None, video_cluster_directory_path, text_cluster_directory_path)
 
 
 if __name__ == '__main__':
