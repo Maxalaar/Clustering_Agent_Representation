@@ -9,7 +9,7 @@ from utilities.clusters_semantic_analysis.describe_one_trajectory import describ
 from utilities.create_directory import create_directory
 from utilities.save_text_to_file import save_text_to_file
 
-def create_multiple_trajectory_description(
+def create_trajectories_descriptions(
     experimentation_configuration: ExperimentationConfiguration,
     video_cluster_directory_path: Path,
 ):
@@ -37,15 +37,16 @@ def create_multiple_trajectory_description(
         videos = list(cluster_folder.glob('*.mp4'))
 
         # Randomly select n videos from the current cluster
-        selected_videos = random.sample(videos, min(clusters_semantic_analysis_configuration.number_sample_per_cluster, len(videos)))
+        selected_videos = random.sample(videos, min(clusters_semantic_analysis_configuration.number_sample_per_cluster_trajectory_description, len(videos)))
 
         # For each selected video in the current cluster
         for video in selected_videos:
             text = describe_one_trajectory(
                 model=model,
                 processor=processor,
-                video_1_path=video,
-                number_frames=clusters_semantic_analysis_configuration.frames_per_video,
+                instruction=clusters_semantic_analysis_configuration.instruction_trajectory_description,
+                video=video,
+                number_frames=clusters_semantic_analysis_configuration.frames_per_video_trajectory_description,
                 max_new_tokens=clusters_semantic_analysis_configuration.max_new_token_text_description,
             )
             save_text_to_file(text, cluster_save_path / f"description_{cluster_folder.name}_{video.name}")

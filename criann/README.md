@@ -160,7 +160,7 @@ ssh-keygen -t rsa -b 4096 -C "your-email@example.com"
    ```bash
    cat ~/.ssh/id_rsa.pub
    ```
-2. Go to **GitHub → Settings → SSH and GPG keys**.
+2. Go to **GitHub → Profile → Settings → SSH and GPG keys**.
 3. Click **New SSH key**, paste the key, and save.
 
 ### **Update Repository URL to Use SSH**

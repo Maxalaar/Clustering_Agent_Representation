@@ -116,7 +116,7 @@ surround.clusters_semantic_analysis_configuration.instruction_trajectory_descrip
     "and "
     "'Situation 2: [description of the evolution and key elements]'."
 )
-surround.clusters_semantic_analysis_configuration.frames_per_video = 16
+surround.clusters_semantic_analysis_configuration.frames_per_video_trajectory_description = 16
 surround.clusters_semantic_analysis_configuration.max_new_token_text_description = 512
 surround.clusters_semantic_analysis_configuration.max_new_token_summarize_description = 512
-surround.clusters_semantic_analysis_configuration.number_sample_per_cluster = 40
+surround.clusters_semantic_analysis_configuration.number_sample_per_cluster_trajectory_description = 40

@@ -5,21 +5,49 @@ from transformers import Qwen3VLForConditionalGeneration, AutoModelForCausalLM
 class ClustersSemanticAnalysisConfiguration:
     def __init__(self):
         self.name_analysis = 'base'
-        self.number_sample_per_cluster: int = 5
+        # self.keyword: str = 'Situation'
+        # self.description_environment: str = ''
+
+        # Trajectory Description
+        self.number_sample_per_cluster_trajectory_description: int = 20
         self.class_model_trajectory_description = Qwen3VLForConditionalGeneration
         self.name_model_trajectory_description: str = 'Qwen/Qwen3-VL-2B-Instruct'
         self.instruction_trajectory_description: str = (
-            "Analyze the two videos showing different situations of the same environment. "
-            "For each situations, provide a comparison highlighting differences from the other situations. "
-            "Use the following format: 'Situation 1: ...' and 'Situation 2: ...'."
+            "Describe this video using the following structured format: "
+            "a) Initial situation: [...] "
+            "b) Evolution: [...] "
+            "c) Final situation: [...]"
         )
+        # text = """
+        # You receive a short gameplay video sequence.
+        # Do NOT describe the game, the rules, the score, or the visuals.
+        # Only analyze the behavior of the entities in the scene.
+        # """
+        self.frames_per_video_trajectory_description: int = 8
+        self.max_new_token_text_description = 256
+
+
+        # Summarize Description
         self.class_model_summarize_description = Qwen3VLForConditionalGeneration    #AutoModelForCausalLM
         self.name_model_summarize_description: str = 'Qwen/Qwen3-VL-2B-Instruct'    #'Qwen/Qwen3-4B-Instruct-2507'
+        # self.instruction_summarize_description: str = (
+        #     "Summarize the given descriptions of the same situation to clearly define what characterizes that situation."
+        # )
         self.instruction_summarize_description: str = (
-            "Summarize the given descriptions of the same situation to clearly define what characterizes that situation."
+            "Summarize these descriptions by focusing on what remains invariant across all situations, by following this structure:"
+            "a) Initial situation: [...] "
+            "b) Evolution: [...] "
+            "c) Final situation: [...]"
         )
-        self.keyword: str = 'Situation'
-        self.description_environment: str = ''
-        self.frames_per_video: int = 8
-        self.max_new_token_text_description = 256
         self.max_new_token_summarize_description = 256
+
+        # Evaluate Description
+        self.number_sample_evaluate_description: int = 50
+        self.class_model_evaluate_description = Qwen3VLForConditionalGeneration
+        self.name_model_evaluate_description: str = 'Qwen/Qwen3-VL-2B-Instruct'
+        self.instruction_evaluate_description: str = (
+            "Among the descriptions below, which one best matches the video? "
+            "Answer only with the number, without any additional text.\n\n"
+        )
+        self.frames_per_video_evaluate_description: int = 8
+

@@ -38,7 +38,7 @@ if __name__ == '__main__':
         'pip install "gymnasium>=1.1.0"',
 
         # LLM
-        'conda install "ffmpeg"',
+        'conda install -y ffmpeg',
         'pip install torchvision',
         # or pip install torchvision --index-url https://download.pytorch.org/whl/cu126
         'pip install transformers',

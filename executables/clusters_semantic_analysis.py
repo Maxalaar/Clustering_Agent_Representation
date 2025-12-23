@@ -1,15 +1,10 @@
 import argparse
 from pathlib import Path
 
-from transformers import AutoProcessor
-
-from configurations.structure.clusters_semantic_analysis_configuration import ClustersSemanticAnalysisConfiguration
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
-from utilities.clusters_semantic_analysis.collect_trajectory_description import collect_trajectory_description
-from utilities.clusters_semantic_analysis.create_cluster_description import create_cluster_description
-from utilities.clusters_semantic_analysis.create_multiple_trajectory_description import create_multiple_trajectory_description
-from utilities.clusters_semantic_analysis.evaluate_cluster_description import evaluate_cluster_description
-from utilities.clusters_semantic_analysis.summarize_multiple_trajectory_description import summarize_multiple_trajectory_description
+from utilities.clusters_semantic_analysis.create_cluster_descriptions import create_cluster_descriptions
+from utilities.clusters_semantic_analysis.create_trajectories_descriptions import create_trajectories_descriptions
+from utilities.clusters_semantic_analysis.evaluate_cluster_descriptions import evaluate_cluster_descriptions
 from utilities.get_configuration_class import get_configuration_class
 
 
@@ -18,9 +13,9 @@ def clusters_semantic_analysis(
     video_cluster_directory_path: Path,
     text_cluster_directory_path: Path,
 ):
-    create_multiple_trajectory_description(experimentation_configuration, video_cluster_directory_path)
-    create_cluster_description(experimentation_configuration, text_cluster_directory_path)
-    evaluate_cluster_description(None, video_cluster_directory_path, text_cluster_directory_path)
+    create_trajectories_descriptions(experimentation_configuration, video_cluster_directory_path)
+    create_cluster_descriptions(experimentation_configuration, text_cluster_directory_path)
+    evaluate_cluster_descriptions(experimentation_configuration.clusters_semantic_analysis_configuration, video_cluster_directory_path, text_cluster_directory_path)
 
 
 if __name__ == '__main__':

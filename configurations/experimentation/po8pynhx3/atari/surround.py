@@ -73,7 +73,12 @@ surround.latent_space_analysis_configuration.clustering_arguments = {'n_init': 1
 
 # Video Clusters
 surround.video_clusters_generation_configuration.numbers_clusters = [3, 4]
-surround.video_clusters_generation_configuration.number_episodes = 5
+# surround.video_clusters_generation_configuration.number_episodes = 5
 
 # Clusters Semantic Analysis
-surround.clusters_semantic_analysis_configuration.description_environment = "Game description: Surround is a two-player game where each player controls a vehicle that leaves a solid trail behind it. The goal is to force the opponent to collide with trail or the edges of the screen. The last remaining player wins the round."
+# surround.clusters_semantic_analysis_configuration.description_environment = "Game description: Surround is a two-player game where each player controls a vehicle that leaves a solid trail behind it. The goal is to force the opponent to collide with trail or the edges of the screen. The last remaining player wins the round."
+
+surround.clusters_semantic_analysis_configuration.frames_per_video_trajectory_description = 8
+surround.clusters_semantic_analysis_configuration.max_new_token_text_description = 512
+surround.clusters_semantic_analysis_configuration.max_new_token_summarize_description = 512
+surround.clusters_semantic_analysis_configuration.number_sample_per_cluster_trajectory_description = 20
