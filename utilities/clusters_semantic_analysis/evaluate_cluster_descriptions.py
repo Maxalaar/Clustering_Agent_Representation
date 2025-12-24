@@ -34,13 +34,24 @@ def evaluate_cluster_descriptions(
         for k in sorted(cluster_descriptions.keys(), key=int)
     ]
 
+    # Build the options text
+    options_text = ""
+    for idx, desc in enumerate(list_cluster_descriptions):
+        options_text += "--- " + str(idx) + " ---"
+        options_text += "\n"
+        options_text += desc
+        options_text += "\n"
+        options_text += "\n"
+
+    prompt: str = clusters_semantic_analysis_configuration.instruction_evaluate_description + options_text
+    print('Prompt use:')
+    print(prompt)
+
     # Prepare token ids corresponding to answers "1", "2", ..., "5"
     tokenizer = processor.tokenizer
     label_token_ids = []
-    for i in range(1, len(list_cluster_descriptions) + 1):
+    for i in range(0, len(list_cluster_descriptions)):
         encoded = tokenizer.encode(str(i), add_special_tokens=False)
-        if len(encoded) == 0:
-            encoded = tokenizer.encode(str(i), add_special_tokens=False)
         label_token_ids.append(encoded[0])
 
     real_cluster_index = []
@@ -53,18 +64,13 @@ def evaluate_cluster_descriptions(
         # Ground-truth cluster index inferred from directory name
         real_cluster_index.append(int(video.parent.name[-1]))
 
-        # Build the options text
-        options_text = ""
-        for idx, desc in enumerate(list_cluster_descriptions, start=1):
-            options_text += f"{idx}) {desc}\n"
-
         # Build messages expected by the processor (video + text prompt)
         messages = [
             {
                 "role": "user",
                 "content": [
                     {"type": "video", "video": video.__str__()},
-                    {"type": "text", "text": clusters_semantic_analysis_configuration.instruction_evaluate_description + '\n\n' + options_text},
+                    {"type": "text", "text": prompt,}
                 ],
             }
         ]
