@@ -9,7 +9,7 @@ class ClustersSemanticAnalysisConfiguration:
         # self.description_environment: str = ''
 
         # Trajectory Description
-        self.number_sample_per_cluster_trajectory_description: int = 20
+        self.number_sample_per_cluster_trajectory_description: int = 50
         self.class_model_trajectory_description = Qwen3VLForConditionalGeneration
         self.name_model_trajectory_description: str = 'Qwen/Qwen3-VL-2B-Instruct'
         self.instruction_trajectory_description: str = (
@@ -18,11 +18,11 @@ class ClustersSemanticAnalysisConfiguration:
             "b) Evolution: [...] "
             "c) Final situation: [...]"
         )
-        # text = """
-        # You receive a short gameplay video sequence.
-        # Do NOT describe the game, the rules, the score, or the visuals.
-        # Only analyze the behavior of the entities in the scene.
-        # """
+        # self.instruction_trajectory_description: str = (
+        #     "You receive a short gameplay video sequence."
+        #     "Do NOT describe the game, the rules, the score, or the visuals."
+        #     "Only analyze the behavior of the entities in the scene."
+        # )
         self.frames_per_video_trajectory_description: int = 8
         self.max_new_token_text_description = 256
 
@@ -30,15 +30,15 @@ class ClustersSemanticAnalysisConfiguration:
         # Summarize Description
         self.class_model_summarize_description = Qwen3VLForConditionalGeneration    #AutoModelForCausalLM
         self.name_model_summarize_description: str = 'Qwen/Qwen3-VL-2B-Instruct'    #'Qwen/Qwen3-4B-Instruct-2507'
-        # self.instruction_summarize_description: str = (
-        #     "Summarize the given descriptions of the same situation to clearly define what characterizes that situation."
-        # )
         self.instruction_summarize_description: str = (
             "Summarize these descriptions by focusing on what remains invariant across all situations, by following this structure:"
             "a) Initial situation: [...] "
             "b) Evolution: [...] "
             "c) Final situation: [...]"
         )
+        # self.instruction_summarize_description: str = (
+        #     "Summarize the given descriptions of the same situation to clearly define what characterizes that situation."
+        # )
         self.max_new_token_summarize_description = 256
 
         # Evaluate Description

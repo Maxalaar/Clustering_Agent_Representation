@@ -113,3 +113,11 @@ mario_bros.latent_space_analysis_configuration.number_data_silhouette_score = 10
 mario_bros.latent_space_analysis_configuration.number_data_projection_2d = 10_000
 mario_bros.latent_space_analysis_configuration.number_data_with_rending = 5_000
 mario_bros.latent_space_analysis_configuration.clustering_arguments = {'n_init': 10}
+
+# Clusters Semantic Analysis
+mario_bros.clusters_semantic_analysis_configuration.name_model_trajectory_description = 'Qwen/Qwen3-VL-8B-Instruct'
+mario_bros.clusters_semantic_analysis_configuration.name_model_summarize_description = 'Qwen/Qwen3-VL-8B-Instruct'
+mario_bros.clusters_semantic_analysis_configuration.name_model_evaluate_description = 'Qwen/Qwen3-VL-8B-Instruct'
+mario_bros.clusters_semantic_analysis_configuration.frames_per_video = 16
+mario_bros.clusters_semantic_analysis_configuration.max_new_token_text_description = 512
+mario_bros.clusters_semantic_analysis_configuration.max_new_token_summarize_description = 512
