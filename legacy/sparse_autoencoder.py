@@ -3,7 +3,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from utilities.create_dense_architecture import create_dense_architecture
+from utilities.neural_network.create_dense_architecture import create_dense_architecture
 
 
 # def entropy_loss(x):

@@ -13,7 +13,7 @@ from configurations.structure.surrogate_policy_training_configuration import Sur
 from lightning_repertory.parquet_data_module import ParquetDataModule
 from utilities.dataset.get_parquet_shapes import get_parquet_shape
 from utilities.dataset.summarize_parquet_directory import summarize_parquet_directory
-from utilities.get_configuration_class import get_configuration_class
+from utilities.save.get_configuration_class import get_configuration_class
 from utilities.process_surrogate_policy_checkpoint_paths import process_surrogate_policy_checkpoint_paths
 
 

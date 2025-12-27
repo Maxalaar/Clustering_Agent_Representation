@@ -7,7 +7,7 @@ from ray.rllib.utils.annotations import override
 from ray.rllib.core.rl_module.torch import TorchRLModule
 from ray.rllib.core.columns import Columns
 
-from utilities.load_surrogate_policy import load_surrogate_policy
+from lightning_repertory.load_surrogate_policy import load_surrogate_policy
 
 
 class Lightning(TorchRLModule):

@@ -10,8 +10,6 @@ from ray.rllib.algorithms.ppo import PPOConfig, PPO
 from ray.rllib.algorithms.appo import APPOConfig, APPO
 from ray.rllib.algorithms.dqn import DQNConfig, DQN
 from ray.rllib.connectors.env_to_module import FlattenObservations
-from ray.rllib.core.rl_module import MultiRLModuleSpec
-from ray.rllib.core.rl_module.default_model_config import DefaultModelConfig
 from ray.rllib.utils.from_config import NotProvided
 from ray.rllib.algorithms import AlgorithmConfig, Algorithm
 from ray.rllib.core.rl_module.rl_module import RLModuleSpec
@@ -19,8 +17,8 @@ from ray.rllib.core.rl_module.rl_module import RLModuleSpec
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
 from environments.register_environments import register_environments
 from utilities.check_wandb_api_key_file import check_wandb_api_key_file
-from utilities.get_reinforcement_learning_version_number import get_reinforcement_learning_version_number
-from utilities.get_configuration_class import get_configuration_class
+from utilities.save.get_reinforcement_learning_version_number import get_reinforcement_learning_version_number
+from utilities.save.get_configuration_class import get_configuration_class
 
 
 def reinforcement_learning_training(

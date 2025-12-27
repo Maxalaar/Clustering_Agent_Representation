@@ -7,10 +7,8 @@ from ray.rllib.models.preprocessors import get_preprocessor
 from ray.rllib.utils.annotations import override
 from ray.rllib.core.columns import Columns
 
-from ray.rllib.algorithms.ppo.torch.ppo_torch_rl_module import PPOTorchRLModule
-
-from utilities.activation_functions import activation_functions
-from utilities.create_dense_architecture import create_dense_architecture
+from utilities.neural_network.activation_functions import activation_functions
+from utilities.neural_network.create_dense_architecture import create_dense_architecture
 
 
 class DensePPO(TorchRLModule, ValueFunctionAPI):

@@ -9,7 +9,7 @@ from ray.rllib.evaluation.episode_v2 import EpisodeV2
 from ray.rllib.utils.metrics.metrics_logger import MetricsLogger
 from ray.rllib.utils.typing import EpisodeType, PolicyID
 
-from utilities.neural_network_visualizer import NeuralNetworkVisualizer
+from utilities.neural_network.neural_network_visualizer import NeuralNetworkVisualizer
 
 
 def create_neural_network_visualizer_callback(

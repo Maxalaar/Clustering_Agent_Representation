@@ -5,7 +5,7 @@ from cuml.metrics.cluster import silhouette_score
 from lightning_repertory.h5_data_module import H5DataModule
 
 from lightning_repertory.architectures.base_surrogate_policy import BaseSurrogatePolicy
-from utilities.get_silhouette_subset import get_silhouette_subset
+from lightning_repertory.clustering_modules.compute_silhouette_subset import compute_silhouette_subset
 import warnings
 
 
@@ -64,7 +64,7 @@ class BaseClusteringModule(nn.Module, ABC):
         self.logger('embedding_centroid_mean', assigned_distances.mean(), on_epoch=True)
         self.logger('embedding_centroid_max', assigned_distances.max(), on_epoch=True)
 
-        subset_embeddings, subset_labels = get_silhouette_subset(embeddings, cluster_assignments, self.silhouette_subset_size)
+        subset_embeddings, subset_labels = compute_silhouette_subset(embeddings, cluster_assignments, self.silhouette_subset_size)
         try:
             score = silhouette_score(subset_embeddings, subset_labels, metric='euclidean')
             self.logger('silhouette_score', score, on_epoch=True)

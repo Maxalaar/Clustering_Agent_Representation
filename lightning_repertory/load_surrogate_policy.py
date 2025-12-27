@@ -1,8 +1,7 @@
 from typing import List, Dict, Union
 from pathlib import Path
-from configurations.structure.surrogate_policy_training_configuration import SurrogatePolicyTrainingConfiguration
 from lightning_repertory.architectures.base_surrogate_policy import BaseSurrogatePolicy
-from utilities.load_surrogate_policies_configuration import load_surrogate_policies_configuration
+from lightning_repertory.load_surrogate_policies_configuration import load_surrogate_policies_configuration
 
 def load_surrogate_policy(
     surrogate_policy_checkpoint_path: Union[List[Path], Path]

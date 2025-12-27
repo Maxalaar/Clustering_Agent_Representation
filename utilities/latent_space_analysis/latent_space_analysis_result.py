@@ -10,7 +10,7 @@ from sklearn.metrics import (
     adjusted_rand_score,
 )
 
-from utilities.save_dictionary import save_dictionary
+from utilities.save.save_dictionary import save_dictionary
 
 
 def save_results_txt(metrics: dict, path: Path) -> None:

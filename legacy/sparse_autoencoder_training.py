@@ -14,7 +14,7 @@ from configurations.structure.experimentation_configuration import Experimentati
 from legacy.h5_data_module import H5DataModule
 from legacy.sparse_autoencoder import SparseAutoencoder
 from utilities.display_h5_file_information import display_h5_file_information
-from utilities.get_configuration_class import get_configuration_class
+from utilities.save.get_configuration_class import get_configuration_class
 
 
 def sparse_autoencoder_training(

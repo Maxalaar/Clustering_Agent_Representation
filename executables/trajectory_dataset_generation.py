@@ -1,7 +1,7 @@
 import argparse
 
 from pathlib import Path
-from utilities.get_configuration_class import get_configuration_class
+from utilities.save.get_configuration_class import get_configuration_class
 from utilities.dataset.trajectory_dataset_generation import trajectory_dataset_generation
 
 if __name__ == '__main__':

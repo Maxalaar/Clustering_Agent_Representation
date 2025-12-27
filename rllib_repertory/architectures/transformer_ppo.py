@@ -2,18 +2,15 @@ from typing import Dict, Any, Optional
 
 import gymnasium
 import torch
-from ray.experimental.array.remote import zeros_like
 from torch import nn, TensorType
 from ray.rllib.core.rl_module.apis import ValueFunctionAPI
 from ray.rllib.core.rl_module.torch import TorchRLModule
-from ray.rllib.models.preprocessors import get_preprocessor
 from ray.rllib.utils.annotations import override
 from ray.rllib.core.columns import Columns
 
-from ray.rllib.algorithms.ppo.torch.ppo_torch_rl_module import PPOTorchRLModule
 from torch.nn import Parameter
 
-from utilities.create_dense_architecture import create_dense_architecture
+from utilities.neural_network.create_dense_architecture import create_dense_architecture
 
 
 class TransformerPPO(TorchRLModule, ValueFunctionAPI):

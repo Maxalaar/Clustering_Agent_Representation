@@ -6,8 +6,8 @@ from transformers import AutoProcessor
 from configurations.structure.clusters_semantic_analysis_configuration import ClustersSemanticAnalysisConfiguration
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
 from utilities.clusters_semantic_analysis.describe_one_trajectory import describe_one_trajectory
-from utilities.create_directory import create_directory
-from utilities.save_dictionary import save_dictionary
+from utilities.save.create_directory import create_directory
+from utilities.save.save_dictionary import save_dictionary
 
 def create_trajectories_descriptions(
     experimentation_configuration: ExperimentationConfiguration,

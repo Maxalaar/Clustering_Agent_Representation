@@ -1,7 +1,7 @@
 import torch
 import warnings
 
-def get_silhouette_subset(
+def compute_silhouette_subset(
     x: torch.Tensor,
     cluster_assignments: torch.Tensor,
     max_subset_size: int,

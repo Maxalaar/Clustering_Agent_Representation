@@ -6,8 +6,7 @@ from configurations.structure.clusters_semantic_analysis_configuration import Cl
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
 from utilities.clusters_semantic_analysis.collect_trajectory_description import collect_trajectory_description
 from utilities.clusters_semantic_analysis.summarize_trajectory_descriptions import summarize_trajectory_descriptions
-from utilities.save_dictionary import save_dictionary
-from utilities.save_text_to_file import save_text_to_file
+from utilities.save.save_dictionary import save_dictionary
 
 
 def create_cluster_descriptions(

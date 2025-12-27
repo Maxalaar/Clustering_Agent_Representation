@@ -8,7 +8,7 @@ from ray.rllib.core.columns import Columns
 from einops.layers.torch import Rearrange
 from einops import rearrange, repeat
 
-from utilities.create_dense_architecture import create_dense_architecture
+from utilities.neural_network.create_dense_architecture import create_dense_architecture
 
 
 class Patcher(nn.Module):

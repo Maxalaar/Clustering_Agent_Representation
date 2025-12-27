@@ -1,6 +1,6 @@
 from pathlib import Path
 
-def save_text_to_file(text: str, file_path: Path) -> None:
+def save_text(text: str, file_path: Path) -> None:
     """
     Saves a string to a text file. Ensures the file has a '.txt' extension.
 

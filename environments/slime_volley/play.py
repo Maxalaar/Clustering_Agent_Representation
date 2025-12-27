@@ -1,29 +1,18 @@
-import pathlib
 from typing import Optional
 
 from pathlib import Path
-import numpy as np
 import pygame
-from ray.rllib import Policy
-from ray.rllib.algorithms import PPO, AlgorithmConfig
 import ray
-from ray.rllib.connectors.module_to_env import ModuleToEnvPipeline
-from ray.rllib.core.rl_module import RLModule
 from ray.rllib.algorithms.algorithm import Algorithm
 import torch
 import tkinter as tk
-from ray.rllib.env.single_agent_env_runner import SingleAgentEnvRunner
-from ray.rllib.models.torch.torch_distributions import TorchDiagGaussian
 
 from environments.register_environments import register_environments
 from environments.slime_volley.slime_volley import BaselinePolicy, SlimeVolley
 from rllib_repertory.find_best_checkpoint_path import find_best_reinforcement_learning_checkpoint_path
 from rllib_repertory.get_checkpoint_algorithm_configuration import get_checkpoint_algorithm_configuration
 
-import matplotlib.pyplot as plt
-
-from utilities.latent_space_2d_visualizer import LatentSpace2DVisualizer
-from utilities.neural_network_visualizer import NeuralNetworkVisualizer
+from utilities.neural_network.neural_network_visualizer import NeuralNetworkVisualizer
 
 if __name__ == "__main__":
     pygame.init()

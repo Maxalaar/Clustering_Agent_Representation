@@ -6,8 +6,8 @@ from torch import nn
 
 from lightning_repertory.architectures.base_surrogate_policy import BaseSurrogatePolicy
 from lightning_repertory.parquet_data_module import ParquetDataModule
-from utilities.create_cnn_architecture import create_cnn_architecture
-from utilities.create_dense_architecture import create_dense_architecture
+from utilities.neural_network.create_cnn_architecture import create_cnn_architecture
+from utilities.neural_network.create_dense_architecture import create_dense_architecture
 
 
 class CnnSurrogatePolicy(BaseSurrogatePolicy):

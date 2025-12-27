@@ -5,8 +5,8 @@ from ray.rllib.core.rl_module.apis import ValueFunctionAPI
 from ray.rllib.core.rl_module.torch import TorchRLModule
 from ray.rllib.core.columns import Columns
 
-from utilities.create_cnn_architecture import create_cnn_architecture
-from utilities.create_dense_architecture import create_dense_architecture
+from utilities.neural_network.create_cnn_architecture import create_cnn_architecture
+from utilities.neural_network.create_dense_architecture import create_dense_architecture
 
 # 64*64
 # 'configuration_cnn': [(16, 4, 2), (32, 4, 2), (64, 4, 2), (128, 4, 2)],

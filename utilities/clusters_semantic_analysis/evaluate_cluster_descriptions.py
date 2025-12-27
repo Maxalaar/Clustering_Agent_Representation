@@ -7,7 +7,7 @@ from logging import warning
 from pathlib import Path
 from transformers import Qwen3VLForConditionalGeneration, AutoProcessor
 
-from utilities.load_from_json import load_from_json
+from utilities.save.load_from_json import load_from_json
 
 
 def evaluate_cluster_descriptions(

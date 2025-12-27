@@ -15,7 +15,7 @@ from configurations.structure.experimentation_configuration import Experimentati
 from environments.register_environments import register_environments
 from rllib_repertory.find_best_checkpoint_path import find_best_reinforcement_learning_checkpoint_path
 from rllib_repertory.get_checkpoint_algorithm_configuration import get_checkpoint_algorithm_configuration
-from utilities.get_configuration_class import get_configuration_class
+from utilities.save.get_configuration_class import get_configuration_class
 from ray.rllib.core.columns import Columns
 
 
@@ -111,8 +111,6 @@ def rl_module_to_onnx(
     print()
 
 
-import godot_rl.wrappers.onnx.stable_baselines_export
-from godot_rl.wrappers.onnx.stable_baselines_export import export_model_as_onnx
 # https://github.com/ray-project/ray/blob/master/rllib/examples/inference/policy_inference_after_training.py
 # https://github.com/edbeeching/godot_rl_agents/blob/main/examples/rllib_example.py
 # https://github.com/edbeeching/godot_rl_agents_examples/blob/main/examples/CrossTheRoad/Tutorial/tutorial.md

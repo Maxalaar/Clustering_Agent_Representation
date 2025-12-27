@@ -14,11 +14,11 @@ from utilities.make_cluster_videos import make_cluster_videos
 from utilities.process_clustering_model_checkpoint_paths import \
     process_clustering_model_checkpoint_paths
 from utilities.dataset.get_episode import get_episode
-from utilities.find_matching_path import find_matching_path
+from utilities.save.find_matching_path import find_matching_path
 
-from utilities.get_configuration_class import get_configuration_class
-from utilities.get_surrogate_policy_name import get_surrogate_policy_name
-from utilities.load_surrogate_policy import load_surrogate_policy
+from utilities.save.get_configuration_class import get_configuration_class
+from utilities.save.get_surrogate_policy_name import get_surrogate_policy_name
+from lightning_repertory.load_surrogate_policy import load_surrogate_policy
 from utilities.process_surrogate_policy_checkpoint_paths import process_surrogate_policy_checkpoint_paths
 
 

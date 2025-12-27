@@ -1,14 +1,11 @@
 from typing import Optional, List, Dict
 
 import numpy as np
-import torch
-import pytorch_lightning as pl
 from torch import nn
-from torch.optim import Adam
 
 from lightning_repertory.architectures.base_surrogate_policy import BaseSurrogatePolicy
 from lightning_repertory.parquet_data_module import ParquetDataModule
-from utilities.create_dense_architecture import create_dense_architecture
+from utilities.neural_network.create_dense_architecture import create_dense_architecture
 
 
 class DenseSurrogatePolicy(BaseSurrogatePolicy):

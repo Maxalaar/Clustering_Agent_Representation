@@ -6,9 +6,8 @@ from ray.rllib.core.rl_module.apis import ValueFunctionAPI
 from ray.rllib.core.rl_module.torch import TorchRLModule
 from ray.rllib.core.columns import Columns
 
-from utilities.activation_functions import activation_functions
-from utilities.create_cnn_architecture import create_cnn_architecture
-from utilities.create_dense_architecture import create_dense_architecture
+from utilities.neural_network.create_cnn_architecture import create_cnn_architecture
+from utilities.neural_network.create_dense_architecture import create_dense_architecture
 from ray.rllib.utils.annotations import override
 
 # 64*64
