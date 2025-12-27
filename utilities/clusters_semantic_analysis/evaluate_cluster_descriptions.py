@@ -7,15 +7,14 @@ from logging import warning
 from pathlib import Path
 from transformers import Qwen3VLForConditionalGeneration, AutoProcessor
 
+from configurations.structure.clusters_semantic_analysis_configuration import ClustersSemanticAnalysisConfiguration
 from utilities.save.load_from_json import load_from_json
 
 
 def evaluate_cluster_descriptions(
-        clusters_semantic_analysis_configuration,
+        clusters_semantic_analysis_configuration: ClustersSemanticAnalysisConfiguration,
         video_cluster_directory_path: Path,
         text_cluster_directory_path: Path,
-        use_thinking: bool,
-        max_new_token: int,
 ):
     # 1. Model & Processor Setup
     model = Qwen3VLForConditionalGeneration.from_pretrained(
@@ -79,9 +78,12 @@ def evaluate_cluster_descriptions(
                 add_generation_prompt=True,
                 return_tensors="pt",
                 return_dict=True,
+                load_audio_from_video=False,
+                num_frames=clusters_semantic_analysis_configuration.frames_per_video_evaluate_description,
+                fps=None,
             ).to(model.device)
 
-            generated_ids = model.generate(**inputs, max_new_tokens=max_new_token)
+            generated_ids = model.generate(**inputs, max_new_tokens=clusters_semantic_analysis_configuration.max_new_token_evaluate_description)
 
             generated_trimmed = [
                 out_ids[len(in_ids):] for in_ids, out_ids in zip(inputs["input_ids"], generated_ids)
@@ -93,7 +95,7 @@ def evaluate_cluster_descriptions(
                 clean_up_tokenization_spaces=False,
             )[0].replace("<|im_end|>", "")
 
-        if use_thinking:
+        if clusters_semantic_analysis_configuration.use_thinking_evaluate_description:
             if "</think>" in output_text:
                 parts = output_text.split("</think>")
                 thinking = parts[0].strip()
