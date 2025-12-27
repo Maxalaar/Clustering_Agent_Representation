@@ -16,6 +16,3 @@ def load_from_json(file_path: Path) -> dict:
         scenes_dict = json.load(file)
     return scenes_dict
 
-# Example usage:
-# scenes = load_game_scenes_from_json('path/to/your/file.json')
-# print(scenes["0"])

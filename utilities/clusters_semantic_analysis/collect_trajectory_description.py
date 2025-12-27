@@ -1,15 +1,16 @@
+import json
 from pathlib import Path
 
 def collect_trajectory_description(path: Path):
     """
-    Iterate over all .txt files inside the given path, read each file's content,
-    and return the list of all such contents.
+    Iterate over all .json files inside the given path, read each file's content,
+    extract the value associated with the 'answer' key, and return the list of all such values.
 
     Args:
-        path (Path): The directory containing the .txt files.
+        path (Path): The directory containing the .json files.
 
     Returns:
-        list: A list of strings, each being the content of a .txt file.
+        list: A list of values associated with the 'answer' key in each .json file.
     """
     results = []
 
@@ -17,9 +18,13 @@ def collect_trajectory_description(path: Path):
     if not path.exists():
         raise FileNotFoundError(f"The directory {path} does not exist.")
 
-    for txt_file in path.glob("*.txt"):
-        with open(txt_file, "r", encoding="utf-8") as f:
-            content = f.read()
-        results.append(content)
+    for json_file in path.glob("*.json"):
+        with open(json_file, "r", encoding="utf-8") as f:
+            data = json.load(f)
+            if 'answer' in data:
+                if data['answer'] is not None:
+                    results.append(data['answer'])
+            else:
+                raise KeyError(f"The key 'answer' was not found in {json_file}")
 
     return results

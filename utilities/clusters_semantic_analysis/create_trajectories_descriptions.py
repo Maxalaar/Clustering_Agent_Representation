@@ -7,7 +7,7 @@ from configurations.structure.clusters_semantic_analysis_configuration import Cl
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
 from utilities.clusters_semantic_analysis.describe_one_trajectory import describe_one_trajectory
 from utilities.create_directory import create_directory
-from utilities.save_text_to_file import save_text_to_file
+from utilities.save_dictionary import save_dictionary
 
 def create_trajectories_descriptions(
     experimentation_configuration: ExperimentationConfiguration,
@@ -41,12 +41,18 @@ def create_trajectories_descriptions(
 
         # For each selected video in the current cluster
         for video in selected_videos:
-            text = describe_one_trajectory(
+            thinking, answer = describe_one_trajectory(
                 model=model,
                 processor=processor,
                 instruction=clusters_semantic_analysis_configuration.instruction_trajectory_description,
                 video=video,
                 number_frames=clusters_semantic_analysis_configuration.frames_per_video_trajectory_description,
-                max_new_tokens=clusters_semantic_analysis_configuration.max_new_token_text_description,
+                max_new_tokens=clusters_semantic_analysis_configuration.max_new_token_trajectory_description,
+                use_thinking=clusters_semantic_analysis_configuration.use_thinking_trajectory_description,
             )
-            save_text_to_file(text, cluster_save_path / f"description_{cluster_folder.name}_{video.name}")
+            description = {
+                'thinking': thinking,
+                'answer': answer,
+            }
+
+            save_dictionary(dictionary=description, path=cluster_save_path, name=f"description_{cluster_folder.name}_{video.name}")

@@ -77,8 +77,15 @@ surround.video_clusters_generation_configuration.numbers_clusters = [3, 4]
 
 # Clusters Semantic Analysis
 # surround.clusters_semantic_analysis_configuration.description_environment = "Game description: Surround is a two-player game where each player controls a vehicle that leaves a solid trail behind it. The goal is to force the opponent to collide with trail or the edges of the screen. The last remaining player wins the round."
+# surround.clusters_semantic_analysis_configuration.name_model_trajectory_description = 'Qwen/Qwen3-VL-2B-Thinking'
+# surround.clusters_semantic_analysis_configuration.use_thinking_trajectory_description = True
+# surround.clusters_semantic_analysis_configuration.max_new_token_trajectory_description = 1024
+# surround.clusters_semantic_analysis_configuration.number_sample_per_cluster_trajectory_description = 5
 
-surround.clusters_semantic_analysis_configuration.frames_per_video_trajectory_description = 8
-surround.clusters_semantic_analysis_configuration.max_new_token_text_description = 512
-surround.clusters_semantic_analysis_configuration.max_new_token_summarize_description = 512
-surround.clusters_semantic_analysis_configuration.number_sample_per_cluster_trajectory_description = 20
+# surround.clusters_semantic_analysis_configuration.name_model_summarize_description = 'Qwen/Qwen3-VL-2B-Thinking'
+# surround.clusters_semantic_analysis_configuration.use_thinking_summarize_description = True
+# surround.clusters_semantic_analysis_configuration.max_new_token_summarize_description = 2048
+
+surround.clusters_semantic_analysis_configuration.name_model_evaluate_description = 'Qwen/Qwen3-VL-2B-Thinking'
+surround.clusters_semantic_analysis_configuration.use_thinking_evaluate_description = True
+surround.clusters_semantic_analysis_configuration.max_new_token_evaluate_description = 2048

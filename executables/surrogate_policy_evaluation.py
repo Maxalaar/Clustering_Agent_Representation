@@ -13,7 +13,7 @@ from rllib_repertory.find_best_checkpoint_path import find_best_reinforcement_le
 from rllib_repertory.get_checkpoint_algorithm_configuration import get_checkpoint_algorithm_configuration
 from utilities.get_configuration_class import get_configuration_class
 from utilities.process_surrogate_policy_checkpoint_paths import process_surrogate_policy_checkpoint_paths
-from utilities.save_dictionary_to_file import save_dictionary_to_file
+from utilities.save_dictionary import save_dictionary
 
 
 def evaluation_surrogate_policy(
@@ -126,7 +126,7 @@ def evaluation_surrogate_policy(
         'surrogate_policies_standard_deviation'
     )
 
-    save_dictionary_to_file(
+    save_dictionary(
         dictionary=information,
         name='evaluation_surrogate_policy_information',
         path=experimentation_configuration.surrogate_policy_evaluation_storage_path / surrogate_policy_directory.parts[-1],

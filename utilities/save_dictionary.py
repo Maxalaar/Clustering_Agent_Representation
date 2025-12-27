@@ -3,7 +3,7 @@ import os
 from pathlib import Path
 
 
-def save_dictionary_to_file(dictionary: dict, name: str, path: Path):
+def save_dictionary(dictionary: dict, name: str, path: Path):
     """
     Saves a dictionary as a readable JSON file to the specified path with the given file name.
 
@@ -14,6 +14,7 @@ def save_dictionary_to_file(dictionary: dict, name: str, path: Path):
     try:
         # Create the full file path
         file_path = path / name
+        file_path = file_path.with_suffix('.json')
 
         # Check if the directory exists, if not, create it
         os.makedirs(path, exist_ok=True)

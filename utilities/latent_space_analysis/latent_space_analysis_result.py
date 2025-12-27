@@ -10,7 +10,7 @@ from sklearn.metrics import (
     adjusted_rand_score,
 )
 
-from utilities.save_dictionary_to_file import save_dictionary_to_file
+from utilities.save_dictionary import save_dictionary
 
 
 def save_results_txt(metrics: dict, path: Path) -> None:
@@ -91,7 +91,7 @@ class LatentSpaceAnalysisResult:
 
         self.information[number_clusters] = information
 
-        save_dictionary_to_file(
+        save_dictionary(
             dictionary=information,
             name='latent_space_analysis_information',
             path=path,
