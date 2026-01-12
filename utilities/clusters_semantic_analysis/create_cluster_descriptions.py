@@ -1,6 +1,8 @@
 from pathlib import Path
 
 from transformers import AutoProcessor
+import torch
+import gc
 
 from configurations.structure.clusters_semantic_analysis_configuration import ClustersSemanticAnalysisConfiguration
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
@@ -37,3 +39,9 @@ def create_cluster_descriptions(
         cluster_descriptions[int(cluster_folder.name[-1])] = {'thinking': thinking, 'answer': answer}
 
     save_dictionary(dictionary=cluster_descriptions, path=text_cluster_directory_path, name='cluster_descriptions')
+
+        
+    del model
+    del processor
+    gc.collect()
+    torch.cuda.empty_cache()
