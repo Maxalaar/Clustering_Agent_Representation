@@ -2,7 +2,8 @@ from pathlib import Path
 from typing import Optional, Tuple
 
 import numpy as np
-from cuml import KMeans
+# from cuml import KMeans
+from sklearn.cluster import KMeans
 import joblib
 
 
@@ -34,7 +35,7 @@ def clustering(
     cluster_labels : np.ndarray
         Cluster labels for input data
     """
-
+    data = data.reshape(data.shape[0], -1)
     if clustering_arguments is None:
         clustering_arguments = {}
 

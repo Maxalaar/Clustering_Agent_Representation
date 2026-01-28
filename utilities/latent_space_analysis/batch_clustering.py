@@ -21,6 +21,7 @@ def batch_clustering(
     Returns:
         Tableau numpy des labels de cluster pour chaque échantillon
     """
+    data = data.reshape(data.shape[0], -1)
     n_samples = data.shape[0]
     all_labels = np.empty(n_samples, dtype=np.int32)
 

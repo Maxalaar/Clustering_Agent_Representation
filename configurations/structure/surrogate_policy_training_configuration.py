@@ -28,6 +28,7 @@ class SurrogatePolicyTrainingConfiguration:
         self.data_loader_prefetch_factor: int = 2
         self.chunk_size: int = 10_000
         self.model_checkpoint_time_interval: timedelta = timedelta(minutes=10)
+        self.model_checkpoint_at_end: bool = False
         self.evaluation_every_n_epoch: int = 10
         self.train_ratio: float = 0.8
 

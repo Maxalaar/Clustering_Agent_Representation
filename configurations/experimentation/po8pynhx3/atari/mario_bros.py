@@ -88,16 +88,17 @@ mario_bros.trajectory_dataset_with_rending_generation_configuration.number_itera
 mario_bros.trajectory_dataset_with_rending_generation_configuration.duration_per_iteration = mario_bros.trajectory_dataset_with_rending_generation_configuration.number_environment_runners
 
 # Surrogate Policy Training
-mario_bros.surrogate_policy_training_configuration.training_name = 'base'
+mario_bros.surrogate_policy_training_configuration.training_name = 'ari_evolution'
 mario_bros.surrogate_policy_training_configuration.architecture_type = CnnSurrogatePolicy
 mario_bros.surrogate_policy_training_configuration.number_surrogate_policies_to_train = 3
-mario_bros.surrogate_policy_training_configuration.maximum_training_epoch_by_policy = 100
+mario_bros.surrogate_policy_training_configuration.maximum_training_epoch_by_policy = 1
 mario_bros.surrogate_policy_training_configuration.model_checkpoint_time_interval = timedelta(minutes=5)
+mario_bros.surrogate_policy_training_configuration.model_checkpoint_at_end = True
 mario_bros.surrogate_policy_training_configuration.batch_size = 2048
 mario_bros.surrogate_policy_training_configuration.architecture_configuration = {
     'configuration_cnn': [(16, 4, 2), (32, 4, 2), (64, 4, 2), (128, 4, 2)],
     'configuration_hidden_layers': [512, 256, 128],
-    'indexes_latent_space_to_clusterize': [10,],
+    'indexes_latent_space_to_clusterize': [8,],
 }
 
 mario_bros.surrogate_policy_training_configuration.data_loader_number_workers = 2
@@ -108,7 +109,7 @@ mario_bros.surrogate_policy_training_configuration.data_loader_max_blocks_in_mem
 max_numbers_clusters = 30
 mario_bros.latent_space_analysis_configuration.numbers_clusters = list(range(2, max_numbers_clusters+1))
 mario_bros.latent_space_analysis_configuration.number_data = 50_000
-mario_bros.latent_space_analysis_configuration.number_data_clustering_observation_space = 25_000
+mario_bros.latent_space_analysis_configuration.number_data_clustering_observation_space = 10_000
 mario_bros.latent_space_analysis_configuration.number_data_silhouette_score = 10_000
 mario_bros.latent_space_analysis_configuration.number_data_projection_2d = 10_000
 mario_bros.latent_space_analysis_configuration.number_data_with_rending = 5_000
