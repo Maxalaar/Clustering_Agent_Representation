@@ -159,7 +159,7 @@ mario_bros.clusters_semantic_analysis_configuration.max_new_token_summarize_desc
 #     "c) Final situation: [...]"
 # )
 # mario_bros.clusters_semantic_analysis_configuration.instruction_summarize_description = "Summarize these descriptions by focusing on the invariant elements shared across all situations. The goal is to identify the common thread that unites them while clarifying how they can be distinguished from other groups of descriptions."
-mario_bros.clusters_semantic_analysis_configuration.max_new_token_summarize_description = """
+mario_bros.clusters_semantic_analysis_configuration.instruction_summarize_description = """
 You are given a collection of textual descriptions.
 Each description was generated from a short gameplay video of Mario Bros (Atari)
 and describes what happens in that clip.
