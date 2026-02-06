@@ -2,6 +2,7 @@ import random
 import re
 import torch
 import numpy as np
+import gc
 
 from logging import warning
 from pathlib import Path
@@ -17,10 +18,10 @@ def evaluate_cluster_descriptions(
         text_cluster_directory_path: Path,
 ):
     # 1. Model & Processor Setup
-    model = Qwen3VLForConditionalGeneration.from_pretrained(
+    model = clusters_semantic_analysis_configuration.class_model_evaluate_description.from_pretrained(
         clusters_semantic_analysis_configuration.name_model_evaluate_description,
         dtype="auto",
-        device_map="auto"
+        device_map="auto",
     )
     processor = AutoProcessor.from_pretrained(
         clusters_semantic_analysis_configuration.name_model_evaluate_description
@@ -114,9 +115,10 @@ def evaluate_cluster_descriptions(
 
         if answer is not None:
             predicted_index = int(re.findall(r'\d+', answer)[-1]) if re.findall(r'\d+', answer) else None
-            print(f"Truth: {true_indices[-1]} | Predicted: {predicted_index}")
+            true_index = int(video_path.parent.name[-1])
+            print(f"Truth: {true_index} | Predicted: {predicted_index}")
+            true_indices.append(true_index)
             predicted_indices.append(predicted_index)
-            true_indices.append(int(video_path.parent.name[-1]))
 
     # 7. Metrics
     true_indices = np.array(true_indices)
@@ -127,5 +129,11 @@ def evaluate_cluster_descriptions(
     print(f"True:      {true_indices}")
     print(f"Predicted: {predicted_indices}")
     print(f"Accuracy:  {accuracy:.2f}")
+
+    
+    del model
+    del processor
+    gc.collect()
+    torch.cuda.empty_cache()
 
     return accuracy

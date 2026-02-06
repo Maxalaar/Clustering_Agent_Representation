@@ -1,6 +1,8 @@
 import random
 from pathlib import Path
 
+import torch
+import gc
 from transformers import AutoProcessor
 
 from configurations.structure.clusters_semantic_analysis_configuration import ClustersSemanticAnalysisConfiguration
@@ -56,3 +58,8 @@ def create_trajectories_descriptions(
             }
 
             save_dictionary(dictionary=description, path=cluster_save_path, name=f"description_{cluster_folder.name}_{video.name}")
+    
+    del model
+    del processor
+    gc.collect()
+    torch.cuda.empty_cache()
