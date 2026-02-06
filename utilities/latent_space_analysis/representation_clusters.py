@@ -12,6 +12,8 @@ def representation_clusters(
         save_path: Path,
         clustering_model,
 ):
+    embeddings = torch.tensor(embeddings).cuda()
+
     cluster_labels: torch.Tensor = torch.Tensor(clustering_model.predict(embeddings))
     unique_cluster_labels: torch.Tensor = torch.unique(cluster_labels)
 
@@ -20,7 +22,7 @@ def representation_clusters(
         os.makedirs(cluster_path, exist_ok=True)
 
         ixd_points_current_cluster = torch.where(cluster_labels == label)[0]
-        renderings_current_cluster = renderings[ixd_points_current_cluster]
+        renderings_current_cluster = renderings[ixd_points_current_cluster.cpu().numpy()]
 
         for i in range(len(renderings_current_cluster)):
             image = Image.fromarray(renderings_current_cluster[i])

@@ -164,6 +164,7 @@ class LatentSpaceAnalysisResult:
         information = {}
 
         silhouette_scores = np.array(self.data['silhouette_scores'][number_clusters])
+        # silhouette_scores = silhouette_scores[~np.isnan(silhouette_scores)]
         information['mean'] = silhouette_scores.mean()
         information['std'] = silhouette_scores.std()
 
@@ -197,12 +198,12 @@ class LatentSpaceAnalysisResult:
         return information
 
     def compare_latent_space_and_observation_clustering(self, number_clusters: int):
-        try:
-            self.data['embedding_cluster_labels'][number_clusters]
-            self.data['observation_cluster_labels'][number_clusters]
-        except KeyError:
-            warnings.warn("The key 'embedding_cluster_labels' or 'observation_cluster_labels' does not exist or does not contain enough clusters.")
-            return
+        # try:
+        #     self.data['embedding_cluster_labels'][number_clusters]
+        #     self.data['observation_cluster_labels'][number_clusters]
+        # except KeyError:
+        #     warnings.warn("The key 'embedding_cluster_labels' or 'observation_cluster_labels' does not exist or does not contain enough clusters.")
+        #     return
 
         information = {}
 
@@ -225,12 +226,12 @@ class LatentSpaceAnalysisResult:
         return information
 
     def compare_latent_space_and_action_clustering(self, number_clusters: int):
-        try:
-            self.data['embedding_cluster_labels'][number_clusters]
-            self.data['action_cluster_labels'][number_clusters]
-        except KeyError:
-            warnings.warn("The key 'embedding_cluster_labels' or 'action_cluster_labels' does not exist or does not contain enough clusters.")
-            return
+        # try:
+        #     self.data['embedding_cluster_labels'][number_clusters]
+        #     self.data['action_cluster_labels'][number_clusters]
+        # except KeyError:
+        #     warnings.warn("The key 'embedding_cluster_labels' or 'action_cluster_labels' does not exist or does not contain enough clusters.")
+        #     return
 
         information = {}
 

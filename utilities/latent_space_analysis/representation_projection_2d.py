@@ -1,9 +1,9 @@
+import warnings
+
 import numpy as np
-import torch
 from pathlib import Path
 
 from bokeh.io import reset_output
-from cuml import TSNE
 from bokeh.plotting import figure, output_file, save
 from bokeh.palettes import Viridis256
 import matplotlib.pyplot as plt
@@ -15,8 +15,16 @@ def representation_projection_2d(
 ):
     min_value = cluster_labels.min()
     max_value = cluster_labels.max()
-    normalized_values = (cluster_labels - min_value) / (max_value - min_value) * (len(Viridis256) - 1)
-    colors = [Viridis256[int(val)] for val in normalized_values]
+
+    if max_value == min_value:
+        warnings.warn(
+            "Only one cluster detected, skipping color normalization.",
+            category=UserWarning,
+        )
+        colors = [Viridis256[128]] * len(cluster_labels)
+    else:
+        normalized_values = (cluster_labels - min_value) / (max_value - min_value) * (len(Viridis256) - 1)
+        colors = [Viridis256[int(val)] for val in normalized_values]
 
     plot = figure(
         title='Two-Dimensional Projection of Clustered Latent Space',

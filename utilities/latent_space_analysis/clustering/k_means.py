@@ -2,15 +2,14 @@ from pathlib import Path
 from typing import Optional, Tuple
 
 import numpy as np
-# from cuml import KMeans
-from sklearn.cluster import KMeans
+from cuml import KMeans
 import joblib
 
 
-def clustering(
+def k_means(
     data: np.ndarray,
     number_clusters: int,
-    clustering_arguments: dict = None,
+    arguments: dict = None,
     save_path: Optional[Path] = None,
 ) -> Tuple[KMeans, np.ndarray]:
     """
@@ -23,23 +22,23 @@ def clustering(
         Input data (shape: [n_samples, n_features])
     number_clusters : int
         Number of clusters to create
-    clustering_arguments : dict, optional
+    arguments : dict, optional
         Extra arguments for cuML KMeans
     save_path : pathlib.Path, optional
         Directory in which to save the model
 
     Returns
     -------
-    clustering_function : Callable[[np.ndarray], np.ndarray]
+    latent_space_clustering_function : Callable[[np.ndarray], np.ndarray]
         A function to predict cluster for new data
     cluster_labels : np.ndarray
         Cluster labels for input data
     """
     data = data.reshape(data.shape[0], -1)
-    if clustering_arguments is None:
-        clustering_arguments = {}
+    if arguments is None:
+        arguments = {}
 
-    clustering_model = KMeans(n_clusters=number_clusters, **clustering_arguments)
+    clustering_model = KMeans(n_clusters=number_clusters, **arguments)
     clustering_model.fit(data)
     cluster_labels = clustering_model.predict(data)
 

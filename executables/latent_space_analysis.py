@@ -13,9 +13,8 @@ from utilities.save.create_directory import create_directory
 
 from utilities.save.get_configuration_class import get_configuration_class
 from utilities.save.get_surrogate_policy_name import get_surrogate_policy_name
-from utilities.latent_space_analysis.batch_clustering import batch_clustering
+from utilities.latent_space_analysis.clustering.batch_clustering import batch_clustering
 from utilities.dataset.get_data import get_data
-from utilities.latent_space_analysis.clustering import clustering
 from utilities.latent_space_analysis.latent_space_analysis_result import LatentSpaceAnalysisResult
 from utilities.latent_space_analysis.latent_space_projection_2d import latent_space_projection_2d
 from utilities.latent_space_analysis.representation_clusters import representation_clusters
@@ -39,6 +38,7 @@ def latent_space_analysis(
     )
 
     latent_space_analysis_configuration: LatentSpaceAnalysisConfiguration = experimentation_configuration.latent_space_analysis_configuration
+    latent_space_analysis_configuration.to_yaml_file(directory=experimentation_configuration.latent_space_analysis_storage_path / latent_space_analysis_configuration.analysis_name)
     images_storage_path = experimentation_configuration.images_path / 'clusters' / latent_space_analysis_configuration.analysis_name
     create_directory(images_storage_path)
     clustering_models_storage_path = experimentation_configuration.latent_space_analysis_storage_path / latent_space_analysis_configuration.analysis_name / 'clustering_models'
@@ -56,12 +56,22 @@ def latent_space_analysis(
     observations: np.array = observations.cpu().numpy()
     actions: np.array = actions.cpu().numpy()
 
+    observations_with_rending, renderings = get_data(
+        dataset_directory=trajectory_with_rendering_directory,
+        column_names=['observations', 'renderings'],
+        data_number=latent_space_analysis_configuration.number_data_with_rending,
+        device=device,
+        shuffle=False,
+    )
+    observations_with_rending: np.array = observations_with_rending.cpu().numpy()
+    renderings: np.array = renderings.cpu().numpy()
+
     for number_clusters in latent_space_analysis_configuration.numbers_clusters:
         print('clustering in observation space : ' + str(number_clusters) + ' clusters')
-        clustering_model, _ = clustering(
+        clustering_model, _ = latent_space_analysis_configuration.observation_action_space_clustering_function(
             data=observations[:latent_space_analysis_configuration.number_data_clustering_observation_space],
             number_clusters=number_clusters,
-            clustering_arguments=latent_space_analysis_configuration.clustering_arguments,
+            arguments=latent_space_analysis_configuration.clustering_arguments,
         )
         observation_cluster_labels = batch_clustering(
             data=observations,
@@ -76,10 +86,10 @@ def latent_space_analysis(
         )
 
         print('clustering in action space : ' + str(number_clusters) + ' clusters')
-        _, action_cluster_labels = clustering(
+        _, action_cluster_labels = latent_space_analysis_configuration.observation_action_space_clustering_function(
             data=actions,
             number_clusters=number_clusters,
-            clustering_arguments=latent_space_analysis_configuration.clustering_arguments,
+            arguments=latent_space_analysis_configuration.clustering_arguments,
         )
         latent_space_analysis_result.add(
             metric_name='action_cluster_labels',
@@ -88,16 +98,6 @@ def latent_space_analysis(
         )
         print()
 
-    observations_with_rending, renderings = get_data(
-        dataset_directory=trajectory_with_rendering_directory,
-        column_names=['observations', 'renderings'],
-        data_number=latent_space_analysis_configuration.number_data_with_rending,
-        device=device,
-        shuffle=False,
-    )
-    observations_with_rending: np.array = observations_with_rending.cpu().numpy()
-    renderings: np.array = renderings.cpu().numpy()
-
     for surrogate_policy_checkpoint_path in surrogate_policy_checkpoint_paths:
         surrogate_policy_name = get_surrogate_policy_name(
             experimentation_configuration,
@@ -105,25 +105,27 @@ def latent_space_analysis(
         )
         surrogate_policy: BaseSurrogatePolicy = load_surrogate_policy(surrogate_policy_checkpoint_path)
         surrogate_policy = surrogate_policy.eval()
+        surrogate_policy = surrogate_policy.to(device)
 
         print('Projection observations in embeddings.')
-        embeddings = surrogate_policy.projection_clustering_space(
-            observations=torch.Tensor(observations),
-            use_no_grade=True,
-            device=device,
-            batch_size=latent_space_analysis_configuration.batch_size_projection_clustering_space,
-            indexes_latent_space_to_clusterize=latent_space_analysis_configuration.indexes_latent_space_to_clusterize,
-        )
-        embeddings: np.array = embeddings.cpu().numpy()
+        with torch.no_grad():
+            embeddings = surrogate_policy.projection_clustering_space(
+                observations=torch.Tensor(observations),
+                use_no_grade=True,
+                device=device,
+                batch_size=latent_space_analysis_configuration.batch_size_projection_clustering_space,
+                indexes_latent_space_to_clusterize=latent_space_analysis_configuration.indexes_latent_space_to_clusterize,
+            )
+            embeddings: np.array = embeddings.detach().cpu().numpy()
 
-        embeddings_with_rending = surrogate_policy.projection_clustering_space(
-            observations=torch.Tensor(observations_with_rending),
-            use_no_grade=True,
-            device=device,
-            batch_size=latent_space_analysis_configuration.batch_size_projection_clustering_space,
-            indexes_latent_space_to_clusterize=latent_space_analysis_configuration.indexes_latent_space_to_clusterize,
-        )
-        embeddings_with_rending: np.array = embeddings_with_rending.cpu().numpy()
+            embeddings_with_rending = surrogate_policy.projection_clustering_space(
+                observations=torch.Tensor(observations_with_rending),
+                use_no_grade=True,
+                device=device,
+                batch_size=latent_space_analysis_configuration.batch_size_projection_clustering_space,
+                indexes_latent_space_to_clusterize=latent_space_analysis_configuration.indexes_latent_space_to_clusterize,
+            )
+            embeddings_with_rending: np.array = embeddings_with_rending.detach().cpu().numpy()
 
         projection_2d_indices = torch.randperm(embeddings.shape[0])[:latent_space_analysis_configuration.number_data_projection_2d].cpu().numpy()
         projection_2d_embeddings = embeddings[projection_2d_indices]
@@ -136,19 +138,20 @@ def latent_space_analysis(
 
         for number_clusters in latent_space_analysis_configuration.numbers_clusters:
             number_clusters_name = str(number_clusters) + '_clusters'
-            print("Analyse " + str(number_clusters) + " clusters")
+            print("-- Analyse " + str(number_clusters) + " clusters --")
             number_clusters_images_storage_path = images_storage_path / number_clusters_name / surrogate_policy_name
             create_directory(number_clusters_images_storage_path)
             number_clusters_clustering_model_storage_path = clustering_models_storage_path / number_clusters_name / surrogate_policy_name
             create_directory(number_clusters_clustering_model_storage_path)
 
             print('Clustering embeddings.')
-            clustering_model, embedding_cluster_labels = clustering(
+            clustering_model, embedding_cluster_labels = latent_space_analysis_configuration.latent_space_clustering_function(
                 data=embeddings,
                 number_clusters=number_clusters,
-                clustering_arguments=latent_space_analysis_configuration.clustering_arguments,
+                arguments=latent_space_analysis_configuration.clustering_arguments,
                 save_path=number_clusters_clustering_model_storage_path,
             )
+
             latent_space_analysis_result.add(
                 metric_name='embedding_cluster_labels',
                 number_clusters=number_clusters,
@@ -193,7 +196,7 @@ def latent_space_analysis(
             path=latent_space_analysis_result_storage_path,
         )
 
-    latent_space_analysis_result_storage_path = images_storage_path
+    latent_space_analysis_result_storage_path = experimentation_configuration.latent_space_analysis_storage_path / latent_space_analysis_configuration.analysis_name / "result"
     latent_space_analysis_result.save_result_for_all_number_clusters(
         numbers_clusters=latent_space_analysis_configuration.numbers_clusters,
         path=latent_space_analysis_result_storage_path,

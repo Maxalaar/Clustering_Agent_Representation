@@ -9,17 +9,16 @@ def batch_clustering(
         show_progress: bool = True
 ) -> np.ndarray:
     """
-    Applique une fonction de clustering par lots sur des données.
+    Applies a batch clustering function to data.
 
     Args:
-        data: Tableau numpy de forme (n_samples, n_features)
-        clustering_function: Fonction de clustering qui prend un tableau numpy
-                           et retourne les labels de cluster
-        batch_size: Taille des lots pour le traitement
-        show_progress: Afficher une barre de progression
+        data: Numpy array of shape (n_samples, n_features)
+        clustering_model: Clustering function that takes a numpy array and returns cluster labels
+        batch_size: Size of batches for processing
+        show_progress: Whether to display a progress bar
 
     Returns:
-        Tableau numpy des labels de cluster pour chaque échantillon
+        Numpy array of cluster labels for each sample
     """
     data = data.reshape(data.shape[0], -1)
     n_samples = data.shape[0]
