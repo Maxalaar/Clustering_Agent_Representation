@@ -12,7 +12,7 @@ def representation_clusters(
         save_path: Path,
         clustering_model,
 ):
-    embeddings = torch.tensor(embeddings).cuda()
+    embeddings = torch.tensor(embeddings).cpu().numpy()
 
     cluster_labels: torch.Tensor = torch.Tensor(clustering_model.predict(embeddings))
     unique_cluster_labels: torch.Tensor = torch.unique(cluster_labels)

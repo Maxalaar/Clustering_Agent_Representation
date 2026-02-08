@@ -7,6 +7,7 @@ from torch.nn import LeakyReLU, ReLU
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
 from lightning_repertory.architectures.cnn_surrogate_policy import CnnSurrogatePolicy
 from rllib_repertory.architectures.cnn_ppo import CnnPPO
+from utilities.latent_space_analysis.clustering.gaussian_mixture_model import gaussian_mixture_model
 
 mario_bros = ExperimentationConfiguration(
     experimentation_name='atari/mario_bros',
@@ -106,14 +107,17 @@ mario_bros.surrogate_policy_training_configuration.data_loader_block_size = 2048
 mario_bros.surrogate_policy_training_configuration.data_loader_max_blocks_in_memory = 4
 
 # Latent Space Analysis
+mario_bros.latent_space_analysis_configuration.analysis_name = "layer_10_full_gaussian_mixture_model"
+mario_bros.latent_space_analysis_configuration.latent_space_clustering_function = gaussian_mixture_model
 max_numbers_clusters = 30
-mario_bros.latent_space_analysis_configuration.numbers_clusters = list(range(2, max_numbers_clusters+1))
-mario_bros.latent_space_analysis_configuration.number_data = 50_000
+mario_bros.latent_space_analysis_configuration.numbers_clusters = list(range(2, max_numbers_clusters + 1))
+mario_bros.latent_space_analysis_configuration.number_data = 25_000
 mario_bros.latent_space_analysis_configuration.number_data_clustering_observation_space = 10_000
 mario_bros.latent_space_analysis_configuration.number_data_silhouette_score = 10_000
 mario_bros.latent_space_analysis_configuration.number_data_projection_2d = 10_000
 mario_bros.latent_space_analysis_configuration.number_data_with_rending = 5_000
 mario_bros.latent_space_analysis_configuration.clustering_arguments = {'n_init': 10}
+mario_bros.latent_space_analysis_configuration.indexes_latent_space_to_clusterize = [10,]
 
 # Clusters Semantic Analysis
 mario_bros.clusters_semantic_analysis_configuration.name_model_trajectory_description = 'Qwen/Qwen3-VL-8B-Instruct'
