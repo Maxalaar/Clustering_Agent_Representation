@@ -35,6 +35,7 @@ def gaussian_mixture_model(
     cluster_labels : np.ndarray
         Cluster labels for input data
     """
+    data = data.reshape(data.shape[0], -1)
     data = torch.tensor(data).cuda()
 
     clustering_model = GaussianMixture(
