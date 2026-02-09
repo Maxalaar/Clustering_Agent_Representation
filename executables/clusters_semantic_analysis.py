@@ -13,18 +13,18 @@ def clusters_semantic_analysis(
     video_cluster_directory_path: Path,
     text_cluster_directory_path: Path,
 ):
-    create_trajectories_descriptions(
-        experimentation_configuration,
-        video_cluster_directory_path,
-    )
+    # create_trajectories_descriptions(
+    #     experimentation_configuration,
+    #     video_cluster_directory_path,
+    # )
 
-    create_cluster_descriptions(
-        experimentation_configuration,
-        text_cluster_directory_path,
-    )
+    # create_cluster_descriptions(
+    #     experimentation_configuration,
+    #     text_cluster_directory_path,
+    # )
 
     evaluate_cluster_descriptions(
-        experimentation_configuration.clusters_semantic_analysis_configuration,
+        experimentation_configuration,
         video_cluster_directory_path,
         text_cluster_directory_path,
     )

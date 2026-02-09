@@ -9,14 +9,21 @@ from pathlib import Path
 from transformers import Qwen3VLForConditionalGeneration, AutoProcessor
 
 from configurations.structure.clusters_semantic_analysis_configuration import ClustersSemanticAnalysisConfiguration
+from configurations.structure.experimentation_configuration import ExperimentationConfiguration
 from utilities.save.load_from_json import load_from_json
+from utilities.save.save_dictionary import save_dictionary
 
 
 def evaluate_cluster_descriptions(
-        clusters_semantic_analysis_configuration: ClustersSemanticAnalysisConfiguration,
+        experimentation_configuration: ExperimentationConfiguration,
         video_cluster_directory_path: Path,
         text_cluster_directory_path: Path,
 ):
+    clusters_semantic_analysis_configuration: ClustersSemanticAnalysisConfiguration = experimentation_configuration.clusters_semantic_analysis_configuration
+
+    # Set the save path
+    save_path = experimentation_configuration.cluster_descriptions_evaluation_storage_path / clusters_semantic_analysis_configuration.name_analysis / video_cluster_directory_path.name
+
     # 1. Model & Processor Setup
     model = clusters_semantic_analysis_configuration.class_model_evaluate_description.from_pretrained(
         clusters_semantic_analysis_configuration.name_model_evaluate_description,
@@ -119,6 +126,20 @@ def evaluate_cluster_descriptions(
             print(f"Truth: {true_index} | Predicted: {predicted_index}")
             true_indices.append(true_index)
             predicted_indices.append(predicted_index)
+        
+            result = {
+                "video": str(video_path),
+                "thinking": thinking,
+                "answer": answer,
+                "predicted": predicted_index,
+                "truth": true_index,
+            }
+
+            save_dictionary(
+                dictionary=result,
+                name=video_path.name,
+                path=save_path / str(true_index),
+            )
 
     # 7. Metrics
     true_indices = np.array(true_indices)

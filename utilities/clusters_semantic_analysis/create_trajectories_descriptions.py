@@ -11,6 +11,7 @@ from utilities.clusters_semantic_analysis.describe_one_trajectory import describ
 from utilities.save.create_directory import create_directory
 from utilities.save.save_dictionary import save_dictionary
 
+
 def create_trajectories_descriptions(
     experimentation_configuration: ExperimentationConfiguration,
     video_cluster_directory_path: Path,
@@ -24,8 +25,7 @@ def create_trajectories_descriptions(
     processor = AutoProcessor.from_pretrained(clusters_semantic_analysis_configuration.name_model_trajectory_description)
 
     # Set the save path
-    save_path = experimentation_configuration.texts_path / clusters_semantic_analysis_configuration.name_analysis / video_cluster_directory_path.name
-    create_directory(experimentation_configuration.texts_path / clusters_semantic_analysis_configuration.name_analysis / video_cluster_directory_path.name)
+    save_path = experimentation_configuration.trajectories_descriptions_storage_path / clusters_semantic_analysis_configuration.name_analysis / video_cluster_directory_path.name
 
     # List cluster folders
     cluster_folders = [folder for folder in video_cluster_directory_path.iterdir() if folder.is_dir()]

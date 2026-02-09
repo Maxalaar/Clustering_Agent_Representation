@@ -74,6 +74,8 @@ class ExperimentationConfiguration:
         self.video_clusters_generation_configuration: Optional[VideoClustersGenerationConfiguration] = VideoClustersGenerationConfiguration()
 
         # Clusters Semantic Analysis
+        self.trajectories_descriptions_storage_path: Path = self.texts_path / 'trajectories_descriptions'
+        self.cluster_descriptions_evaluation_storage_path: Path = self.texts_path / 'cluster_descriptions_evaluation'
         self.clusters_semantic_analysis_configuration: Optional[ClustersSemanticAnalysisConfiguration] = ClustersSemanticAnalysisConfiguration()
 
         # Display Episodes

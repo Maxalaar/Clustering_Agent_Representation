@@ -160,22 +160,22 @@ mario_bros.clusters_semantic_analysis_configuration.max_new_token_summarize_desc
 # )
 # mario_bros.clusters_semantic_analysis_configuration.instruction_summarize_description = "Summarize these descriptions by focusing on the invariant elements shared across all situations. The goal is to identify the common thread that unites them while clarifying how they can be distinguished from other groups of descriptions."
 mario_bros.clusters_semantic_analysis_configuration.instruction_summarize_description = """
-You are given a collection of textual descriptions.
-Each description was generated from a short gameplay video of Mario Bros (Atari)
-and describes what happens in that clip.
+    You are given a collection of textual descriptions.
+    Each description was generated from a short gameplay video of Mario Bros (Atari)
+    and describes what happens in that clip.
 
-Based only on these descriptions, produce a high-level summary that
-characterizes the common gameplay situation they represent.
+    Based only on these descriptions, produce a high-level summary that
+    characterizes the common gameplay situation they represent.
 
-Your summary should:
-- Identify recurring player actions and strategies
-- Describe typical enemies, obstacles, or hazards mentioned
-- Highlight shared objectives or challenges
-- Abstract away minor differences and focus on what is common
+    Your summary should:
+    - Identify recurring player actions and strategies
+    - Describe typical enemies, obstacles, or hazards mentioned
+    - Highlight shared objectives or challenges
+    - Abstract away minor differences and focus on what is common
 
-Write a neutral, concise summary suitable for automatic dataset labeling,
-situation clustering, or scenario characterization.
-Do not refer to individual descriptions; describe the situation as a whole.
+    Write a neutral, concise summary suitable for automatic dataset labeling,
+    situation clustering, or scenario characterization.
+    Do not refer to individual descriptions; describe the situation as a whole.
 """
 
 # 
