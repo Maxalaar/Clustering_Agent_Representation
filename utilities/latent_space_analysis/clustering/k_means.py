@@ -2,7 +2,11 @@ from pathlib import Path
 from typing import Optional, Tuple
 
 import numpy as np
-from cuml import KMeans
+try:
+    from cuml import KMeans
+except Exception as e:
+    print(f'cuml is not compatible: {e}')
+
 # from sklearn.cluster import KMeans
 import joblib
 
@@ -12,7 +16,7 @@ def k_means(
     number_clusters: int,
     arguments: dict = None,
     save_path: Optional[Path] = None,
-) -> Tuple[KMeans, np.ndarray]:
+):# -> Tuple[KMeans, np.ndarray]:
     """
     Performs KMeans clustering on the data, returns the prediction function and the cluster labels.
     Optionally saves the model to disk.
