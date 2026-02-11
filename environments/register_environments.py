@@ -8,6 +8,7 @@ from environments.lunar_lander.lunar_lander import LunarLander
 from environments.bipedal_walker.bipedal_walker import BipedalWalker
 from environments.mini_grid.mini_grid import MiniGrid
 from environments.pong_survivor.pong_survivor import PongSurvivor
+from environments.rocket_league.rocket_league import RocketLeague
 from environments.slime_volley.slime_volley import SlimeVolley
 from environments.taxi.taxi import Taxi
 from environments.tetris.tetris import Tetris
@@ -33,3 +34,4 @@ def register_environments():
     register_env(name='CraftiumRllib', env_creator=make_craftium)
     register_env(name='ViZDoomRllib', env_creator=ViZDoom)
     register_env(name='GogotRllib', env_creator=Gogot)
+    register_env(name='RocketLeague', env_creator=RocketLeague)
