@@ -11,7 +11,8 @@ import matplotlib.pyplot as plt
 def representation_projection_2d(
     projection_2d: np.array,
     cluster_labels: np.array,
-    save_path: Path
+    save_path: Path,
+    name: str = 'projection_2d',
 ):
     min_value = cluster_labels.min()
     max_value = cluster_labels.max()
@@ -34,7 +35,7 @@ def representation_projection_2d(
     )
     plot.scatter(projection_2d[:, 0], projection_2d[:, 1], size=5, color=colors, alpha=0.6)
 
-    output_file(save_path / 'projection_2d.html')
+    output_file(save_path / (name + ".html"))
     save(plot)
 
     plt.figure(figsize=(8, 6))
@@ -51,7 +52,7 @@ def representation_projection_2d(
     plt.gca().set_frame_on(False)
     plt.gca().axis('off')
 
-    pdf_path = save_path / 'projection_2d.pdf'
+    pdf_path = save_path / (name + ".pdf")
     plt.savefig(pdf_path, format='pdf', bbox_inches='tight')
 
     plt.close()

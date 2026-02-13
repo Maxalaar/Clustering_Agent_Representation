@@ -20,7 +20,7 @@ def create_trajectories_descriptions(
     model = clusters_semantic_analysis_configuration.class_model_trajectory_description.from_pretrained(
         clusters_semantic_analysis_configuration.name_model_trajectory_description,
         dtype="auto",
-        device_map="auto"
+        device_map="auto",
     )
     processor = AutoProcessor.from_pretrained(clusters_semantic_analysis_configuration.name_model_trajectory_description)
 
