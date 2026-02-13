@@ -2,7 +2,7 @@ from pathlib import Path
 from typing import Optional, List
 import yaml
 
-from configurations.structure.clusters_semantic_analysis_configuration import ClustersSemanticAnalysisConfiguration
+from configurations.structure.semantic_analysis_configuration import SemanticAnalysisConfiguration
 from configurations.structure.display_episodes_configuration import DisplayEpisodesConfiguration
 from configurations.structure.latent_space_analysis_configuration import LatentSpaceAnalysisConfiguration
 from configurations.structure.reinforcement_learning_configuration import ReinforcementLearningConfiguration
@@ -73,10 +73,10 @@ class ExperimentationConfiguration:
         self.video_clusters_storage_path: Path = self.videos_path / 'clusters'
         self.video_clusters_generation_configuration: Optional[VideoClustersGenerationConfiguration] = VideoClustersGenerationConfiguration()
 
-        # Clusters Semantic Analysis
+        # Semantic Analysis
         self.trajectories_descriptions_storage_path: Path = self.texts_path / 'trajectories_descriptions'
         self.cluster_descriptions_evaluation_storage_path: Path = self.texts_path / 'cluster_descriptions_evaluation'
-        self.clusters_semantic_analysis_configuration: Optional[ClustersSemanticAnalysisConfiguration] = ClustersSemanticAnalysisConfiguration()
+        self.clusters_semantic_analysis_configuration: Optional[SemanticAnalysisConfiguration] = SemanticAnalysisConfiguration()
 
         # Display Episodes
         self.display_episodes_configuration: Optional[DisplayEpisodesConfiguration] = DisplayEpisodesConfiguration()

@@ -1,13 +1,12 @@
 from datetime import timedelta
 
 import numpy as np
-from ray.rllib.core.rl_module.default_model_config import DefaultModelConfig
-from torch.nn import LeakyReLU, ReLU
+from torch.nn import LeakyReLU
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
 from lightning_repertory.architectures.cnn_surrogate_policy import CnnSurrogatePolicy
 from rllib_repertory.architectures.cnn_ppo import CnnPPO
-from utilities.latent_space_analysis.clustering.gaussian_mixture_model import gaussian_mixture_model
+from utilities.clustering.gaussian_mixture_model import gaussian_mixture_model
 
 mario_bros = ExperimentationConfiguration(
     experimentation_name='atari/mario_bros',
@@ -29,9 +28,6 @@ mario_bros.environment_configuration = {
 mario_bros.ray_local_mode = False
 
 # https://github.com/ray-project/ray/blob/master/rllib/tuned_examples/ppo/atari_ppo.py
-from ray.rllib.algorithms.ppo.torch.ppo_torch_rl_module import (
-    PPOTorchRLModule
-)
 
 # Reinforcement Learning
 mario_bros.reinforcement_learning_configuration.training_name = 'base'
@@ -107,10 +103,11 @@ mario_bros.surrogate_policy_training_configuration.data_loader_block_size = 2048
 mario_bros.surrogate_policy_training_configuration.data_loader_max_blocks_in_memory = 4
 
 # Latent Space Analysis
-mario_bros.latent_space_analysis_configuration.analysis_name = "gaussian_mixture_model"
-mario_bros.latent_space_analysis_configuration.latent_space_clustering_function = gaussian_mixture_model
-max_numbers_clusters = 30
-mario_bros.latent_space_analysis_configuration.numbers_clusters = list(range(2, max_numbers_clusters + 1))
+# mario_bros.latent_space_analysis_configuration.analysis_name = "debug_video"
+# mario_bros.latent_space_analysis_configuration.latent_space_clustering_function = gaussian_mixture_model
+# max_numbers_clusters = 30
+# mario_bros.latent_space_analysis_configuration.numbers_clusters = list(range(2, max_numbers_clusters + 1))
+mario_bros.latent_space_analysis_configuration.numbers_clusters = [5,]
 mario_bros.latent_space_analysis_configuration.number_data = 25_000
 mario_bros.latent_space_analysis_configuration.number_data_clustering_observation_space = 10_000
 mario_bros.latent_space_analysis_configuration.number_data_silhouette_score = 10_000
@@ -118,6 +115,14 @@ mario_bros.latent_space_analysis_configuration.number_data_projection_2d = 10_00
 mario_bros.latent_space_analysis_configuration.number_data_with_rending = 5_000
 mario_bros.latent_space_analysis_configuration.clustering_arguments = {'n_init': 10}
 mario_bros.latent_space_analysis_configuration.indexes_latent_space_to_clusterize = [8,]
+
+# Video Clusters Generation
+# mario_bros.video_clusters_generation_configuration.min_steps_per_video = 2
+# mario_bros.video_clusters_generation_configuration.min_steps_same_cluster = 1
+
+mario_bros.video_clusters_generation_configuration.numbers_clusters = [5,]
+mario_bros.video_clusters_generation_configuration.number_episodes = 40
+mario_bros.video_clusters_generation_configuration.indexes_latent_space_to_clusterize = [8,]
 
 # Clusters Semantic Analysis
 mario_bros.clusters_semantic_analysis_configuration.name_model_trajectory_description = 'Qwen/Qwen3-VL-8B-Instruct'

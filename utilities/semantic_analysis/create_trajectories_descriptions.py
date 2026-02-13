@@ -5,9 +5,9 @@ import torch
 import gc
 from transformers import AutoProcessor
 
-from configurations.structure.clusters_semantic_analysis_configuration import ClustersSemanticAnalysisConfiguration
+from configurations.structure.semantic_analysis_configuration import SemanticAnalysisConfiguration
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
-from utilities.clusters_semantic_analysis.describe_one_trajectory import describe_one_trajectory
+from utilities.semantic_analysis.describe_one_trajectory import describe_one_trajectory
 from utilities.save.create_directory import create_directory
 from utilities.save.save_dictionary import save_dictionary
 
@@ -16,7 +16,7 @@ def create_trajectories_descriptions(
     experimentation_configuration: ExperimentationConfiguration,
     video_cluster_directory_path: Path,
 ):
-    clusters_semantic_analysis_configuration: ClustersSemanticAnalysisConfiguration = experimentation_configuration.clusters_semantic_analysis_configuration
+    clusters_semantic_analysis_configuration: SemanticAnalysisConfiguration = experimentation_configuration.clusters_semantic_analysis_configuration
     model = clusters_semantic_analysis_configuration.class_model_trajectory_description.from_pretrained(
         clusters_semantic_analysis_configuration.name_model_trajectory_description,
         dtype="auto",

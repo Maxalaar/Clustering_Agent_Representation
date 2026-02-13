@@ -4,10 +4,10 @@ from transformers import AutoProcessor
 import torch
 import gc
 
-from configurations.structure.clusters_semantic_analysis_configuration import ClustersSemanticAnalysisConfiguration
+from configurations.structure.semantic_analysis_configuration import SemanticAnalysisConfiguration
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
-from utilities.clusters_semantic_analysis.collect_trajectory_description import collect_trajectory_description
-from utilities.clusters_semantic_analysis.summarize_trajectory_descriptions import summarize_trajectory_descriptions
+from utilities.semantic_analysis.collect_trajectory_description import collect_trajectory_description
+from utilities.semantic_analysis.summarize_trajectory_descriptions import summarize_trajectory_descriptions
 from utilities.save.save_dictionary import save_dictionary
 
 
@@ -15,7 +15,7 @@ def create_cluster_descriptions(
     experimentation_configuration: ExperimentationConfiguration,
     text_cluster_directory_path: Path,
 ):
-    clusters_semantic_analysis_configuration: ClustersSemanticAnalysisConfiguration = experimentation_configuration.clusters_semantic_analysis_configuration
+    clusters_semantic_analysis_configuration: SemanticAnalysisConfiguration = experimentation_configuration.clusters_semantic_analysis_configuration
     model = clusters_semantic_analysis_configuration.class_model_summarize_description.from_pretrained(
         clusters_semantic_analysis_configuration.name_model_summarize_description,
         dtype="auto",

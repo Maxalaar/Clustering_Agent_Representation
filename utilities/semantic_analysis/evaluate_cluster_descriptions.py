@@ -8,7 +8,7 @@ from logging import warning
 from pathlib import Path
 from transformers import Qwen3VLForConditionalGeneration, AutoProcessor
 
-from configurations.structure.clusters_semantic_analysis_configuration import ClustersSemanticAnalysisConfiguration
+from configurations.structure.semantic_analysis_configuration import SemanticAnalysisConfiguration
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
 from utilities.save.load_from_json import load_from_json
 from utilities.save.save_dictionary import save_dictionary
@@ -19,7 +19,7 @@ def evaluate_cluster_descriptions(
         video_cluster_directory_path: Path,
         text_cluster_directory_path: Path,
 ):
-    clusters_semantic_analysis_configuration: ClustersSemanticAnalysisConfiguration = experimentation_configuration.clusters_semantic_analysis_configuration
+    clusters_semantic_analysis_configuration: SemanticAnalysisConfiguration = experimentation_configuration.clusters_semantic_analysis_configuration
 
     # Set the save path
     save_path = experimentation_configuration.cluster_descriptions_evaluation_storage_path / clusters_semantic_analysis_configuration.name_analysis / video_cluster_directory_path.name

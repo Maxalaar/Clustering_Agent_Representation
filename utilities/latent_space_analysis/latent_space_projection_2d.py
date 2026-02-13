@@ -28,7 +28,7 @@ def latent_space_projection_2d(
         np.ndarray: 2D projection of embeddings, shape (n_samples, 2)
     """
     if projection_2d_arguments is None:
-        if method.lower() == 'TSNE':
+        if method.lower() == 'TSNE'.lower():
             projection_2d_arguments = {
                 'perplexity': 50,
                 'learning_rate': 500,
@@ -37,7 +37,7 @@ def latent_space_projection_2d(
                 # 'metric': 'cosine',
                 'random_state': random_state
             }
-        elif method.lower() == 'UMAP':
+        elif method.lower() == 'UMAP'.lower():
             projection_2d_arguments = {
                 'n_neighbors': 50,
                 # 'min_dist': 0.1,

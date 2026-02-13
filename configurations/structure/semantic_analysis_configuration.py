@@ -2,7 +2,7 @@ from typing import Optional, List
 from transformers import Qwen3VLForConditionalGeneration, AutoModelForCausalLM
 
 
-class ClustersSemanticAnalysisConfiguration:
+class SemanticAnalysisConfiguration:
     def __init__(self):
         self.name_analysis = 'base'
         # self.keyword: str = 'Situation'

@@ -1,7 +1,7 @@
 import yaml
 from pathlib import Path
 from typing import Optional, List, Callable
-from utilities.latent_space_analysis.clustering.k_means import k_means
+from utilities.clustering.k_means import k_means
 
 class LatentSpaceAnalysisConfiguration:
     def __init__(self):

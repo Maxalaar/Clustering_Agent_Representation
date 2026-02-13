@@ -13,7 +13,7 @@ from utilities.save.create_directory import create_directory
 
 from utilities.save.get_configuration_class import get_configuration_class
 from utilities.save.get_surrogate_policy_name import get_surrogate_policy_name
-from utilities.latent_space_analysis.clustering.batch_clustering import batch_clustering
+from utilities.clustering.batch_clustering import batch_clustering
 from utilities.dataset.get_data import get_data
 from utilities.latent_space_analysis.latent_space_analysis_result import LatentSpaceAnalysisResult
 from utilities.latent_space_analysis.latent_space_projection_2d import latent_space_projection_2d
@@ -128,11 +128,11 @@ def latent_space_analysis(
             embeddings_with_rending: np.array = embeddings_with_rending.detach().cpu().numpy()
 
         projection_2d_indices = torch.randperm(embeddings.shape[0])[:latent_space_analysis_configuration.number_data_projection_2d].cpu().numpy()
-        projection_2d_embeddings = embeddings[projection_2d_indices]
+        embeddings_for_2d_projection = embeddings[projection_2d_indices]
 
         print('Projection embeddings in tow dimensions.')
         projection_2d = latent_space_projection_2d(
-            embeddings=projection_2d_embeddings,
+            embeddings=embeddings_for_2d_projection,
             projection_2d_arguments=latent_space_analysis_configuration.projection_2d_arguments,
         )
 
