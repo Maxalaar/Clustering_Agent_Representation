@@ -6,7 +6,7 @@ rocket_league_2v2 = ExperimentationConfiguration(
     environment_name='RocketLeague',
 )
 rocket_league_2v2.environment_configuration = {}
-rocket_league_2v2.ray_local_mode = True
+rocket_league_2v2.ray_local_mode = False
 
 rocket_league_2v2.reinforcement_learning_configuration.is_multi_agents = True
 rocket_league_2v2.reinforcement_learning_configuration.policies = {
@@ -35,7 +35,7 @@ rocket_league_2v2.reinforcement_learning_configuration.learning_rate = 1e-4
 rocket_league_2v2.reinforcement_learning_configuration.gradient_clip = 100
 rocket_league_2v2.reinforcement_learning_configuration.gradient_clip_by = 'global_norm'
 
-rocket_league_2v2.reinforcement_learning_configuration.number_gpus_per_learner = 0
+rocket_league_2v2.reinforcement_learning_configuration.number_gpus_per_learner = 1
 
 rocket_league_2v2.reinforcement_learning_configuration.number_environment_runners = 5
 rocket_league_2v2.reinforcement_learning_configuration.number_cpus_per_environment_runners = 2

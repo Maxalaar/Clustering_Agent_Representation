@@ -26,13 +26,13 @@ except ImportError:
 
 
 def make_rocket_league_simulation(environment_configuration: dict = {}):
-    spawn_opponents = True
-    team_size = 2
+    spawn_opponents = environment_configuration.get('spawn_opponents', True)
+    team_size = environment_configuration.get('team_size', 2)
     blue_team_size = team_size
     orange_team_size = team_size if spawn_opponents else 0
-    action_repeat = 8
-    no_touch_timeout_seconds = 30
-    game_timeout_seconds = 300
+    action_repeat = environment_configuration.get('action_repeat', 8)
+    no_touch_timeout_seconds = environment_configuration.get('no_touch_timeout_seconds', 30)
+    game_timeout_seconds = environment_configuration.get('game_timeout_seconds', 300)
 
     action_parser = RepeatAction(
         LookupTableAction(),
