@@ -1,4 +1,5 @@
 import argparse
+import os
 from pathlib import Path
 import warnings
 
@@ -27,6 +28,10 @@ def display_episodes_with_human_rendering(
 
     display_episodes_configuration = experimentation_configuration.display_episodes_configuration
 
+    if display_episodes_configuration.working_directory is not None:
+        os.chdir(display_episodes_configuration.working_directory)
+        print(os.getcwd())
+
     best_checkpoints_path: Path = find_best_reinforcement_learning_checkpoint_path(
         experimentation_configuration,
         reinforcement_learning_path,
@@ -38,10 +43,10 @@ def display_episodes_with_human_rendering(
     )
 
     algorithm_configuration.environment(
-        env=human_rendering_environment_name
+        env=human_rendering_environment_name,
     )
     algorithm_configuration.env_config.update({
-        'render_mode': 'rgb_array',
+        'render_mode': display_episodes_configuration.render_mode,
     })
 
     algorithm_configuration.env_config.update(

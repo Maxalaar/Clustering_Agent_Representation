@@ -1,6 +1,6 @@
 from copy import deepcopy
 from pathlib import Path
-from typing import Optional, List, Callable, Dict
+from typing import Optional, List, Callable, Dict, Set
 import yaml
 
 from ray.rllib.algorithms.callbacks import DefaultCallbacks
@@ -45,7 +45,7 @@ class ReinforcementLearningConfiguration:
 
         # Multi Agent
         self.is_multi_agents: bool = False
-        self.policies: Optional[Dict[str]] = None
+        self.policies: Optional[Set[str]] = None
         self.policy_mapping_function: Optional[Callable] = None
 
         # DQN only
