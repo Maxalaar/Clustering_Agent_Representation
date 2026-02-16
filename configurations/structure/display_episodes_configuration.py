@@ -1,7 +1,10 @@
+from pathlib import Path
 from typing import Dict, List, Optional
 
 
 class DisplayEpisodesConfiguration:
+    working_directory: Optional[Path] = None
+    render_mode: str = 'rgb_array'
     explore: bool = False
     use_neural_network_visualizer: bool = False
     max_connections_per_layer = 30

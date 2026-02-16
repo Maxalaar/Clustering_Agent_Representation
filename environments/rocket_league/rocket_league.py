@@ -1,5 +1,5 @@
 import numbers
-from typing import Optional, Tuple, Dict
+from typing import Optional, Dict
 
 import gymnasium as gym
 from gymnasium import Space
@@ -25,7 +25,7 @@ except ImportError:
     print('Rocket League is not installed.')
 
 
-def make_rocket_league_simulation():
+def make_rocket_league_simulation(environment_configuration: dict = {}):
     spawn_opponents = True
     team_size = 2
     blue_team_size = team_size
@@ -76,7 +76,9 @@ def make_rocket_league_simulation():
         termination_cond=termination_condition,
         truncation_cond=truncation_condition,
         transition_engine=RocketSimEngine(),
-        renderer=RLViserRenderer(),
+        renderer=RLViserRenderer(
+            tick_rate = 0.0, #environment_configuration.get('tick_rate_renderer', 120/8),
+        ),
     )
 
     return rlgym_env
@@ -112,12 +114,17 @@ class RocketLeague(MultiAgentEnv):
     def __init__(self, environment_configuration: Optional[dict] = None):
         super().__init__()
 
+        self.metadata = {
+            'render_modes': ['human'],
+        }
+        self.render_mode = environment_configuration.get('render_mode', None)
+
         self.agents = []
         self.possible_agents = []
         self.observation_spaces = {}
         self.action_spaces = {}
 
-        self.simulation = make_rocket_league_simulation()
+        self.simulation = make_rocket_league_simulation(environment_configuration)
         self.simulation.reset()
 
         for agent_name in self.simulation.agents:
@@ -148,6 +155,9 @@ class RocketLeague(MultiAgentEnv):
         information = {}
         for agent_name in self.simulation.agents:
             information[agent_name] = {"state": self.simulation.state}
+
+        if self.render_mode is not None:
+            self.simulation.render()
 
         return observation, reward, done, truncated, information
 

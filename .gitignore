@@ -2,7 +2,7 @@
 /experiments/
 /temporary/
 /criann_logs/
-/environments/godot/executable/
+/environments_resources/
 __pycache__/
 .idea/
 .mypy_cache/
