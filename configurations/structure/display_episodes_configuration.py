@@ -3,6 +3,7 @@ from typing import Dict, List, Optional
 
 
 class DisplayEpisodesConfiguration:
+    force_ray_local_mode: bool = False
     working_directory: Optional[Path] = None
     render_mode: str = 'rgb_array'
     explore: bool = False

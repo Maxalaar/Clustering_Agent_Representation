@@ -1,4 +1,5 @@
 import numbers
+import time
 from typing import Optional, Dict
 
 import gymnasium as gym
@@ -118,6 +119,7 @@ class RocketLeague(MultiAgentEnv):
             'render_modes': ['human'],
         }
         self.render_mode = environment_configuration.get('render_mode', None)
+        self.time_sleep = environment_configuration.get('time_sleep', 1/30)
 
         self.agents = []
         self.possible_agents = []
@@ -158,6 +160,7 @@ class RocketLeague(MultiAgentEnv):
 
         if self.render_mode is not None:
             self.simulation.render()
+            time.sleep(self.time_sleep)
 
         return observation, reward, done, truncated, information
 

@@ -45,6 +45,7 @@ rocket_league_2v2.reinforcement_learning_configuration.checkpoint_score_attribut
 rocket_league_2v2.reinforcement_learning_configuration.evaluation_num_environment_runners = 1
 
 # Display Episodes
+rocket_league_2v2.display_episodes_configuration.force_ray_local_mode = True
 rocket_league_2v2.display_episodes_configuration.working_directory = Path("environments_resources/rocket_league")
 rocket_league_2v2.display_episodes_configuration.environment_configuration = {
     'tick_rate_renderer': 1,

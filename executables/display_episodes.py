@@ -20,13 +20,15 @@ def display_episodes_with_human_rendering(
     reinforcement_learning_path: Path,
 ):
     warnings.filterwarnings("ignore", category=DeprecationWarning)
-    ray.init(
-        local_mode=experimentation_configuration.ray_local_mode,
-        _temp_dir=experimentation_configuration.ray_temporary_directory,
-    )
+
     register_environments()
 
     display_episodes_configuration = experimentation_configuration.display_episodes_configuration
+
+    ray.init(
+        local_mode=display_episodes_configuration.force_ray_local_mode or experimentation_configuration.ray_local_mode,
+        _temp_dir=experimentation_configuration.ray_temporary_directory,
+    )
 
     if display_episodes_configuration.working_directory is not None:
         os.chdir(display_episodes_configuration.working_directory)
