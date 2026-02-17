@@ -21,7 +21,6 @@ try:
     # from rlgym_ppo.util import RLGymV2GymWrapper
     import rlviser_py as rlviser
     # import RocketSim as rsim
-
 except ImportError:
     print('Rocket League is not installed.')
 
@@ -32,22 +31,13 @@ def make_rocket_league_simulation(environment_configuration: dict = {}):
     blue_team_size = team_size
     orange_team_size = team_size if spawn_opponents else 0
     action_repeat = environment_configuration.get('action_repeat', 8)
-    no_touch_timeout_seconds = environment_configuration.get('no_touch_timeout_seconds', 30)
-    game_timeout_seconds = environment_configuration.get('game_timeout_seconds', 300)
 
     action_parser = RepeatAction(
         LookupTableAction(),
         repeats=action_repeat
     )
-    termination_condition = GoalCondition()
-    truncation_condition = AnyCondition(
-        NoTouchTimeoutCondition(timeout_seconds=no_touch_timeout_seconds),
-        TimeoutCondition(timeout_seconds=game_timeout_seconds)
-    )
 
-    reward_fn = CombinedReward((GoalReward(), 10), (TouchReward(), 0.1))
-
-    obs_builder = DefaultObs(
+    default_observation_builder = DefaultObs(
         zero_padding=None,
         pos_coef=np.asarray(
             [
@@ -62,6 +52,11 @@ def make_rocket_league_simulation(environment_configuration: dict = {}):
         boost_coef=1 / 100.0,
     )
 
+    reward_function = environment_configuration.get('reward_function', TouchReward())
+    termination_condition = environment_configuration.get('termination_condition', TimeoutCondition(timeout_seconds=300))
+    truncation_condition = environment_configuration.get('truncation_condition', None)
+    observation_builder = environment_configuration.get('observation_builder', default_observation_builder)
+
     state_mutator = MutatorSequence(
         FixedTeamSizeMutator(
             blue_size=blue_team_size,
@@ -71,15 +66,13 @@ def make_rocket_league_simulation(environment_configuration: dict = {}):
     )
     rlgym_env = RLGym(
         state_mutator=state_mutator,
-        obs_builder=obs_builder,
+        obs_builder=observation_builder,
         action_parser=action_parser,
-        reward_fn=reward_fn,
+        reward_fn=reward_function,
         termination_cond=termination_condition,
         truncation_cond=truncation_condition,
         transition_engine=RocketSimEngine(),
-        renderer=RLViserRenderer(
-            tick_rate = 0.0, #environment_configuration.get('tick_rate_renderer', 120/8),
-        ),
+        renderer=RLViserRenderer(),
     )
 
     return rlgym_env

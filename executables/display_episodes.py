@@ -34,8 +34,16 @@ def display_episodes_with_human_rendering(
         os.chdir(display_episodes_configuration.working_directory)
         print(os.getcwd())
 
+    if experimentation_configuration.display_episodes_configuration.checkpoint_score_attribute is None:
+        metric = experimentation_configuration.reinforcement_learning_configuration.checkpoint_score_attribute
+        mode = experimentation_configuration.reinforcement_learning_configuration.checkpoint_score_order
+    else:
+        metric = experimentation_configuration.display_episodes_configuration.checkpoint_score_attribute
+        mode = experimentation_configuration.display_episodes_configuration.checkpoint_score_order
+
     best_checkpoints_path: Path = find_best_reinforcement_learning_checkpoint_path(
-        experimentation_configuration,
+        metric,
+        mode,
         reinforcement_learning_path,
     )
     algorithm_configuration = get_checkpoint_algorithm_configuration(best_checkpoints_path)

@@ -2,7 +2,7 @@ from pathlib import Path
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
 
 rocket_league_2v2 = ExperimentationConfiguration(
-    experimentation_name='rocket_league/2v2',
+    experimentation_name='rocket_league/classic_2v2',
     environment_name='RocketLeague',
 )
 rocket_league_2v2.environment_configuration = {}

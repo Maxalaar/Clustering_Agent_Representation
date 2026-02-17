@@ -12,3 +12,5 @@ class DisplayEpisodesConfiguration:
     policies_name: List[str] = []
     policies_name_to_batch_indices_to_visualize: Optional[Dict[str, int]] = None
     environment_configuration: Dict = {}
+    checkpoint_score_attribute: Optional[str] = None
+    checkpoint_score_order: Optional[str] = None

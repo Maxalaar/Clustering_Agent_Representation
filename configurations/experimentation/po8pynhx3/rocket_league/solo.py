@@ -24,9 +24,9 @@ rocket_league_solo.reinforcement_learning_configuration.policy_mapping_function 
 
 # rocket_league_solo.reinforcement_learning_configuration.rollout_fragment_length = 1024
 rocket_league_solo.reinforcement_learning_configuration.batch_mode = 'complete_episodes'
-rocket_league_solo.reinforcement_learning_configuration.train_batch_size = 2048 * 4
-rocket_league_solo.reinforcement_learning_configuration.minibatch_size = 2048
-rocket_league_solo.reinforcement_learning_configuration.kullback_leibler_coefficient = 0.5
+rocket_league_solo.reinforcement_learning_configuration.train_batch_size = 2048 * 16
+rocket_league_solo.reinforcement_learning_configuration.minibatch_size = 2048 * 4
+# rocket_league_solo.reinforcement_learning_configuration.kullback_leibler_coefficient = 0.5
 rocket_league_solo.reinforcement_learning_configuration.clip_policy_parameter = 0.1
 rocket_league_solo.reinforcement_learning_configuration.clip_value_function_parameter = 10
 rocket_league_solo.reinforcement_learning_configuration.entropy_coefficient = 0.01
@@ -37,11 +37,11 @@ rocket_league_solo.reinforcement_learning_configuration.gradient_clip_by = 'glob
 
 rocket_league_solo.reinforcement_learning_configuration.number_gpus_per_learner = 1
 
-rocket_league_solo.reinforcement_learning_configuration.number_environment_runners = 5
-rocket_league_solo.reinforcement_learning_configuration.number_cpus_per_environment_runners = 2
+rocket_league_solo.reinforcement_learning_configuration.number_environment_runners = 10
+rocket_league_solo.reinforcement_learning_configuration.number_cpus_per_environment_runners = 1
 rocket_league_solo.reinforcement_learning_configuration.number_gpus_per_environment_runners = 0
 
-rocket_league_solo.reinforcement_learning_configuration.checkpoint_score_attribute = 'num_episodes_lifetime'
+# rocket_league_solo.reinforcement_learning_configuration.checkpoint_score_attribute = 'num_episodes_lifetime'
 rocket_league_solo.reinforcement_learning_configuration.evaluation_num_environment_runners = 1
 
 # Display Episodes
