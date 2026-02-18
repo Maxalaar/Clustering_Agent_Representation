@@ -19,7 +19,10 @@ goal_avoidance_1v1 = ExperimentationConfiguration(
 goal_avoidance_1v1.environment_configuration = {
     'spawn_opponents': True,
     'team_size': 1,
-    'reward_function': CombinedReward((GoalAvoidanceReward(), 1/300),),
+    'reward_function': CombinedReward(
+        (GoalAvoidanceReward(), 1/300),
+        (BallTrackingReward(), 1/600),
+    ),
     'termination_condition': TimeoutCondition(timeout_seconds=30),
     'observation_builder': DefaultObservationWithTime(
         zero_padding=None,
