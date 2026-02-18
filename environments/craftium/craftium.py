@@ -22,6 +22,7 @@ def make_craftium(environment_configuration):
     render_mode = environment_configuration.get('render_mode', None)
     reward_scale_factor = environment_configuration.get('reward_scale_factor', 1.0)
     max_timesteps = environment_configuration.get('max_timesteps', None)
+    minetest_configuration = environment_configuration.get('minetest_configuration', {})
 
     run_dir_prefix = './temporary/craftium'
     os.makedirs(run_dir_prefix, exist_ok=True)
@@ -36,6 +37,7 @@ def make_craftium(environment_configuration):
         obs_height = observation_width,
         max_timesteps=max_timesteps,
         human_screen_size = human_screen_size,
+        minetest_conf=minetest_configuration,
     )
     # environment = ResizeObservation(environment, (64, 64))
     environment = apply_rgb_wrappers(environment, environment_configuration)
