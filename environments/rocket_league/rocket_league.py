@@ -146,6 +146,8 @@ class RocketLeague(MultiAgentEnv):
     def step(self, actions):
         actions = process_actions(actions)
         observation, reward, done, truncated = self.simulation.step(actions)
+        done["__all__"] = done[list(done.keys())[0]]
+        truncated["__all__"] = truncated[list(truncated.keys())[0]]
 
         information = {}
         for agent_name in self.simulation.agents:
