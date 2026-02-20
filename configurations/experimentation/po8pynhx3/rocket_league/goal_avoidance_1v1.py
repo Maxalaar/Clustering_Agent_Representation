@@ -90,7 +90,5 @@ goal_avoidance_1v1.reinforcement_learning_configuration.evaluation_duration = 10
 # Display Episodes
 goal_avoidance_1v1.display_episodes_configuration.force_ray_local_mode = True
 goal_avoidance_1v1.display_episodes_configuration.working_directory = Path("environments_resources/rocket_league")
-goal_avoidance_1v1.display_episodes_configuration.environment_configuration = {
-    'tick_rate_renderer': 1,
-}
+goal_avoidance_1v1.display_episodes_configuration.environment_configuration = {}
 goal_avoidance_1v1.display_episodes_configuration.render_mode = 'human'
