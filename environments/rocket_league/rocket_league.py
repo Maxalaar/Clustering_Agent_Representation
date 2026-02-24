@@ -18,6 +18,16 @@ try:
     from rlgym.rocket_league import common_values
     from rlgym.rocket_league.rlviser import RLViserRenderer
 
+    from environments.rocket_league.reward_functions import (
+        VelocityPlayerToBallReward,
+        VelocityBallToGoalReward,
+        FaceBallReward,
+        DefensiveReward,
+        BoostManagementReward,
+        ProximityToBallReward,
+        TeamEventReward,
+    )
+
     # from rlgym_ppo.util import RLGymV2GymWrapper
     import rlviser_py as rlviser
     # import RocketSim as rsim
@@ -32,7 +42,7 @@ def make_rocket_league_simulation(environment_configuration: dict = {}):
     blue_team_size = team_size
     orange_team_size = team_size if spawn_opponents else 0
     action_repeat = environment_configuration.get('action_repeat', 8)
-    no_touch_timeout_seconds = environment_configuration.get('no_touch_timeout_seconds', 30)
+    no_touch_timeout_seconds = environment_configuration.get('no_touch_timeout_seconds', 15)
     game_timeout_seconds = environment_configuration.get('game_timeout_seconds', 300)
 
     action_parser = RepeatAction(
@@ -45,7 +55,7 @@ def make_rocket_league_simulation(environment_configuration: dict = {}):
         TimeoutCondition(timeout_seconds=game_timeout_seconds)
     )
 
-    reward_fn = CombinedReward((GoalReward(), 10), (TouchReward(), 0.1))
+    reward_fn = TeamEventReward()
 
     obs_builder = DefaultObs(
         zero_padding=None,
@@ -78,7 +88,7 @@ def make_rocket_league_simulation(environment_configuration: dict = {}):
         truncation_cond=truncation_condition,
         transition_engine=RocketSimEngine(),
         renderer=RLViserRenderer(
-            tick_rate = 0.0, #environment_configuration.get('tick_rate_renderer', 120/8),
+            tick_rate=environment_configuration.get('tick_rate_renderer', 120 / action_repeat),
         ),
     )
 

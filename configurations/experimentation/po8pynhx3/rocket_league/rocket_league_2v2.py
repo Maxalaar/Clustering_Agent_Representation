@@ -26,12 +26,12 @@ rocket_league_2v2.reinforcement_learning_configuration.policy_mapping_function =
 rocket_league_2v2.reinforcement_learning_configuration.batch_mode = 'complete_episodes'
 rocket_league_2v2.reinforcement_learning_configuration.train_batch_size = 2048 * 4
 rocket_league_2v2.reinforcement_learning_configuration.minibatch_size = 2048
-rocket_league_2v2.reinforcement_learning_configuration.kullback_leibler_coefficient = 0.5
-rocket_league_2v2.reinforcement_learning_configuration.clip_policy_parameter = 0.1
+rocket_league_2v2.reinforcement_learning_configuration.kullback_leibler_coefficient = 0.2
+rocket_league_2v2.reinforcement_learning_configuration.clip_policy_parameter = 0.2
 rocket_league_2v2.reinforcement_learning_configuration.clip_value_function_parameter = 10
 rocket_league_2v2.reinforcement_learning_configuration.entropy_coefficient = 0.01
 rocket_league_2v2.reinforcement_learning_configuration.number_epochs = 10
-rocket_league_2v2.reinforcement_learning_configuration.learning_rate = 1e-4
+rocket_league_2v2.reinforcement_learning_configuration.learning_rate = 3e-4
 rocket_league_2v2.reinforcement_learning_configuration.gradient_clip = 100
 rocket_league_2v2.reinforcement_learning_configuration.gradient_clip_by = 'global_norm'
 

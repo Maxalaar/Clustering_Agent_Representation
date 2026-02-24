@@ -25,7 +25,15 @@ class OnnxWrapper(torch.nn.Module):
         self.model = model
 
     def forward(self, dummy_observation, dummy_state):
-        return self.model.forward_onnx(dummy_observation, dummy_state)
+        # Use custom forward_onnx if available (e.g. DensePPO),
+        # otherwise fall back to the generic _forward_inference path.
+        if hasattr(self.model, 'forward_onnx'):
+            return self.model.forward_onnx(dummy_observation, dummy_state)
+
+        batch = {Columns.OBS: dummy_observation}
+        output = self.model._forward_inference(batch)
+        action_dist_inputs = output[Columns.ACTION_DIST_INPUTS]
+        return action_dist_inputs
 
 
 def verify_onnx_export(
@@ -38,7 +46,7 @@ def verify_onnx_export(
     for _ in range(batch_size):
         dummy_observation = torch.Tensor(rl_module.observation_space.sample())
         dummy_batch_observation.append(dummy_observation)
-    dummy_batch_observation = torch.stack(dummy_batch_observation, dim=0).to(rl_module.device)
+    dummy_batch_observation = torch.stack(dummy_batch_observation, dim=0)
     # dummy_batch_observation = torch.zeros_like(dummy_batch_observation)
 
     dummy_batch_state = torch.zeros(1).float()
@@ -78,7 +86,7 @@ def rl_module_to_onnx(
 ):
     print('Export policy: ' + policy_name)
     batch_size = 32
-    dummy_observation = torch.Tensor(rl_module.observation_space.sample()).to(rl_module.device)
+    dummy_observation = torch.Tensor(rl_module.observation_space.sample())
 
     dummy_batch_observation = dummy_observation.repeat(batch_size, 1)
     dummy_batch_state = torch.zeros(1).float()
@@ -92,12 +100,10 @@ def rl_module_to_onnx(
         f=onnx_file_path,
         opset_version=17,
         input_names=["obs", "state_ins"],
-        output_names=["output", "state_outs"],
+        output_names=["output"],
         dynamic_axes={
             "obs": {0: "batch_size"},
-            "state_ins": {0: "batch_size"},  # variable length axes
             "output": {0: "batch_size"},
-            "state_outs": {0: "batch_size"},
         },
     )
 
