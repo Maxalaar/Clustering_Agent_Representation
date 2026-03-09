@@ -33,6 +33,8 @@ if __name__ == '__main__':
         'pip install vizdoom',
         'pip install godot-rl',
         'pip install "gymnasium>=1.1.0"',
+        'pip install rlgym[all]',
+        # 'pip install git+https://github.com/AechPro/rlgym-ppo',
 
         # LLM
         'pip install transformers',

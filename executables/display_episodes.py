@@ -1,4 +1,5 @@
 import argparse
+import os
 from pathlib import Path
 import warnings
 
@@ -19,16 +20,30 @@ def display_episodes_with_human_rendering(
     reinforcement_learning_path: Path,
 ):
     warnings.filterwarnings("ignore", category=DeprecationWarning)
-    ray.init(
-        local_mode=experimentation_configuration.ray_local_mode,
-        _temp_dir=experimentation_configuration.ray_temporary_directory,
-    )
+
     register_environments()
 
     display_episodes_configuration = experimentation_configuration.display_episodes_configuration
 
+    ray.init(
+        local_mode=display_episodes_configuration.force_ray_local_mode or experimentation_configuration.ray_local_mode,
+        _temp_dir=experimentation_configuration.ray_temporary_directory,
+    )
+
+    if display_episodes_configuration.working_directory is not None:
+        os.chdir(display_episodes_configuration.working_directory)
+        print(os.getcwd())
+
+    if experimentation_configuration.display_episodes_configuration.checkpoint_score_attribute is None:
+        metric = experimentation_configuration.reinforcement_learning_configuration.checkpoint_score_attribute
+        mode = experimentation_configuration.reinforcement_learning_configuration.checkpoint_score_order
+    else:
+        metric = experimentation_configuration.display_episodes_configuration.checkpoint_score_attribute
+        mode = experimentation_configuration.display_episodes_configuration.checkpoint_score_order
+
     best_checkpoints_path: Path = find_best_reinforcement_learning_checkpoint_path(
-        experimentation_configuration,
+        metric,
+        mode,
         reinforcement_learning_path,
     )
     algorithm_configuration = get_checkpoint_algorithm_configuration(best_checkpoints_path)
@@ -38,10 +53,10 @@ def display_episodes_with_human_rendering(
     )
 
     algorithm_configuration.environment(
-        env=human_rendering_environment_name
+        env=human_rendering_environment_name,
     )
     algorithm_configuration.env_config.update({
-        'render_mode': 'rgb_array',
+        'render_mode': display_episodes_configuration.render_mode,
     })
 
     algorithm_configuration.env_config.update(

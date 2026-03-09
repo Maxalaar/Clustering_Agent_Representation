@@ -1,6 +1,8 @@
 from typing import Optional, List
 from transformers import Qwen3VLForConditionalGeneration, AutoModelForCausalLM
 
+from utilities.semantic_analysis.qwen3_vl_embedding import Qwen3VLEmbedder
+
 
 class SemanticAnalysisConfiguration:
     def __init__(self):
@@ -26,6 +28,10 @@ class SemanticAnalysisConfiguration:
         # )
         self.frames_per_video_trajectory_description: int = 8
         self.max_new_token_trajectory_description = 256
+
+        # Trajectory Embeddings
+        self.class_model_trajectory_embedding = Qwen3VLEmbedder
+        self.name_model_trajectory_embedding: str = 'Qwen/Qwen3-VL-Embedding-2B'
 
 
         # Summarize Description

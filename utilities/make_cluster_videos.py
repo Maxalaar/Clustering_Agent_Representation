@@ -1,6 +1,6 @@
-import cv2
 import numpy as np
 from pathlib import Path
+from moviepy.video.io.ImageSequenceClip import ImageSequenceClip
 
 
 def make_cluster_videos(
@@ -86,13 +86,22 @@ def make_cluster_videos(
         video_index = len(existing_videos)
         filename = cluster_dir / f"video_{video_index}.mp4"
 
-        h, w, c = frames[0].shape
-        fourcc = cv2.VideoWriter_fourcc(*"mp4v")
-        writer = cv2.VideoWriter(str(filename), fourcc, frame_per_second, (w, h))
+        # Ensure uint8
+        frames = frames.astype(np.uint8)
 
-        for frame in frames:
-            writer.write(frame[..., ::-1] if frame.shape[-1] == 3 else frame)
+        # MoviePy expects RGB (which your array already is normally)
+        clip = ImageSequenceClip(list(frames), fps=frame_per_second)
 
-        writer.release()
+        clip.write_videofile(
+            str(filename),
+            codec="libx264",        # H.264 (most widespread)
+            audio=False,            # No audio track
+            preset="medium",        # Good compression/speed balance
+            ffmpeg_params=["-pix_fmt", "yuv420p"],  # Max compatibility
+            threads=4,
+            logger=None,
+        )
+
+        clip.close()
 
     print("All cluster segment videos have been generated for one episode.")
