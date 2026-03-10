@@ -2,7 +2,7 @@ from pathlib import Path
 
 import numpy as np
 from rlgym.rocket_league import common_values
-from rlgym.rocket_league.done_conditions import TimeoutCondition
+from rlgym.rocket_league.done_conditions import TimeoutCondition, AnyCondition, GoalCondition
 from rlgym.rocket_league.reward_functions import CombinedReward, GoalReward
 from torch.nn import LeakyReLU
 
@@ -24,7 +24,10 @@ debug.environment_configuration = {
         (GoalAvoidanceReward(), 1/300),
         (BallTrackingReward(), 1/600),
     ),
-    'termination_condition': TimeoutCondition(timeout_seconds=30),
+    'termination_condition': AnyCondition(
+        GoalCondition(),
+        TimeoutCondition(timeout_seconds=30),
+    ),
     'observation_builder': DefaultObservationWithTime(
         zero_padding=None,
         pos_coef=np.asarray(
@@ -92,6 +95,7 @@ debug.reinforcement_learning_configuration.checkpoint_frequency = 100
 debug.reinforcement_learning_configuration.evaluation_duration = 10
 
 # Display Episodes
+debug.display_episodes_configuration.explore = True
 debug.display_episodes_configuration.force_ray_local_mode = True
 # debug.display_episodes_configuration.checkpoint_score_attribute = 'env_runners/num_episodes_lifetime'
 # debug.display_episodes_configuration.checkpoint_score_order = 'max'
