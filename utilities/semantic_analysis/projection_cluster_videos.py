@@ -13,6 +13,10 @@ from utilities.latent_space_analysis.representation_projection_2d import represe
 from utilities.save.create_directory import create_directory
 from utilities.semantic_analysis.qwen3_vl_embedding import Qwen3VLEmbedder
 
+try:
+    from cuml.metrics.cluster import silhouette_score
+except Exception as e:
+    print(f'cuml is not compatible: {e}')
 
 def get_all_video_paths(video_cluster_directory_path: Path, max_number_video_per_cluster: int):
     """
@@ -63,7 +67,20 @@ def process_batch(batch_paths, model):
     inputs = []
 
     for video_path in batch_paths:
-        inputs.append({"video": str(video_path)})
+        inputs.append(
+            {
+                # "text":
+                # """"
+                #     Your description should include:
+                #     - The main character’s actions (movement, jumping, attacking, avoiding enemies, etc.)
+                #     - The presence and behavior of enemies or obstacles
+                #     - Relevant interactions (collisions, power-ups, deaths, score-related events)
+                #     - The general goal or intent of the player during the clip
+                # """,
+                # "text": "Describe the player's behavior in this clip.",
+                "video": str(video_path),
+            }
+        )
 
     embeddings = model.process(inputs).cpu().to(torch.float32).numpy()
 
@@ -165,6 +182,9 @@ def projection_cluster_videos(
     step_time = time.time() - step_start_time
     print(f"Visualizations saved in {step_time:.2f} seconds")
 
+    silhouette_score_value = silhouette_score(embeddings, np.array(true_cluster_labels))
+    print(f"Silhouette Score: {silhouette_score_value:.4f}")
+
     # Calculate and display ARI score
     ari_score = adjusted_rand_score(np.array(true_cluster_labels), np.array(predict_cluster_labels))
     print(f"Adjusted Rand Index: {ari_score:.4f}")
@@ -181,9 +201,10 @@ def projection_cluster_videos(
 if __name__ == '__main__':
     # Usage example
     video_dir = Path(
-        "/home/malaarabiou/Programming_Projects/Pycharm_Projects/Clustering_Agent_Latent_Space/experiments/atari/mario_bros/videos/clusters/base/version_0/5_clusters")
+        "/home/malaarabiou/Programming_Projects/Clustering_Agent_Latent_Space/experiments/atari/mario_bros/videos/clusters/base/version_0/5_clusters"
+    )
     projection_cluster_videos(
         video_cluster_directory_path=video_dir,
-        max_number_video_per_cluster=50,
+        max_number_video_per_cluster=20,
         batch_size=1,  # Adjust according to available GPU memory
     )

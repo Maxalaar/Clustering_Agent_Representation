@@ -1,8 +1,12 @@
 from typing import Optional
 
 import numpy as np
-from cuml import TSNE, UMAP, PCA
-from cuml.preprocessing import StandardScaler
+
+try:
+    from cuml import TSNE, UMAP, PCA
+    from cuml.preprocessing import StandardScaler
+except Exception as e:
+    print(f'cuml is not compatible: {e}')
 
 
 def latent_space_projection_2d(
@@ -30,19 +34,19 @@ def latent_space_projection_2d(
     if projection_2d_arguments is None:
         if method.lower() == 'TSNE'.lower():
             projection_2d_arguments = {
-                'perplexity': 50,
-                'learning_rate': 500,
-                'n_iter': 8000,
-                'early_exaggeration': 12,
-                # 'metric': 'cosine',
-                'random_state': random_state
+                # 'perplexity': 50,
+                # 'learning_rate': 500,
+                # 'n_iter': 8000,
+                # 'early_exaggeration': 12,
+                # # 'metric': 'cosine',
+                # 'random_state': random_state
             }
         elif method.lower() == 'UMAP'.lower():
             projection_2d_arguments = {
-                'n_neighbors': 50,
-                # 'min_dist': 0.1,
-                # 'metric': 'cosine',
-                'random_state': random_state
+                # 'n_neighbors': 50,
+                # # 'min_dist': 0.1,
+                # # 'metric': 'cosine',
+                # 'random_state': random_state
             }
         else:
             raise ValueError("method must be 'TSNE' or 'UMAP'")
