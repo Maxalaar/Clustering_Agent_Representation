@@ -82,8 +82,7 @@ def surrogate_policy_training(
             checkpoint_callback = ModelCheckpoint(
                 train_time_interval=surrogate_policy_training_configuration.model_checkpoint_time_interval,
                 save_top_k=1,
-                save_on_train_epoch_end=surrogate_policy_training_configuration.model_checkpoint_at_end,
-                # save_last=True,
+                save_last=surrogate_policy_training_configuration.model_checkpoint_at_end,
             )
 
             trainer = pl.Trainer(

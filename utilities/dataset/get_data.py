@@ -6,53 +6,82 @@ from lightning_repertory.parquet_data_module import ParquetDataModule
 
 
 def get_data(
-    dataset_directory: Path,
+    dataset_directory: Optional[Path] = None,
     column_names: Optional[List[str]] = None,
     data_number: Optional[int] = None,
     device: torch.device = torch.device('cpu'),
     number_workers: int = 0,
     shuffle: bool = True,
     batch_size: Optional[int] = None,
+    datamodule: Optional[ParquetDataModule] = None,
 ):
-    """
-    Load data from Parquet files using the ParquetDataModule and return
-    one batch of data as a tuple of tensors on the requested device.
+    if datamodule is None:
+        if dataset_directory is None:
+            raise ValueError("Either `datamodule` or `dataset_directory` must be provided.")
 
-    Args:
-        dataset_directory: Path to the directory containing .parquet files
-        column_names: Optional list of columns to load. If None, all columns are loaded
-        data_number: Maximum number of samples to load. If None, uses the default batch size
-        device: Device where tensors will be moved (CPU or GPU)
-        number_workers: Number of DataLoader workers
-        shuffle: Whether to shuffle training data
-        batch_size: Optional batch size. If None and data_number is provided, data_number is used
+        if batch_size is None and data_number is not None:
+            effective_batch_size = data_number
+        else:
+            effective_batch_size = batch_size
 
-    Returns:
-        A tuple containing the tensors of one loaded batch
-    """
-
-    effective_batch_size = data_number if batch_size is None and data_number is not None else batch_size
-
-    datamodule = ParquetDataModule(
-        dataset_directory=dataset_directory,
-        batch_size=effective_batch_size,
-        num_workers=number_workers,
-        shuffle_train=shuffle,
-        column_names=column_names,
-    )
+        datamodule = ParquetDataModule(
+            dataset_directory=dataset_directory,
+            batch_size=effective_batch_size,
+            num_workers=number_workers,
+            shuffle_train=shuffle,
+            column_names=column_names,
+        )
+        owns_datamodule = True
+    else:
+        owns_datamodule = False
 
     datamodule.setup()
-
     loader = datamodule.train_dataloader()
 
-    batch = next(iter(loader))
+    # Collecter les batches jusqu'à avoir assez de données
+    collected = []
+    collected_count = 0
 
-    del datamodule
+    for batch in loader:
+        collected.append(batch)
 
-    if isinstance(batch, dict):
-        data = {key: value.to(device) for key, value in batch.items()}
-        return tuple(data.values())
-    elif isinstance(batch, (list, tuple)):
-        return tuple(element.to(device) for element in batch)
+        if isinstance(batch, dict):
+            batch_len = len(next(iter(batch.values())))
+        elif isinstance(batch, (list, tuple)):
+            batch_len = len(batch[0])
+        else:
+            batch_len = len(batch)
+
+        collected_count += batch_len
+
+        if data_number is not None and collected_count >= data_number:
+            break
+
+    if owns_datamodule:
+        del datamodule
+
+    # Concatener tous les batches collectés
+    first = collected[0]
+
+    if isinstance(first, dict):
+        merged = {
+            key: torch.cat([b[key] for b in collected], dim=0)
+            for key in first
+        }
+        result = tuple(tensor.to(device) for tensor in merged.values())
+    elif isinstance(first, (list, tuple)):
+        result = tuple(
+            torch.cat([b[i] for b in collected], dim=0).to(device)
+            for i in range(len(first))
+        )
     else:
-        return batch.to(device)
+        result = torch.cat(collected, dim=0).to(device)
+
+    # Tronquer si on a trop de données
+    if data_number is not None:
+        if isinstance(result, tuple):
+            result = tuple(tensor[:data_number] for tensor in result)
+        else:
+            result = result[:data_number]
+
+    return result
