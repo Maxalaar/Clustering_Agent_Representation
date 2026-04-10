@@ -117,9 +117,10 @@ mario_bros.surrogate_policy_training_configuration.architecture_configuration = 
 }
 mario_bros.surrogate_policy_training_configuration.clustering_module = DeepEmbeddingClustering
 mario_bros.surrogate_policy_training_configuration.clustering_module_configuration = {
+    'number_iterations_before_reclustering': 100,
     'number_clusters': 5,
 }
-mario_bros.surrogate_policy_training_configuration.maximum_training_epoch_by_policy = 200
+mario_bros.surrogate_policy_training_configuration.maximum_training_epoch_by_policy = 100
 
 # Latent Space Analysis
 mario_bros.latent_space_analysis_configuration.analysis_name = "no_action_loss_layer_10"
