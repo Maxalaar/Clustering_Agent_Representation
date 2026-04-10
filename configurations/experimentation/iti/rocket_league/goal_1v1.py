@@ -98,6 +98,8 @@ goal_1v1.reinforcement_learning_configuration.evaluation_duration = 10
 # Display Episodes
 goal_1v1.display_episodes_configuration.explore = True
 goal_1v1.display_episodes_configuration.force_ray_local_mode = True
+goal_1v1.display_episodes_configuration.checkpoint_score_attribute = 'env_runners/num_episodes_lifetime'
+goal_1v1.display_episodes_configuration.checkpoint_score_order = 'max'
 goal_1v1.display_episodes_configuration.working_directory = Path("environments_resources/rocket_league")
 goal_1v1.display_episodes_configuration.environment_configuration = {}
 goal_1v1.display_episodes_configuration.render_mode = 'human'
