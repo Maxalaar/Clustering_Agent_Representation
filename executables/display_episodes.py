@@ -72,7 +72,7 @@ def display_episodes_with_human_rendering(
         num_env_runners=0,
         num_envs_per_env_runner=1,
         num_cpus_per_env_runner=1,
-        num_gpus_per_env_runner=1,
+        num_gpus_per_env_runner=display_episodes_configuration.num_gpus_per_env_runner,
     )
 
     algorithm_configuration.evaluation(
