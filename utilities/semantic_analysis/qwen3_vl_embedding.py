@@ -160,7 +160,9 @@ def is_video_input(video) -> bool:
 class Qwen3VLEmbedder():
     def __init__(
         self, 
-        model_name_or_path: str, 
+        model_name_or_path: str,
+        device: str = None,                # Nouveau : GPU spécifique
+        torch_dtype: str = 'auto',         # float16, bfloat16 ou auto
         max_length: int = MAX_LENGTH,
         min_pixels: int = MIN_PIXELS,
         max_pixels: int = MAX_PIXELS,
@@ -168,25 +170,54 @@ class Qwen3VLEmbedder():
         fps: float = FPS,
         max_frames: int = MAX_FRAMES,
         default_instruction: str = "Represent the user's input.",
+        device_map: dict = None,           # Nouveau : pour gros modèles
         **kwargs
     ):
-        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        # Choix du device par défaut si non fourni
+        if device is None:
+            device = "cuda" if torch.cuda.is_available() else "cpu"
 
+        self.device = device
         self.max_length = max_length
         self.min_pixels = min_pixels
         self.max_pixels = max_pixels
         self.total_pixels = total_pixels
         self.fps = fps
         self.max_frames = max_frames
-
         self.default_instruction = default_instruction
 
-        self.model = Qwen3VLForEmbedding.from_pretrained(
-            model_name_or_path, trust_remote_code=True, **kwargs
-        ).to(device)
-        self.processor = Qwen3VLProcessor.from_pretrained(
-            model_name_or_path, padding_side='right'
-        )
+        # Déterminer dtype
+        if torch_dtype == 'auto':
+            torch_dtype = torch.bfloat16 if 'bfloat16' in torch.cuda.get_device_capability() else torch.float16
+        elif torch_dtype == 'float16':
+            torch_dtype = torch.float16
+        elif torch_dtype == 'bfloat16':
+            torch_dtype = torch.bfloat16
+        else:
+            torch_dtype = torch.float32
+
+        # Charger le modèle
+        # Si device_map est fourni, on ne fait PAS .to(device)
+        if device_map:
+            self.model = Qwen3VLForEmbedding.from_pretrained(
+                model_name_or_path,
+                trust_remote_code=True,
+                device_map=device_map,
+                torch_dtype=torch_dtype,
+                **kwargs
+            )
+        else:
+            self.model = Qwen3VLForEmbedding.from_pretrained(
+                model_name_or_path,
+                trust_remote_code=True,
+                torch_dtype=torch_dtype,
+                **kwargs
+            ).to(device)
+
+        # Processor
+        self.processor = Qwen3VLProcessor.from_pretrained(model_name_or_path, padding_side='right')
+
+        # Mode évaluation
         self.model.eval()
 
     @torch.no_grad()

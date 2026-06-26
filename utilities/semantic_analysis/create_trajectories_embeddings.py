@@ -8,11 +8,13 @@ from configurations.structure.experimentation_configuration import Experimentati
 from utilities.latent_space_analysis.latent_space_projection_2d import latent_space_projection_2d
 from utilities.latent_space_analysis.representation_projection_2d import representation_projection_2d
 from utilities.semantic_analysis.collect_trajectory_description import collect_trajectory_description
+from utilities.semantic_analysis.qwen3_vl_embedding import Qwen3VLEmbedder
 
 try:
     from cuml.metrics.cluster import silhouette_score
 except Exception as e:
     print(f'cuml is not compatible: {e}')
+
 
 def create_trajectories_embeddings(
         experimentation_configuration: ExperimentationConfiguration,
@@ -21,7 +23,17 @@ def create_trajectories_embeddings(
     model = experimentation_configuration.clusters_semantic_analysis_configuration.class_model_trajectory_embedding(
         model_name_or_path=experimentation_configuration.clusters_semantic_analysis_configuration.name_model_trajectory_embedding,
         dtype='auto',
+        device_map={"": "cuda:2"},
     )
+
+    # model = Qwen3VLEmbedder(
+    #     model_name_or_path='Qwen/Qwen3-VL-Embedding-8B',
+    #     dtype='auto',
+    #     device_map={"": "cuda:2"},
+    # )
+
+    # device = torch.device("cuda:2")
+    # model = model.to(device)
 
     cluster_folders = [folder for folder in text_cluster_directory_path.iterdir() if folder.is_dir()]
     current_cluster_label = 0

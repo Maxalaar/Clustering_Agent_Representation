@@ -161,7 +161,7 @@ def reinforcement_learning_training(
     algorithm_configuration.learners(
         num_learners=reinforcement_learning_configuration.number_learners,
         num_cpus_per_learner=reinforcement_learning_configuration.number_cpus_per_learner,
-        num_gpus_per_learner=reinforcement_learning_configuration.number_gpus_per_learner
+        num_gpus_per_learner=reinforcement_learning_configuration.number_gpus_per_learner,
     )
 
     # Evaluation

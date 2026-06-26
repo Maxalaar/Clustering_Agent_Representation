@@ -3,7 +3,7 @@ from pathlib import Path
 import numpy as np
 from rlgym.rocket_league import common_values
 from rlgym.rocket_league.done_conditions import TimeoutCondition, AnyCondition, GoalCondition
-from rlgym.rocket_league.reward_functions import CombinedReward, GoalReward
+from rlgym.rocket_league.reward_functions import CombinedReward, GoalReward, TouchReward
 from torch.nn import LeakyReLU
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
@@ -16,18 +16,19 @@ goal_1v1 = ExperimentationConfiguration(
     experimentation_name='rocket_league/goal_1v1',
     environment_name='RocketLeague',
 )
-timeout_seconds = 60
+
 goal_1v1.environment_configuration = {
-    'spawn_opponents': False,
+    'spawn_opponents': True,
     'team_size': 1,
     'reward_function': CombinedReward(
-        (GoalReward(), 1),
-        (GoalAvoidanceReward(), 2 / (timeout_seconds * 60)),
-        (BallTrackingReward(), 1 / (timeout_seconds * 60)),
+        (GoalReward(), 10),
+        (BallTrackingReward(), 1 / 300),
+        (GoalAvoidanceReward(), 1 / 300),
+        # (TouchReward(), 1 / 100),
     ),
     'termination_condition': AnyCondition(
         GoalCondition(),
-        TimeoutCondition(timeout_seconds=timeout_seconds),
+        TimeoutCondition(timeout_seconds=30),
     ),
     'observation_builder': DefaultObservationWithTime(
         zero_padding=None,
@@ -63,7 +64,7 @@ goal_1v1.reinforcement_learning_configuration.policy_mapping_function = my_polic
 
 goal_1v1.reinforcement_learning_configuration.architecture = DensePPO
 goal_1v1.reinforcement_learning_configuration.architecture_configuration = {
-    'configuration_encoder_hidden_layers': [128, 512, 1024, 512, 128],
+    'configuration_encoder_hidden_layers': [64, 64],
     'activation_function_class': LeakyReLU,
 }
 
@@ -71,11 +72,11 @@ goal_1v1.reinforcement_learning_configuration.architecture_configuration = {
 goal_1v1.reinforcement_learning_configuration.batch_mode = 'complete_episodes'
 goal_1v1.reinforcement_learning_configuration.train_batch_size = 2048 * 32
 goal_1v1.reinforcement_learning_configuration.minibatch_size = 2048 * 32
+goal_1v1.reinforcement_learning_configuration.number_epochs = 10
 goal_1v1.reinforcement_learning_configuration.kullback_leibler_coefficient = 0.5
 goal_1v1.reinforcement_learning_configuration.clip_policy_parameter = 0.1
 goal_1v1.reinforcement_learning_configuration.clip_value_function_parameter = 10
 goal_1v1.reinforcement_learning_configuration.entropy_coefficient = 0.01
-goal_1v1.reinforcement_learning_configuration.number_epochs = 8
 goal_1v1.reinforcement_learning_configuration.learning_rate = 1e-4
 goal_1v1.reinforcement_learning_configuration.gradient_clip = 100
 goal_1v1.reinforcement_learning_configuration.gradient_clip_by = 'global_norm'
@@ -85,8 +86,8 @@ if goal_1v1.ray_local_mode:
 else:
     goal_1v1.reinforcement_learning_configuration.number_gpus_per_learner = 1
 
-goal_1v1.reinforcement_learning_configuration.number_environment_runners = 32
-goal_1v1.reinforcement_learning_configuration.number_cpus_per_environment_runners = 1
+goal_1v1.reinforcement_learning_configuration.number_environment_runners = 16
+goal_1v1.reinforcement_learning_configuration.number_cpus_per_environment_runners = 2
 goal_1v1.reinforcement_learning_configuration.number_gpus_per_environment_runners = 0
 
 goal_1v1.reinforcement_learning_configuration.checkpoint_score_attribute = 'num_episodes_lifetime'
