@@ -1,5 +1,3 @@
-from typing import Optional
-
 import torch
 import torch.nn as nn
 from cuml import KMeans
@@ -7,22 +5,23 @@ from clustpy.deep.dec import _DEC_Module
 
 from lightning_repertory.architectures.base_surrogate_policy import BaseSurrogatePolicy
 from lightning_repertory.clustering_modules.base_clustering_module import BaseClusteringModule
-from lightning_repertory.convex_soft_weight_reinitialisation import convex_soft_weight_reinitialisation
-from lightning_repertory.h5_data_module import H5DataModule
+from lightning_repertory.parquet_data_module import ParquetDataModule
+from utilities.dataset.get_data import get_data
 
 
-def get_embeddings_from_data_module(number_data, data_module: H5DataModule, surrogate_policy):
-    data = data_module.load_data(
-        number_datas=number_data,
+def get_embeddings_from_data_module(number_data, data_module: ParquetDataModule, surrogate_policy):
+    observations, _ = get_data(
+        datamodule=data_module,
+        data_number=number_data,
         shuffle=True,
     )
 
-    observations, _ = tuple(data.values())
-    with torch.no_grad():
-        _ = surrogate_policy.forward(observations)
-        embeddings = surrogate_policy.get_embeddings_in_clustering_space()
+    embeddings = surrogate_policy.projection_clustering_space(
+        observations=torch.Tensor(observations),
+        use_no_grade=True,
+        device=surrogate_policy.device,
+    )
 
-    embeddings = embeddings.to(surrogate_policy.device)
     return embeddings
 
 
@@ -30,17 +29,15 @@ class DeepEmbeddingClustering(BaseClusteringModule):
     def __init__(
         self,
         embeddings_shape: tuple[int, int],
-        data_module: H5DataModule,
+        data_module: ParquetDataModule,
         surrogate_policy: BaseSurrogatePolicy,
         number_clusters: int,
         silhouette_subset_size: int = 1000,
-        soft_weight_reinitialisation_force: Optional[float] = None,
         number_data_kmeans: int = 100_000,
-        epochs_before_activation: int = 100,
+        epochs_before_activation: int = 0,
         number_iterations_before_reclustering: int = None,
         clustering_configuration: dict = {},
         alpha: float = 1.0,
-        target_distribution_power: int = 2,
         logger: callable = None,
     ):
         super().__init__(
@@ -50,8 +47,6 @@ class DeepEmbeddingClustering(BaseClusteringModule):
 
         self.starting_epoch = None
         self.alpha = alpha
-        self.target_distribution_power = target_distribution_power
-        self.soft_weight_reinitialisation_force = soft_weight_reinitialisation_force
         self.number_data_kmeans = number_data_kmeans
         self.epochs_before_activation = epochs_before_activation
         self.active = False
@@ -64,13 +59,11 @@ class DeepEmbeddingClustering(BaseClusteringModule):
         initial_centers = nn.Parameter(torch.full((self.number_clusters, embeddings_shape[1]), float('nan')), requires_grad=True)
         self.deep_embedding_clustering_module = _DEC_Module(init_centers=initial_centers, alpha=self.alpha)
 
-    def forward(self, embeddings: torch.Tensor, data_module: H5DataModule, surrogate_policy: BaseSurrogatePolicy) -> torch.Tensor:
+    def forward(self, embeddings: torch.Tensor, data_module: ParquetDataModule, surrogate_policy: BaseSurrogatePolicy) -> torch.Tensor:
         self.current_iteration += 1
         if self.number_iterations_before_reclustering is not None and self.current_iteration >= self.number_iterations_before_reclustering:
             self.current_iteration = 0
-            self.set_centroid(data_module, surrogate_policy)
-            print()
-            print('New centroids set.')
+            self.set_centroids(data_module, surrogate_policy)
 
         if self.active:
             loss = self.deep_embedding_clustering_module.dec_loss(embeddings)
@@ -83,23 +76,17 @@ class DeepEmbeddingClustering(BaseClusteringModule):
         with torch.no_grad():
             return self.deep_embedding_clustering_module.predict_hard(embeddings)
 
-    def on_train_epoch_start(self, current_epoch: int, data_module: H5DataModule, surrogate_policy: BaseSurrogatePolicy):
+    def on_train_epoch_start(self, current_epoch: int, data_module: ParquetDataModule, surrogate_policy: BaseSurrogatePolicy):
         if current_epoch >= self.epochs_before_activation:
             if not self.active:
-                self.set_centroid(data_module, surrogate_policy)
+                self.set_centroids(data_module, surrogate_policy)
                 self.active = True
                 self.starting_epoch = current_epoch
 
-    def set_centroid(self, data_module: H5DataModule, surrogate_policy):
+    def set_centroids(self, data_module: ParquetDataModule, surrogate_policy):
         kmeans = KMeans(
             n_clusters=self.number_clusters,
             *self.clustering_configuration,
-            # init='k-means++',
-            # n_init=10,
-            # max_iter=500,
-            # tol=1e-5,
-            # algorithm='elkan',
-            # random_state=42
         )
         embeddings = get_embeddings_from_data_module(self.number_data_kmeans, data_module, surrogate_policy)
         kmeans.fit(embeddings)
@@ -107,3 +94,4 @@ class DeepEmbeddingClustering(BaseClusteringModule):
 
         with torch.no_grad():
             self.deep_embedding_clustering_module.centers.copy_(centroids)
+        print('New centroids set.')

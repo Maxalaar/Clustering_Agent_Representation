@@ -14,3 +14,4 @@ class DisplayEpisodesConfiguration:
     environment_configuration: Dict = {}
     checkpoint_score_attribute: Optional[str] = None
     checkpoint_score_order: Optional[str] = None
+    num_gpus_per_env_runner: int = 1

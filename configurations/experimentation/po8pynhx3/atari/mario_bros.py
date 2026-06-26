@@ -5,6 +5,7 @@ from torch.nn import LeakyReLU
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
 from lightning_repertory.architectures.cnn_surrogate_policy import CnnSurrogatePolicy
+from lightning_repertory.clustering_modules.deep_embedding_clustering import DeepEmbeddingClustering
 from rllib_repertory.architectures.cnn_ppo import CnnPPO
 from utilities.clustering.gaussian_mixture_model import gaussian_mixture_model
 
@@ -85,36 +86,55 @@ mario_bros.trajectory_dataset_with_rending_generation_configuration.number_itera
 mario_bros.trajectory_dataset_with_rending_generation_configuration.duration_per_iteration = mario_bros.trajectory_dataset_with_rending_generation_configuration.number_environment_runners
 
 # Surrogate Policy Training
-mario_bros.surrogate_policy_training_configuration.training_name = 'ari_evolution'
+# # No Action Loss
+# mario_bros.surrogate_policy_training_configuration.training_name = 'no_action_loss'
+# mario_bros.surrogate_policy_training_configuration.architecture_type = CnnSurrogatePolicy
+# mario_bros.surrogate_policy_training_configuration.number_surrogate_policies_to_train = 3
+# mario_bros.surrogate_policy_training_configuration.maximum_training_epoch_by_policy = 1
+# mario_bros.surrogate_policy_training_configuration.action_loss_coefficient = 0
+# mario_bros.surrogate_policy_training_configuration.model_checkpoint_time_interval = timedelta(minutes=5)
+# mario_bros.surrogate_policy_training_configuration.model_checkpoint_at_end = True
+# mario_bros.surrogate_policy_training_configuration.batch_size = 2048
+# mario_bros.surrogate_policy_training_configuration.architecture_configuration = {
+#     'configuration_cnn': [(16, 4, 2), (32, 4, 2), (64, 4, 2), (128, 4, 2)],
+#     'configuration_hidden_layers': [512, 256, 128],
+#     'indexes_latent_space_to_clusterize': [8,],
+# }
+#
+# mario_bros.surrogate_policy_training_configuration.data_loader_number_workers = 2
+# mario_bros.surrogate_policy_training_configuration.data_loader_block_size = 2048 * 5
+# mario_bros.surrogate_policy_training_configuration.data_loader_max_blocks_in_memory = 4
+
+# Surrogate Policy Training
+mario_bros.surrogate_policy_training_configuration.training_name = 'deep_embedding_clustering_loss'
 mario_bros.surrogate_policy_training_configuration.architecture_type = CnnSurrogatePolicy
 mario_bros.surrogate_policy_training_configuration.number_surrogate_policies_to_train = 3
-mario_bros.surrogate_policy_training_configuration.maximum_training_epoch_by_policy = 1
-mario_bros.surrogate_policy_training_configuration.model_checkpoint_time_interval = timedelta(minutes=5)
-mario_bros.surrogate_policy_training_configuration.model_checkpoint_at_end = True
 mario_bros.surrogate_policy_training_configuration.batch_size = 2048
 mario_bros.surrogate_policy_training_configuration.architecture_configuration = {
     'configuration_cnn': [(16, 4, 2), (32, 4, 2), (64, 4, 2), (128, 4, 2)],
     'configuration_hidden_layers': [512, 256, 128],
     'indexes_latent_space_to_clusterize': [8,],
 }
-
-mario_bros.surrogate_policy_training_configuration.data_loader_number_workers = 2
-mario_bros.surrogate_policy_training_configuration.data_loader_block_size = 2048 * 5
-mario_bros.surrogate_policy_training_configuration.data_loader_max_blocks_in_memory = 4
+mario_bros.surrogate_policy_training_configuration.clustering_module = DeepEmbeddingClustering
+mario_bros.surrogate_policy_training_configuration.clustering_module_configuration = {
+    'number_iterations_before_reclustering': 100,
+    'number_clusters': 5,
+}
+mario_bros.surrogate_policy_training_configuration.maximum_training_epoch_by_policy = 100
 
 # Latent Space Analysis
-# mario_bros.latent_space_analysis_configuration.analysis_name = "debug_video"
+mario_bros.latent_space_analysis_configuration.analysis_name = "no_action_loss_layer_10"
 # mario_bros.latent_space_analysis_configuration.latent_space_clustering_function = gaussian_mixture_model
-# max_numbers_clusters = 30
-# mario_bros.latent_space_analysis_configuration.numbers_clusters = list(range(2, max_numbers_clusters + 1))
-mario_bros.latent_space_analysis_configuration.numbers_clusters = [5,]
+max_numbers_clusters = 10
+mario_bros.latent_space_analysis_configuration.numbers_clusters = list(range(2, max_numbers_clusters + 1))
+# mario_bros.latent_space_analysis_configuration.numbers_clusters = [5,]
 mario_bros.latent_space_analysis_configuration.number_data = 25_000
 mario_bros.latent_space_analysis_configuration.number_data_clustering_observation_space = 10_000
 mario_bros.latent_space_analysis_configuration.number_data_silhouette_score = 10_000
 mario_bros.latent_space_analysis_configuration.number_data_projection_2d = 10_000
 mario_bros.latent_space_analysis_configuration.number_data_with_rending = 5_000
 mario_bros.latent_space_analysis_configuration.clustering_arguments = {'n_init': 10}
-mario_bros.latent_space_analysis_configuration.indexes_latent_space_to_clusterize = [8,]
+mario_bros.latent_space_analysis_configuration.indexes_latent_space_to_clusterize = [10,]
 
 # Video Clusters Generation
 # mario_bros.video_clusters_generation_configuration.min_steps_per_video = 2
