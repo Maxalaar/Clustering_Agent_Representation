@@ -1,5 +1,5 @@
 {
-    "python.defaultInterpreterPath": "/home/malaarabiou/miniconda3/envs/Clustering_Agent_Latent_Space/bin/python",
+    "python.defaultInterpreterPath": "/media/SSD_1To/conda/envs/Clustering_Agent_Latent_Space/bin/python",
     "python-envs.defaultEnvManager": "ms-python.python:conda",
     "python-envs.defaultPackageManager": "ms-python.python:conda"
 }

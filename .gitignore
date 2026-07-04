@@ -7,3 +7,4 @@ __pycache__/
 .idea/
 .mypy_cache/
 /environments_resources.zip
+.vscode/settings.json
