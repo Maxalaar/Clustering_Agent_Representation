@@ -17,6 +17,12 @@ from environments.craftium.craftium import make_craftium
 from environments.vizdoom.vizdoom import ViZDoom
 from environments.godot.godot import Gogot
 
+try:
+    from cubeball import Cubeball
+except ImportError:
+    Cubeball = None
+    print('Cubeball is not installed.')
+
 
 def register_environments():
     register_env(name='CartPoleRllib', env_creator=CartPole)
@@ -35,3 +41,5 @@ def register_environments():
     register_env(name='ViZDoomRllib', env_creator=ViZDoom)
     register_env(name='GogotRllib', env_creator=Gogot)
     register_env(name='RocketLeague', env_creator=RocketLeague)
+    if Cubeball is not None:
+        register_env(name='Cubeball', env_creator=Cubeball)

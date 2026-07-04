@@ -1,9 +1,11 @@
-from typing import Dict, Any, Optional
+from typing import Dict, Any, Optional, Type
 import torch
 from torch import nn, TensorType
 from ray.rllib.core.rl_module.apis import ValueFunctionAPI
 from ray.rllib.core.rl_module.torch import TorchRLModule
+from ray.rllib.core.models.catalog import Catalog
 from ray.rllib.models.preprocessors import get_preprocessor
+from ray.rllib.models.torch.torch_distributions import TorchDistribution
 from ray.rllib.utils.annotations import override
 from ray.rllib.core.columns import Columns
 
@@ -12,6 +14,16 @@ from utilities.neural_network.create_dense_architecture import create_dense_arch
 
 
 class DensePPO(TorchRLModule, ValueFunctionAPI):
+    @override(TorchRLModule)
+    def get_inference_action_dist_cls(self) -> Type[TorchDistribution]:
+        # Ray's default only resolves `Discrete`/`Box` action spaces. Reuse Ray's own
+        # Catalog resolution so composite spaces (`Dict`/`Tuple`, e.g. Godot envs'
+        # per-action `Discrete` dict) get a matching multi-distribution too.
+        return Catalog._get_dist_cls_from_action_space(
+            action_space=self.action_space,
+            framework='torch',
+        )
+
     @override(TorchRLModule)
     def setup(self):
         self.device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
