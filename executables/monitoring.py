@@ -1,4 +1,5 @@
 import os
+import socket
 import time
 import webbrowser
 import json
@@ -10,7 +11,14 @@ import requests
 from urllib.parse import quote, urlencode
 
 
-def run_tensorboard():
+def find_free_port() -> int:
+    """Reserve an available TCP port so TensorBoard doesn't silently fall back to another one."""
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.bind(('', 0))
+        return s.getsockname()[1]
+
+
+def run_tensorboard(port: int):
     """Run TensorBoard as a subprocess with proper log directory."""
     path = os.getcwd()
     print(f"Current working directory: {path}")
@@ -18,7 +26,7 @@ def run_tensorboard():
 
     # Start TensorBoard as a subprocess
     process = subprocess.Popen(
-        ['tensorboard', '--bind_all', '--logdir', logdir],
+        ['tensorboard', '--bind_all', '--port', str(port), '--logdir', logdir],
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True
@@ -31,7 +39,7 @@ def run_tensorboard():
         print(line, end='', file=sys.stderr)
 
 
-def list_to_url(list_monitoring: List[str]) -> str:
+def list_to_url(list_monitoring: List[str], port: int) -> str:
     """Generate TensorBoard URL with pinned cards using proper encoding."""
     # Create card objects
     cards = [{"plugin": "scalars", "tag": tag} for tag in list_monitoring]
@@ -44,10 +52,10 @@ def list_to_url(list_monitoring: List[str]) -> str:
 
     # Encode and construct URL
     encoded_params = urlencode(params, quote_via=quote, safe="[]{}")
-    return f"http://localhost:6006/?{encoded_params}#timeseries"
+    return f"http://localhost:{port}/?{encoded_params}#timeseries"
 
 
-def wait_for_tensorboard(host: str = 'http://localhost', port: int = 6006, timeout: int = 600):
+def wait_for_tensorboard(port: int, host: str = 'http://localhost', timeout: int = 600):
     """Wait for TensorBoard to start, handling redirects properly."""
     url = f"{host}:{port}"
     start_time = time.time()
@@ -101,21 +109,27 @@ if __name__ == "__main__":
         'pytorch_lightning/-silhouette_score_epoch',
     ]
 
+    # Reserve a free port up front so a stray process squatting on the default
+    # TensorBoard port (e.g. another app already listening on 6006) can't cause
+    # this script to silently poll the wrong port and hang.
+    port = find_free_port()
+    print(f"Using port {port} for TensorBoard.")
+
     # Start TensorBoard in a separate process
-    process = Process(target=run_tensorboard)
+    process = Process(target=run_tensorboard, args=(port,))
     process.daemon = True  # Terminate with main process
     process.start()
 
     try:
         print("Waiting for TensorBoard to start...")
-        wait_for_tensorboard()
+        wait_for_tensorboard(port)
 
         # Open dashboards in browser
         print("Opening monitoring dashboards...")
         webbrowser.open_new('http://127.0.0.1:8265')  # Ray dashboard
-        webbrowser.open_new_tab(list_to_url(list_simulation))
-        webbrowser.open_new_tab(list_to_url(list_supervised))
-        webbrowser.open_new_tab(list_to_url(list_learning))
+        webbrowser.open_new_tab(list_to_url(list_simulation, port))
+        webbrowser.open_new_tab(list_to_url(list_supervised, port))
+        webbrowser.open_new_tab(list_to_url(list_learning, port))
 
         print("Dashboards opened successfully. Press Ctrl+C to exit.")
         while True:
