@@ -1,0 +1,19 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Display Episodes - solo_simple",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/executables/display_episodes.py",
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "args": [
+                "--experimentation_configuration_file",
+                "configurations/experimentation/ultralisk_nixos/cubeball/solo_simple.py",
+                "--reinforcement_learning_path",
+                "experiments/cubeball/solo_simple/reinforcement_learning/base/version_0"
+            ]
+        }
+    ]
+}

@@ -13,8 +13,7 @@ solo_simple = ExperimentationConfiguration(
 solo_simple.environment_configuration = {
     'show_window': False,
     'action_repeat': 8,
-    'speedup': 5.0,
-    # 'max_step': 50,
+    'speedup': 20,
 }
 
 solo_simple.ray_local_mode = False
@@ -27,14 +26,14 @@ solo_simple.reinforcement_learning_configuration.compress_observations = False
 solo_simple.reinforcement_learning_configuration.number_learners = 1
 solo_simple.reinforcement_learning_configuration.number_gpus_per_learner = 1
 solo_simple.reinforcement_learning_configuration.number_cpus_per_learner = 1
-solo_simple.reinforcement_learning_configuration.number_environment_runners = 16
+solo_simple.reinforcement_learning_configuration.number_environment_runners = 12
 solo_simple.reinforcement_learning_configuration.number_gpus_per_environment_runners = 0
 solo_simple.reinforcement_learning_configuration.number_cpus_per_environment_runners = 1
 solo_simple.reinforcement_learning_configuration.evaluation_num_environment_runners = 0
 
 solo_simple.reinforcement_learning_configuration.batch_mode = 'complete_episodes'
-solo_simple.reinforcement_learning_configuration.sample_timeout_s = 240
-solo_simple.reinforcement_learning_configuration.train_batch_size = 2048 * 4
+solo_simple.reinforcement_learning_configuration.sample_timeout_s = 60
+solo_simple.reinforcement_learning_configuration.train_batch_size = 2048 * 12
 solo_simple.reinforcement_learning_configuration.minibatch_size = 512
 solo_simple.reinforcement_learning_configuration.clip_policy_parameter = 0.2
 solo_simple.reinforcement_learning_configuration.entropy_coefficient = 0.005
@@ -59,6 +58,5 @@ solo_simple.reinforcement_learning_configuration.evaluation_duration = 10
 solo_simple.reinforcement_learning_configuration.checkpoint_score_attribute = 'num_episodes_lifetime'
 
 # Display Episodes
-# solo_simple.display_episodes_configuration.use_neural_network_visualizer = False
-# solo_simple.display_episodes_configuration.max_connections_per_layer = 20
-# solo_simple.display_episodes_configuration.policies_name = ['0']
+solo_simple.display_episodes_configuration.checkpoint_score_attribute = 'env_runners/num_episodes_lifetime'
+solo_simple.display_episodes_configuration.checkpoint_score_order = 'max'

@@ -55,13 +55,6 @@ def display_episodes_with_human_rendering(
     algorithm_configuration.environment(
         env=human_rendering_environment_name,
     )
-    algorithm_configuration.env_config.update({
-        'render_mode': display_episodes_configuration.render_mode,
-    })
-
-    algorithm_configuration.env_config.update(
-        display_episodes_configuration.environment_configuration
-    )
 
     algorithm_configuration.learners(
         num_learners=0,
@@ -75,13 +68,21 @@ def display_episodes_with_human_rendering(
         num_gpus_per_env_runner=display_episodes_configuration.num_gpus_per_env_runner,
     )
 
+    evaluation_env_config = {
+        'render_mode': display_episodes_configuration.render_mode,
+    }
+    evaluation_env_config.update(display_episodes_configuration.environment_configuration)
+
     algorithm_configuration.evaluation(
         evaluation_num_env_runners=1,
         evaluation_duration=1000,
         evaluation_parallel_to_training=False,
         evaluation_duration_unit='episodes',
         evaluation_sample_timeout_s=60*60,
-        evaluation_config=AlgorithmConfig.overrides(explore=display_episodes_configuration.explore),
+        evaluation_config=AlgorithmConfig.overrides(
+            explore=display_episodes_configuration.explore,
+            env_config=evaluation_env_config,
+        ),
     )
 
     if display_episodes_configuration.use_neural_network_visualizer:
