@@ -21,6 +21,7 @@ if __name__ == '__main__':
         'pip install pytorch-metric-learning',
         'pip install clustpy[full]',
         'pip install wandb',
+        'pip install onnxscript',
 
         # Environment
         'pip install pygame',

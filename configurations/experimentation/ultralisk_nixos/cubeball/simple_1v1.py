@@ -13,7 +13,7 @@ simple_1v1 = ExperimentationConfiguration(
 simple_1v1.environment_configuration = {
     'show_window': False,
     'action_repeat': 8,
-    'speedup': 20,
+    'speedup': 30,
 }
 
 simple_1v1.ray_local_mode = False
@@ -33,7 +33,7 @@ simple_1v1.reinforcement_learning_configuration.evaluation_num_environment_runne
 
 simple_1v1.reinforcement_learning_configuration.batch_mode = 'complete_episodes'
 simple_1v1.reinforcement_learning_configuration.sample_timeout_s = 60
-simple_1v1.reinforcement_learning_configuration.train_batch_size = 2048 * 6
+simple_1v1.reinforcement_learning_configuration.train_batch_size = 2048 * 12
 simple_1v1.reinforcement_learning_configuration.minibatch_size = 512
 simple_1v1.reinforcement_learning_configuration.clip_policy_parameter = 0.2
 simple_1v1.reinforcement_learning_configuration.entropy_coefficient = 0.005

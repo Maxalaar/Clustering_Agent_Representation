@@ -97,8 +97,17 @@ def display_episodes_with_human_rendering(
 
     algorithm: Algorithm = algorithm_configuration.build()
 
-    algorithm.restore(str(best_checkpoints_path))
-    information = algorithm.evaluate()
+    try:
+        algorithm.restore(str(best_checkpoints_path))
+        information = algorithm.evaluate()
+    finally:
+        # Ensures the eval EnvRunner's `stop()` is called (closes the Godot
+        # connection cleanly via a "close" message) instead of the process
+        # being killed and leaving the Godot subprocess orphaned, which
+        # happens when this script is interrupted (e.g. Ctrl+C) while
+        # `evaluate()` is still running.
+        algorithm.stop()
+        ray.shutdown()
 
 
 if __name__ == '__main__':

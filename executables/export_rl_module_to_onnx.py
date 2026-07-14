@@ -34,14 +34,16 @@ def verify_onnx_export(
         batch_size: int = 1024,
 ):
 
+    model_device = next(rl_module.parameters()).device
+
     dummy_batch_observation = []
     for _ in range(batch_size):
         dummy_observation = torch.Tensor(rl_module.observation_space.sample())
         dummy_batch_observation.append(dummy_observation)
-    dummy_batch_observation = torch.stack(dummy_batch_observation, dim=0).to(rl_module.device)
+    dummy_batch_observation = torch.stack(dummy_batch_observation, dim=0).to(model_device)
     # dummy_batch_observation = torch.zeros_like(dummy_batch_observation)
 
-    dummy_batch_state = torch.zeros(1).float()
+    dummy_batch_state = torch.zeros(1).float().to(model_device)
 
     onnxruntime_session = onnxruntime.InferenceSession(str(onnx_file_path))
     onnxruntime_inputs = {
@@ -78,10 +80,12 @@ def rl_module_to_onnx(
 ):
     print('Export policy: ' + policy_name)
     batch_size = 32
-    dummy_observation = torch.Tensor(rl_module.observation_space.sample()).to(rl_module.device)
+    model_device = next(rl_module.parameters()).device
+    rl_module.device = model_device
+    dummy_observation = torch.Tensor(rl_module.observation_space.sample()).to(model_device)
 
     dummy_batch_observation = dummy_observation.repeat(batch_size, 1)
-    dummy_batch_state = torch.zeros(1).float()
+    dummy_batch_state = torch.zeros(1).float().to(model_device)
 
     onnxable_model = OnnxWrapper(rl_module)
     onnx_file_path: Path = onnx_path / str(policy_name + '.onnx')
@@ -99,6 +103,7 @@ def rl_module_to_onnx(
             "output": {0: "batch_size"},
             "state_outs": {0: "batch_size"},
         },
+        dynamo=False,
     )
 
     print('Exported ONNX: ' + str(onnx_file_path))
@@ -119,8 +124,17 @@ def export_rl_module_to_onnx(
     reinforcement_learning_path: Path,
 ):
     ray.init()
+
+    if experimentation_configuration.display_episodes_configuration.checkpoint_score_attribute is None:
+        metric = experimentation_configuration.reinforcement_learning_configuration.checkpoint_score_attribute
+        mode = experimentation_configuration.reinforcement_learning_configuration.checkpoint_score_order
+    else:
+        metric = experimentation_configuration.display_episodes_configuration.checkpoint_score_attribute
+        mode = experimentation_configuration.display_episodes_configuration.checkpoint_score_order
+
     best_checkpoints_path: Path = find_best_reinforcement_learning_checkpoint_path(
-        experimentation_configuration,
+        metric,
+        mode,
         reinforcement_learning_path,
     )
     register_environments()
