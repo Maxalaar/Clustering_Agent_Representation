@@ -56,6 +56,8 @@ def display_episodes_with_human_rendering(
         env=human_rendering_environment_name,
     )
 
+    algorithm_configuration.env_config.update(display_episodes_configuration.environment_configuration)
+
     algorithm_configuration.learners(
         num_learners=0,
         num_gpus_per_learner=0,

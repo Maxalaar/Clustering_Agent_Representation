@@ -123,13 +123,13 @@ class DensePPO(TorchRLModule, ValueFunctionAPI):
         }
 
         if self.recorder_mode:
-            self.activations['input'] = batch[Columns.OBS].to(self.device)
+            self.activations['input'] = obs
             self.activations['actor_output'] = action_distribution_inputs.to(self.device)
 
             if self.use_same_encoder_actor_critic:
-                critic_output =  self.critic_layers(self.encoder_layers(batch[Columns.OBS].to(self.device))).squeeze(-1)
+                critic_output = self.critic_layers(self.encoder_layers(obs)).squeeze(-1)
             else:
-                critic_output = self.critic_layers(batch[Columns.OBS].to(self.device)).squeeze(-1)
+                critic_output = self.critic_layers(obs).squeeze(-1)
             self.activations['critic_output'] = critic_output
 
             output['activations'] = {key: value.detach().cpu().numpy() for key, value in self.activations.items()}
@@ -156,7 +156,8 @@ class DensePPO(TorchRLModule, ValueFunctionAPI):
             batch: Dict[str, Any],
             embeddings: Optional[Any] = None,
     ) -> TensorType:
+        obs = batch[Columns.OBS].to(self.device)
         if self.use_same_encoder_actor_critic:
-            return self.critic_layers(self.encoder_layers(batch[Columns.OBS].to(self.device))).squeeze(-1)
+            return self.critic_layers(self.encoder_layers(obs)).squeeze(-1)
         else:
-            return self.critic_layers(batch[Columns.OBS].to(self.device)).squeeze(-1)
+            return self.critic_layers(obs).squeeze(-1)

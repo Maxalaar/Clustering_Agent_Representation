@@ -154,7 +154,9 @@ def reinforcement_learning_training(
 
     if reinforcement_learning_configuration.flatten_observations:
         algorithm_configuration.env_runners(
-            env_to_module_connector=lambda env: FlattenObservations(),
+            env_to_module_connector=lambda env, spaces, device: FlattenObservations(
+                multi_agent=reinforcement_learning_configuration.is_multi_agents,
+            ),
         )
 
     # Learners
