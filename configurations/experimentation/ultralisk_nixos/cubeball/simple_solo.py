@@ -5,7 +5,8 @@ from torch.nn import LeakyReLU
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
 from rllib_repertory.architectures.dense_ppo import DensePPO
 
-from game_mode import GameModeRange, GameModeTeamRange
+from cubeball import GameModeRange, GameModeTeamRange
+from cubeball.reward_functions import GoalReward
 
 simple_solo = ExperimentationConfiguration(
     experimentation_name='cubeball/simple_solo',
@@ -30,6 +31,7 @@ simple_solo.environment_configuration = {
     'show_window': False,
     'action_repeat': 8,
     'speedup': 20,
+    'reward_function': GoalReward,
     'game_mode_range': game_mode_range,
 }
 
@@ -43,14 +45,14 @@ simple_solo.reinforcement_learning_configuration.compress_observations = False
 simple_solo.reinforcement_learning_configuration.number_learners = 1
 simple_solo.reinforcement_learning_configuration.number_gpus_per_learner = 1
 simple_solo.reinforcement_learning_configuration.number_cpus_per_learner = 1
-simple_solo.reinforcement_learning_configuration.number_environment_runners = 12
+simple_solo.reinforcement_learning_configuration.number_environment_runners = 10
 simple_solo.reinforcement_learning_configuration.number_gpus_per_environment_runners = 0
 simple_solo.reinforcement_learning_configuration.number_cpus_per_environment_runners = 1
 simple_solo.reinforcement_learning_configuration.evaluation_num_environment_runners = 0
 
 simple_solo.reinforcement_learning_configuration.batch_mode = 'complete_episodes'
 simple_solo.reinforcement_learning_configuration.sample_timeout_s = 60
-simple_solo.reinforcement_learning_configuration.train_batch_size = 2048 * 12
+simple_solo.reinforcement_learning_configuration.train_batch_size = 2048 * 6
 simple_solo.reinforcement_learning_configuration.minibatch_size = 512
 simple_solo.reinforcement_learning_configuration.clip_policy_parameter = 0.2
 simple_solo.reinforcement_learning_configuration.entropy_coefficient = 0.005

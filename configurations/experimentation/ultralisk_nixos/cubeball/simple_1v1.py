@@ -2,7 +2,8 @@ import torch
 from ray.rllib.utils.from_config import NotProvided
 from torch.nn import LeakyReLU
 
-from game_mode import GameModeRange, GameModeTeamRange
+from cubeball import GameModeRange, GameModeTeamRange
+from cubeball.reward_functions import GoalReward
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
 from rllib_repertory.architectures.dense_ppo import DensePPO
@@ -16,7 +17,7 @@ simple_1v1 = ExperimentationConfiguration(
 # (see Cubeball.reset / GameModeRange.sample). A fixed value is just a
 # degenerate range, e.g. max_goal=(1, 1).
 game_mode_range = GameModeRange(
-    level_size=((10, 4, 15), (10, 4, 15)),
+    level_size=((5, 4, 7.5), (5, 4, 7.5)),
     cuboid_field_margin=((0, 0, 0), (0, 0, 0)),
     goal_size=((3, 4, 5), (3, 4, 5)),
     ball_number=(1, 1),
@@ -33,6 +34,7 @@ simple_1v1.environment_configuration = {
     'show_window': False,
     'action_repeat': 8,
     'speedup': 20,
+    'reward_function': GoalReward,
     'game_mode_range': game_mode_range,
 }
 
@@ -53,10 +55,10 @@ simple_1v1.reinforcement_learning_configuration.evaluation_num_environment_runne
 
 simple_1v1.reinforcement_learning_configuration.batch_mode = 'complete_episodes'
 simple_1v1.reinforcement_learning_configuration.sample_timeout_s = 60
-simple_1v1.reinforcement_learning_configuration.train_batch_size = 2048 * 6
+simple_1v1.reinforcement_learning_configuration.train_batch_size = 2048 * 10
 simple_1v1.reinforcement_learning_configuration.minibatch_size = 512
 simple_1v1.reinforcement_learning_configuration.clip_policy_parameter = 0.2
-simple_1v1.reinforcement_learning_configuration.entropy_coefficient = 0.0
+simple_1v1.reinforcement_learning_configuration.entropy_coefficient = 0.005
 
 simple_1v1.reinforcement_learning_configuration.architecture = DensePPO
 simple_1v1.reinforcement_learning_configuration.architecture_configuration = {
