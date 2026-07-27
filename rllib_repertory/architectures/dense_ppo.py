@@ -139,49 +139,25 @@ class DensePPO(TorchRLModule, ValueFunctionAPI):
 
         return output
 
-    def forward_onnx(self, obs: torch.Tensor) -> tuple:
-        """Returns one named tensor per action key (sorted alphabetically).
+    def forward_onnx(self, obs_dict: dict) -> dict:
+        obs = obs_dict['obs']
 
-        Uses RLLib's own distribution machinery — same path as _forward_inference.
-        torch.stack fails on mixed shapes (discrete=[batch], continuous=[batch,n])
-        so we return a tuple instead: each element becomes a named ONNX output.
-
-        sample() returns the raw Gaussian mean for Box actions (unbounded), so we
-        apply unsquash_action to match RLLib's normalize_actions=True pipeline.
-        """
         if self.use_same_encoder_actor_critic:
             logits = self.actor_layers(self.encoder_layers(obs))
         else:
             logits = self.actor_layers(obs)
 
         if not isinstance(self.action_space, gym.spaces.Dict):
-            return (logits,)
+            return {'output': logits}
 
-        actions_dict = (
+        action = (
             self.get_inference_action_dist_cls()
             .from_logits(logits)
             .to_deterministic()
             .sample()
         )
 
-        actions = []
-        for key in sorted(actions_dict.keys()):
-            action = actions_dict[key].float()
-            space = self.action_space.spaces[key]
-            if isinstance(space, gym.spaces.Box):
-                # unsquash_action: low + (mean+1)*(high-low)/2, then clamp
-                # For Box(-1,1) this reduces to clamp(mean, -1, 1)
-
-                # low = torch.tensor(space.low, dtype=action.dtype, device=action.device)
-                # high = torch.tensor(space.high, dtype=action.dtype, device=action.device)
-                # action = torch.max(torch.min(low + (action + 1.0) * (high - low) / 2.0, high), low)
-
-                pass
-            else:
-                action = action.unsqueeze(-1)  # [batch] → [batch, 1] for torch.cat compat
-            actions.append(action)
-
-        return tuple(actions)
+        return action
 
     @override(ValueFunctionAPI)
     def compute_values(

@@ -25,7 +25,7 @@ class OnnxWrapper(torch.nn.Module):
         self.model = model
 
     def forward(self, obs):
-        return self.model.forward_onnx(obs)
+        return self.model.forward_onnx({'obs': obs})
 
 
 def _action_output_names(rl_module: RLModule) -> list[str]:
@@ -46,12 +46,12 @@ def verify_onnx_export(onnx_file_path: Path, rl_module: RLModule, batch_size: in
     onnxruntime_outputs = onnxruntime_session.run(None, {'obs': dummy_obs.cpu().numpy()})
 
     with torch.no_grad():
-        pytorch_outputs = rl_module.forward_onnx(dummy_obs)
+        pytorch_outputs = rl_module.forward_onnx({'obs': dummy_obs})
 
     output_names = _action_output_names(rl_module)
     total_error = 0.0
     for i, name in enumerate(output_names):
-        pt = pytorch_outputs[i].cpu().numpy()
+        pt = pytorch_outputs[name].cpu().numpy()
         ort = onnxruntime_outputs[i]
         error = np.mean(np.abs(pt - ort))
         total_error += error

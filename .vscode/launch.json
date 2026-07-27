@@ -1,8 +1,9 @@
 {
     "version": "0.2.0",
     "configurations": [
+
         {
-            "name": "Display Episodes - solo_simple",
+            "name": "Display Episodes",
             "type": "debugpy",
             "request": "launch",
             "program": "${workspaceFolder}/executables/display_episodes.py",
@@ -13,6 +14,21 @@
                 "configurations/experimentation/ultralisk_nixos/cubeball/solo_simple.py",
                 "--reinforcement_learning_path",
                 "experiments/cubeball/solo_simple/reinforcement_learning/base/version_0"
+            ]
+        },
+
+        {
+            "name": "Export RL Module to ONNX",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/executables/export_rl_module_to_onnx.py",
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "args": [
+                "--experimentation_configuration_file",
+                "configurations/experimentation/ultralisk_nixos/cubeball/simple_1v1.py",
+                "--reinforcement_learning_path",
+                "experiments/cubeball/simple_1v1/reinforcement_learning/base/version_10"
             ]
         }
     ]

@@ -86,4 +86,4 @@ simple_1v1.display_episodes_configuration.checkpoint_score_order = 'max'
 simple_1v1.display_episodes_configuration.environment_configuration = {
     'game_mode_range': game_mode_range,
 }
-simple_1v1.display_episodes_configuration.log_actions = True
+simple_1v1.display_episodes_configuration.log_actions = False
