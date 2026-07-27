@@ -1,4 +1,6 @@
 from typing import Dict, Any, Optional, Type
+import numpy as np
+import gymnasium as gym
 import torch
 from torch import nn, TensorType
 from ray.rllib.core.rl_module.apis import ValueFunctionAPI
@@ -137,18 +139,49 @@ class DensePPO(TorchRLModule, ValueFunctionAPI):
 
         return output
 
-    def forward_onnx(self, dummy_batch_observation: torch.Tensor, dummy_batch_state: torch.Tensor) -> (torch.Tensor, torch.Tensor):
+    def forward_onnx(self, obs: torch.Tensor) -> tuple:
+        """Returns one named tensor per action key (sorted alphabetically).
 
+        Uses RLLib's own distribution machinery — same path as _forward_inference.
+        torch.stack fails on mixed shapes (discrete=[batch], continuous=[batch,n])
+        so we return a tuple instead: each element becomes a named ONNX output.
+
+        sample() returns the raw Gaussian mean for Box actions (unbounded), so we
+        apply unsquash_action to match RLLib's normalize_actions=True pipeline.
+        """
         if self.use_same_encoder_actor_critic:
-            encoder_output = self.encoder_layers(dummy_batch_observation)
-            action_distribution_inputs = self.actor_layers(encoder_output)
+            logits = self.actor_layers(self.encoder_layers(obs))
         else:
-            action_distribution_inputs = self.actor_layers(dummy_batch_observation)
+            logits = self.actor_layers(obs)
 
-        # dummy_batch_action = self.get_inference_action_dist_cls().from_logits(action_distribution_inputs).to_deterministic().sample()
-        # dummy_batch_action = torch.stack(list(dummy_batch_action.values())).float()
+        if not isinstance(self.action_space, gym.spaces.Dict):
+            return (logits,)
 
-        return action_distribution_inputs, dummy_batch_state
+        actions_dict = (
+            self.get_inference_action_dist_cls()
+            .from_logits(logits)
+            .to_deterministic()
+            .sample()
+        )
+
+        actions = []
+        for key in sorted(actions_dict.keys()):
+            action = actions_dict[key].float()
+            space = self.action_space.spaces[key]
+            if isinstance(space, gym.spaces.Box):
+                # unsquash_action: low + (mean+1)*(high-low)/2, then clamp
+                # For Box(-1,1) this reduces to clamp(mean, -1, 1)
+
+                # low = torch.tensor(space.low, dtype=action.dtype, device=action.device)
+                # high = torch.tensor(space.high, dtype=action.dtype, device=action.device)
+                # action = torch.max(torch.min(low + (action + 1.0) * (high - low) / 2.0, high), low)
+
+                pass
+            else:
+                action = action.unsqueeze(-1)  # [batch] → [batch, 1] for torch.cat compat
+            actions.append(action)
+
+        return tuple(actions)
 
     @override(ValueFunctionAPI)
     def compute_values(

@@ -13,6 +13,8 @@ from rllib_repertory.get_checkpoint_algorithm_configuration import get_checkpoin
 from rllib_repertory.register_human_rendering_environment_creator import register_human_rendering_environment_creator
 from utilities.save.get_configuration_class import get_configuration_class
 from utilities.neural_network.neural_network_visualizer_callbacks import create_neural_network_visualizer_callback
+from rllib_repertory.connectors.log_observations import LogObservations
+from rllib_repertory.connectors.log_actions import LogActions
 
 
 def display_episodes_with_human_rendering(
@@ -86,6 +88,35 @@ def display_episodes_with_human_rendering(
             env_config=evaluation_env_config,
         ),
     )
+
+    if display_episodes_configuration.log_observations or display_episodes_configuration.log_actions:
+        max_logs = display_episodes_configuration.log_max_steps
+
+        if display_episodes_configuration.log_observations:
+            existing_env_to_module = algorithm_configuration._env_to_module_connector
+
+            def make_env_to_module(env=None, spaces=None, **kwargs):
+                connectors = []
+                if existing_env_to_module is not None:
+                    result = existing_env_to_module(env, spaces, **kwargs)
+                    connectors.extend(result if isinstance(result, list) else [result])
+                connectors.append(LogObservations(max_logs=max_logs))
+                return connectors
+
+            algorithm_configuration.env_runners(env_to_module_connector=make_env_to_module)
+
+        if display_episodes_configuration.log_actions:
+            existing_module_to_env = algorithm_configuration._module_to_env_connector
+
+            def make_module_to_env(env=None, spaces=None, **kwargs):
+                connectors = []
+                if existing_module_to_env is not None:
+                    result = existing_module_to_env(env, spaces, **kwargs)
+                    connectors.extend(result if isinstance(result, list) else [result])
+                connectors.append(LogActions(max_logs=max_logs))
+                return connectors
+
+            algorithm_configuration.env_runners(module_to_env_connector=make_module_to_env)
 
     if display_episodes_configuration.use_neural_network_visualizer:
         algorithm_configuration.callbacks(

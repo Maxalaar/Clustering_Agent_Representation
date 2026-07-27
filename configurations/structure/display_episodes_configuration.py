@@ -15,3 +15,6 @@ class DisplayEpisodesConfiguration:
     checkpoint_score_attribute: Optional[str] = None
     checkpoint_score_order: Optional[str] = None
     num_gpus_per_env_runner: int = 1
+    log_observations: bool = False
+    log_actions: bool = False
+    log_max_steps: Optional[int] = None

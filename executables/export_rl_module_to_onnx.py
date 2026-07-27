@@ -1,6 +1,7 @@
 import argparse
 import os
 
+import gymnasium as gym
 import numpy as np
 import torch
 from pathlib import Path
@@ -16,7 +17,6 @@ from environments.register_environments import register_environments
 from rllib_repertory.find_best_checkpoint_path import find_best_reinforcement_learning_checkpoint_path
 from rllib_repertory.get_checkpoint_algorithm_configuration import get_checkpoint_algorithm_configuration
 from utilities.save.get_configuration_class import get_configuration_class
-from ray.rllib.core.columns import Columns
 
 
 class OnnxWrapper(torch.nn.Module):
@@ -24,95 +24,72 @@ class OnnxWrapper(torch.nn.Module):
         super().__init__()
         self.model = model
 
-    def forward(self, dummy_observation, dummy_state):
-        return self.model.forward_onnx(dummy_observation, dummy_state)
+    def forward(self, obs):
+        return self.model.forward_onnx(obs)
 
 
-def verify_onnx_export(
-        onnx_file_path: Path,
-        rl_module: RLModule,
-        batch_size: int = 1024,
-):
+def _action_output_names(rl_module: RLModule) -> list[str]:
+    if isinstance(rl_module.action_space, gym.spaces.Dict):
+        return sorted(rl_module.action_space.spaces.keys())
+    return ['output']
 
+
+def verify_onnx_export(onnx_file_path: Path, rl_module: RLModule, batch_size: int = 1024):
     model_device = next(rl_module.parameters()).device
 
-    dummy_batch_observation = []
-    for _ in range(batch_size):
-        dummy_observation = torch.Tensor(rl_module.observation_space.sample())
-        dummy_batch_observation.append(dummy_observation)
-    dummy_batch_observation = torch.stack(dummy_batch_observation, dim=0).to(model_device)
-    # dummy_batch_observation = torch.zeros_like(dummy_batch_observation)
-
-    dummy_batch_state = torch.zeros(1).float().to(model_device)
+    dummy_obs = torch.stack([
+        torch.Tensor(rl_module.observation_space.sample())
+        for _ in range(batch_size)
+    ], dim=0).to(model_device)
 
     onnxruntime_session = onnxruntime.InferenceSession(str(onnx_file_path))
-    onnxruntime_inputs = {
-        "obs": dummy_batch_observation.cpu().numpy(),
-        "state_ins": dummy_batch_state.cpu().numpy(),
-    }
-
-    onnxruntime_outputs = onnxruntime_session.run(None, onnxruntime_inputs)
-    onnxruntime_action_distribution = onnxruntime_outputs[0]
+    onnxruntime_outputs = onnxruntime_session.run(None, {'obs': dummy_obs.cpu().numpy()})
 
     with torch.no_grad():
-        batch = {
-            Columns.OBS: dummy_batch_observation,
-            Columns.STATE_IN: dummy_batch_state
-        }
-        rl_module_output = rl_module._forward_inference(batch)
-        rl_module_action_distribution = rl_module_output[Columns.ACTION_DIST_INPUTS].cpu().numpy()
+        pytorch_outputs = rl_module.forward_onnx(dummy_obs)
 
-    differance = onnxruntime_action_distribution - rl_module_action_distribution
-    # error = np.mean(np.sum(differance**2, axis=1))
-    error = np.mean(np.abs(differance))
-    print('RLModule action distribution:')
-    print(str(rl_module_action_distribution))
-    print('Onnx action distribution:')
-    print(str(onnxruntime_action_distribution))
-    print('Error RL Module vs ONNX: ' + str(error))
-    pass
+    output_names = _action_output_names(rl_module)
+    total_error = 0.0
+    for i, name in enumerate(output_names):
+        pt = pytorch_outputs[i].cpu().numpy()
+        ort = onnxruntime_outputs[i]
+        error = np.mean(np.abs(pt - ort))
+        total_error += error
+        print(f'[{name}] PyTorch: {pt[:2]}  ONNX: {ort[:2]}  error: {error:.6f}')
+    print(f'Mean error across all outputs: {total_error / len(output_names):.6f}')
 
 
-def rl_module_to_onnx(
-    rl_module: RLModule,
-    policy_name: str,
-    onnx_path: Path,
-):
+def rl_module_to_onnx(rl_module: RLModule, policy_name: str, onnx_path: Path):
     print('Export policy: ' + policy_name)
     batch_size = 32
     model_device = next(rl_module.parameters()).device
     rl_module.device = model_device
-    dummy_observation = torch.Tensor(rl_module.observation_space.sample()).to(model_device)
 
-    dummy_batch_observation = dummy_observation.repeat(batch_size, 1)
-    dummy_batch_state = torch.zeros(1).float().to(model_device)
+    dummy_obs = (
+        torch.Tensor(rl_module.observation_space.sample())
+        .to(model_device)
+        .repeat(batch_size, 1)
+    )
 
-    onnxable_model = OnnxWrapper(rl_module)
+    output_names = _action_output_names(rl_module)
     onnx_file_path: Path = onnx_path / str(policy_name + '.onnx')
 
     torch.onnx.export(
-        onnxable_model,
-        args=(dummy_batch_observation, dummy_batch_state),
+        OnnxWrapper(rl_module),
+        args=(dummy_obs,),
         f=onnx_file_path,
         opset_version=17,
-        input_names=["obs", "state_ins"],
-        output_names=["output", "state_outs"],
+        input_names=['obs'],
+        output_names=output_names,
         dynamic_axes={
-            "obs": {0: "batch_size"},
-            "state_ins": {0: "batch_size"},  # variable length axes
-            "output": {0: "batch_size"},
-            "state_outs": {0: "batch_size"},
+            'obs': {0: 'batch_size'},
+            **{name: {0: 'batch_size'} for name in output_names},
         },
         dynamo=False,
     )
 
     print('Exported ONNX: ' + str(onnx_file_path))
-
-    verify_onnx_export(
-        onnx_file_path=onnx_file_path,
-        rl_module = rl_module,
-    )
-
+    verify_onnx_export(onnx_file_path=onnx_file_path, rl_module=rl_module)
     print()
 
 
@@ -139,40 +116,35 @@ def export_rl_module_to_onnx(
     )
     register_environments()
     algorithm_configuration = get_checkpoint_algorithm_configuration(best_checkpoints_path)
-    algorithm_configuration.learners(
-        num_learners=0,
-        num_gpus_per_learner=0,
-    )
+    algorithm_configuration.learners(num_learners=0, num_gpus_per_learner=0)
     algorithm_configuration.env_runners(
         num_env_runners=0,
         num_envs_per_env_runner=1,
         num_cpus_per_env_runner=1,
         num_gpus_per_env_runner=0,
     )
-    algorithm_configuration.evaluation(
-        evaluation_num_env_runners=0,
-    )
+    algorithm_configuration.evaluation(evaluation_num_env_runners=0)
+
     algorithm: Algorithm = algorithm_configuration.build()
     algorithm.restore(str(best_checkpoints_path))
-    local_path = reinforcement_learning_path.relative_to(experimentation_configuration.reinforcement_learning_storage_path)
+
+    local_path = reinforcement_learning_path.relative_to(
+        experimentation_configuration.reinforcement_learning_storage_path
+    )
     onnx_path = experimentation_configuration.onnx_path / local_path
     os.makedirs(onnx_path, exist_ok=True)
 
-
     module = algorithm.env_runner.module
     if issubclass(type(module), MultiRLModule):
-        multi_rl_module: MultiRLModule = module
-        for policy_name in multi_rl_module.keys():
-            rl_module: RLModule = multi_rl_module[policy_name]
+        for policy_name in module.keys():
             rl_module_to_onnx(
-                rl_module=rl_module,
+                rl_module=module[policy_name],
                 policy_name=policy_name,
                 onnx_path=onnx_path,
             )
     else:
-        rl_module: RLModule = module
         rl_module_to_onnx(
-            rl_module=rl_module,
+            rl_module=module,
             policy_name=DEFAULT_MODULE_ID,
             onnx_path=onnx_path,
         )
@@ -180,18 +152,8 @@ def export_rl_module_to_onnx(
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Generate episode human_rendering from policy.')
-
-    parser.add_argument(
-        '--experimentation_configuration_file',
-        type=str,
-        help="The path of the experimentation configuration file (e.g., './configurations/experimentation/cartpole.py')"
-    )
-
-    parser.add_argument(
-        '--reinforcement_learning_path',
-        type=str,
-        help="The path of repository with the reinforcement learning checkpoint (e.g., './experiments/cartpole/reinforcement_learning/base')"
-    )
+    parser.add_argument('--experimentation_configuration_file', type=str)
+    parser.add_argument('--reinforcement_learning_path', type=str)
 
     arguments = parser.parse_args()
     experimentation_configuration = get_configuration_class(arguments.experimentation_configuration_file)
@@ -200,7 +162,4 @@ if __name__ == '__main__':
     if not reinforcement_learning_path.is_absolute():
         reinforcement_learning_path = Path.cwd() / reinforcement_learning_path
 
-    export_rl_module_to_onnx(
-        experimentation_configuration,
-        reinforcement_learning_path,
-    )
+    export_rl_module_to_onnx(experimentation_configuration, reinforcement_learning_path)

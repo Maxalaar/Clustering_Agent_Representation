@@ -44,6 +44,7 @@ simple_1v1.reinforcement_learning_configuration.training_name = 'base'
 simple_1v1.reinforcement_learning_configuration.disable_environment_checking = True
 simple_1v1.reinforcement_learning_configuration.flatten_observations = True
 simple_1v1.reinforcement_learning_configuration.compress_observations = False
+simple_1v1.reinforcement_learning_configuration.normalize_actions = True
 
 simple_1v1.reinforcement_learning_configuration.number_learners = 1
 simple_1v1.reinforcement_learning_configuration.number_gpus_per_learner = 1
@@ -85,3 +86,4 @@ simple_1v1.display_episodes_configuration.checkpoint_score_order = 'max'
 simple_1v1.display_episodes_configuration.environment_configuration = {
     'game_mode_range': game_mode_range,
 }
+simple_1v1.display_episodes_configuration.log_actions = True
