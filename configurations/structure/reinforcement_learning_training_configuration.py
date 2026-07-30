@@ -103,6 +103,9 @@ class ReinforcementLearningConfiguration:
         # Stopping Criterion
         self.stopping_criterion: Optional[dict] = None
 
+        # Initialization from previous checkpoint (transfer learning)
+        self.initialization_checkpoint_path: Optional[Path] = None
+
         # Checkpoint Configuration
         self.number_checkpoint_to_keep: Optional[int] = 10
         self.checkpoint_score_attribute: Optional[str] = 'evaluation/env_runners/episode_return_mean'

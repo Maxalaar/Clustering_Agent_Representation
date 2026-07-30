@@ -40,6 +40,61 @@ Or install packages:
 python ./python_environment/install.py
 ```
 
+# Ray RLlib Optimizer-Restore Patch (required for resuming training)
+
+Resuming a PPO training run from a checkpoint (`continue_reinforcement_learning_training.py`) can crash with:
+```
+ValueError: beta1 as a Tensor is not supported for capturable=False and foreach=True
+```
+This is a Ray RLlib bug: restoring a checkpointed optimizer's state turns Adam's scalar
+hyperparameters (`betas`, `lr`, `eps`) into 0-dim tensors instead of plain Python floats,
+which recent torch versions reject on GPU. This has nothing to do with our own code or
+configuration — it's a bug inside Ray itself.
+
+**Install the fix (once per conda environment / once per machine):**
+```bash
+cat > "$(python -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')/sitecustomize.py" << 'EOF'
+import sys
+
+_PROJECT_ROOT = '/media/SSD_1To/Programing_Projects/Python/Clustering_Agent_Latent_Space'
+
+if _PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, _PROJECT_ROOT)
+
+try:
+    from rllib_repertory.patch_torch_learner_optimizer_state_restore import install as _install_rllib_optimizer_restore_patch
+    _install_rllib_optimizer_restore_patch()
+except Exception as _rllib_optimizer_restore_patch_error:
+    sys.stderr.write(
+        f'[sitecustomize] Could not install RLlib optimizer-restore patch: {_rllib_optimizer_restore_patch_error!r}\n'
+    )
+EOF
+```
+(Adjust `_PROJECT_ROOT` inside the heredoc first if the project lives at a different path
+on that machine.)
+
+**How it works, in short:** Python automatically runs a file called `sitecustomize.py` — if
+present — every time it starts, in every script, including every Ray worker process. The
+snippet above installs one at the root of this conda environment's `site-packages`, which
+loads the actual fix from
+[rllib_repertory/patch_torch_learner_optimizer_state_restore.py](rllib_repertory/patch_torch_learner_optimizer_state_restore.py).
+That file does *not* edit Ray's installed code — it registers an import hook that waits for
+Ray's `torch_learner` module to load, then patches the one faulty method in memory, in every
+process. Because the fix lives outside the `ray` package, `pip install --upgrade ray` never
+touches or removes it.
+
+**What this means for updates:**
+- You can run `pip install --upgrade ray` (or update torch) inside this same conda
+  environment as often as you want — the patch keeps applying itself automatically.
+- If you ever recreate the conda environment from scratch, or set this project up on a
+  new machine, you need to re-run the command above once in that new environment (it's not
+  part of the project's own files, it lives in the conda environment).
+- If a future Ray release renames or removes the `TorchLearner` class or its
+  `_set_optimizer_state` method (an internal, undocumented API), the patch would silently
+  stop applying — resuming training would either work fine (if Ray fixed the bug itself) or
+  the original crash could come back. If the crash reappears after a Ray upgrade, this is the
+  first place to check.
+
 # Set Weights and Biases API Key
 ```bash
 mkdir -p ./secrets && echo 'your_wandb_api_key' > ./secrets/wandb_api_key.txt

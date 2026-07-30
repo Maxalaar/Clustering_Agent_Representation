@@ -13,6 +13,7 @@ from ray.rllib.connectors.env_to_module import FlattenObservations
 from ray.rllib.utils.from_config import NotProvided
 from ray.rllib.algorithms import AlgorithmConfig, Algorithm
 from ray.rllib.core.rl_module.rl_module import RLModuleSpec
+from ray.rllib.core.rl_module.multi_rl_module import MultiRLModuleSpec
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
 from environments.register_environments import register_environments
@@ -23,7 +24,6 @@ from utilities.save.get_configuration_class import get_configuration_class
 
 def reinforcement_learning_training(
         experimentation_configuration: ExperimentationConfiguration,
-        reinforcement_learning_path: Path = None,
 ):
     ray.init(
         local_mode=experimentation_configuration.ray_local_mode,
@@ -31,22 +31,6 @@ def reinforcement_learning_training(
     )
     register_environments()
     reinforcement_learning_configuration = experimentation_configuration.reinforcement_learning_configuration
-
-    if reinforcement_learning_path is not None:
-        tuner_save_path = os.path.join(str(reinforcement_learning_path), 'tuner.pkl')
-        if os.path.exists(tuner_save_path):
-            tuner = tune.Tuner.restore(
-                os.path.dirname(tuner_save_path),
-                trainable=reinforcement_learning_configuration.algorithm_name,
-                resume_unfinished=True,
-                resume_errored=True,
-                restart_errored=True,
-            )
-
-            tuner.fit()
-            return
-        else:
-            raise FileNotFoundError(f"Tuner checkpoint not found at: {tuner_save_path}. Make sure training was run at least once or the path is correct.")
 
     algorithm: Algorithm
     algorithm_configuration: AlgorithmConfig
@@ -77,12 +61,34 @@ def reinforcement_learning_training(
     )
 
     # Reinforcement Learning Module
+    policy_spec_kwargs = {}
     if reinforcement_learning_configuration.architecture is not None:
+        policy_spec_kwargs['module_class'] = reinforcement_learning_configuration.architecture
+
+    if reinforcement_learning_configuration.initialization_checkpoint_path is not None:
+        rl_module_path = Path(reinforcement_learning_configuration.initialization_checkpoint_path) / 'learner_group' / 'learner' / 'rl_module'
+        if reinforcement_learning_configuration.is_multi_agents and reinforcement_learning_configuration.policies:
+            # Multi-agent: chaque politique charge ses poids depuis son sous-dossier
+            per_policy_specs = {}
+            for policy_name in reinforcement_learning_configuration.policies:
+                policy_checkpoint_path = rl_module_path / policy_name
+                per_policy_specs[policy_name] = RLModuleSpec(
+                    **policy_spec_kwargs,
+                    load_state_path=str(policy_checkpoint_path) if policy_checkpoint_path.exists() else None,
+                )
+            algorithm_configuration.rl_module(
+                rl_module_spec=MultiRLModuleSpec(rl_module_specs=per_policy_specs),
+            )
+        else:
+            # Single-agent: charge directement depuis rl_module
+            algorithm_configuration.rl_module(
+                rl_module_spec=RLModuleSpec(**policy_spec_kwargs, load_state_path=str(rl_module_path)),
+            )
+    elif policy_spec_kwargs:
         algorithm_configuration.rl_module(
-            rl_module_spec=RLModuleSpec(
-                module_class=reinforcement_learning_configuration.architecture,
-            ),
+            rl_module_spec=RLModuleSpec(**policy_spec_kwargs),
         )
+
     if reinforcement_learning_configuration.architecture_configuration is not None:
         algorithm_configuration.rl_module(
             model_config=reinforcement_learning_configuration.architecture_configuration,
@@ -229,20 +235,8 @@ if __name__ == '__main__':
         type=str,
         help="The path of the experimentation configuration file (e.g., './configurations/experimentation/cartpole.py')"
     )
-    parser.add_argument(
-        '--reinforcement_learning_path',
-        type=str,
-        help="Optional argument that allows resuming reinforcement learning training (e.g., './experiments/cartpole/reinforcement_learning/base/version_0/"
-    )
 
     arguments = parser.parse_args()
     configuration_class = get_configuration_class(arguments.experimentation_configuration_file)
 
-    if arguments.reinforcement_learning_path is not None:
-        reinforcement_learning_path = Path(arguments.reinforcement_learning_path)
-        if not reinforcement_learning_path.is_absolute():
-            reinforcement_learning_path = Path.cwd() / reinforcement_learning_path
-    else:
-        reinforcement_learning_path = None
-
-    reinforcement_learning_training(configuration_class, reinforcement_learning_path)
+    reinforcement_learning_training(configuration_class)
