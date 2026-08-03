@@ -2,7 +2,6 @@ import argparse
 import os
 from pathlib import Path
 
-import ray
 from ray import air, tune
 from ray.air.integrations.wandb import WandbLoggerCallback
 from ray.rllib.algorithms.dreamerv3 import DreamerV3, DreamerV3Config
@@ -18,6 +17,7 @@ from ray.rllib.core.rl_module.multi_rl_module import MultiRLModuleSpec
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
 from environments.register_environments import register_environments
 from utilities.check_wandb_api_key_file import check_wandb_api_key_file
+from utilities.initialize_ray import initialize_ray
 from utilities.save.get_reinforcement_learning_version_number import get_reinforcement_learning_version_number
 from utilities.save.get_configuration_class import get_configuration_class
 
@@ -25,10 +25,7 @@ from utilities.save.get_configuration_class import get_configuration_class
 def reinforcement_learning_training(
         experimentation_configuration: ExperimentationConfiguration,
 ):
-    ray.init(
-        local_mode=experimentation_configuration.ray_local_mode,
-        _temp_dir=experimentation_configuration.ray_temporary_directory,
-    )
+    initialize_ray(experimentation_configuration)
     register_environments()
     reinforcement_learning_configuration = experimentation_configuration.reinforcement_learning_configuration
 

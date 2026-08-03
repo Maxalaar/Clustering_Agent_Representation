@@ -6,18 +6,15 @@ from ray import tune
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
 from environments.register_environments import register_environments
+from utilities.initialize_ray import initialize_ray
 from utilities.save.get_configuration_class import get_configuration_class
-import ray
 
 
 def continue_reinforcement_learning_training(
         experimentation_configuration: ExperimentationConfiguration,
         reinforcement_learning_path: Path,
 ):
-    ray.init(
-        local_mode=experimentation_configuration.ray_local_mode,
-        _temp_dir=experimentation_configuration.ray_temporary_directory,
-    )
+    initialize_ray(experimentation_configuration)
     register_environments()
     reinforcement_learning_configuration = experimentation_configuration.reinforcement_learning_configuration
 

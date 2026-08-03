@@ -2,7 +2,6 @@ import argparse
 from pathlib import Path
 import warnings
 
-import ray
 from ray.rllib.algorithms import Algorithm, AlgorithmConfig
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
@@ -10,16 +9,14 @@ from environments.register_environments import register_environments
 from rllib_repertory.find_best_checkpoint_path import find_best_reinforcement_learning_checkpoint_path
 from rllib_repertory.get_checkpoint_algorithm_configuration import get_checkpoint_algorithm_configuration
 from rllib_repertory.register_video_environment_creator import register_video_environment_creator
+from utilities.initialize_ray import initialize_ray
 from utilities.save.get_configuration_class import get_configuration_class
 from utilities.save.get_reinforcement_learning_name import get_reinforcement_learning_name
 
 
 def video_episode_generation(experimentation_configuration: ExperimentationConfiguration, reinforcement_learning_path: Path):
     warnings.filterwarnings("ignore", category=DeprecationWarning)
-    ray.init(
-        local_mode=experimentation_configuration.ray_local_mode,
-        _temp_dir=experimentation_configuration.ray_temporary_directory,
-    )
+    initialize_ray(experimentation_configuration)
     register_environments()
 
     best_checkpoints_path: Path = find_best_reinforcement_learning_checkpoint_path(experimentation_configuration, reinforcement_learning_path)

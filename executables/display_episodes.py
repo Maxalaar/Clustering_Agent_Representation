@@ -11,6 +11,7 @@ from environments.register_environments import register_environments
 from rllib_repertory.find_best_checkpoint_path import find_best_reinforcement_learning_checkpoint_path
 from rllib_repertory.get_checkpoint_algorithm_configuration import get_checkpoint_algorithm_configuration
 from rllib_repertory.register_human_rendering_environment_creator import register_human_rendering_environment_creator
+from utilities.initialize_ray import initialize_ray
 from utilities.save.get_configuration_class import get_configuration_class
 from utilities.neural_network.neural_network_visualizer_callbacks import create_neural_network_visualizer_callback
 from rllib_repertory.connectors.log_observations import LogObservations
@@ -27,9 +28,9 @@ def display_episodes_with_human_rendering(
 
     display_episodes_configuration = experimentation_configuration.display_episodes_configuration
 
-    ray.init(
+    initialize_ray(
+        experimentation_configuration,
         local_mode=display_episodes_configuration.force_ray_local_mode or experimentation_configuration.ray_local_mode,
-        _temp_dir=experimentation_configuration.ray_temporary_directory,
     )
 
     if display_episodes_configuration.working_directory is not None:

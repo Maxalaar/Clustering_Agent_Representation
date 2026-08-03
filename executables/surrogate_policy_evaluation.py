@@ -3,7 +3,6 @@ from pathlib import Path
 from typing import List
 
 import numpy as np
-import ray
 from ray.rllib.core.rl_module import RLModuleSpec
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
@@ -11,6 +10,7 @@ from environments.register_environments import register_environments
 from rllib_repertory.architectures.lightning import Lightning
 from rllib_repertory.find_best_checkpoint_path import find_best_reinforcement_learning_checkpoint_path
 from rllib_repertory.get_checkpoint_algorithm_configuration import get_checkpoint_algorithm_configuration
+from utilities.initialize_ray import initialize_ray
 from utilities.save.get_configuration_class import get_configuration_class
 from utilities.process_surrogate_policy_checkpoint_paths import process_surrogate_policy_checkpoint_paths
 from utilities.save.save_dictionary import save_dictionary
@@ -21,10 +21,7 @@ def evaluation_surrogate_policy(
         reinforcement_learning_path: Path,
         surrogate_policy_directory: Path,
 ):
-    ray.init(
-        local_mode=experimentation_configuration.ray_local_mode,
-        _temp_dir=experimentation_configuration.ray_temporary_directory,
-    )
+    initialize_ray(experimentation_configuration)
     register_environments()
 
     surrogate_policy_checkpoint_paths: List[Path] = process_surrogate_policy_checkpoint_paths(surrogate_policy_directory)

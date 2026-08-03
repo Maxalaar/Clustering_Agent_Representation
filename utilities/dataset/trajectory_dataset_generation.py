@@ -1,4 +1,3 @@
-import ray
 import warnings
 from pathlib import Path
 
@@ -11,14 +10,12 @@ from rllib_repertory.get_checkpoint_algorithm_configuration import get_checkpoin
 from rllib_repertory.save_trajectory_callback import SaveTrajectoryCallback
 from utilities.dataset.delete_invalid_parquet import delete_invalid_parquet
 from utilities.dataset.summarize_parquet_directory import summarize_parquet_directory
+from utilities.initialize_ray import initialize_ray
 
 
 def trajectory_dataset_generation(experimentation_configuration: ExperimentationConfiguration, reinforcement_learning_path: Path, save_rendering: bool = False):
     warnings.filterwarnings('ignore', category=DeprecationWarning)
-    ray.init(
-        local_mode=experimentation_configuration.ray_local_mode,
-        _temp_dir=experimentation_configuration.ray_temporary_directory,
-    )
+    initialize_ray(experimentation_configuration)
 
     register_environments()
 
