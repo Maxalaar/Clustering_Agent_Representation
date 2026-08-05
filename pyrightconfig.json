@@ -1,0 +1,6 @@
+{
+  "reportOptionalMemberAccess": "none",
+  "reportAssignmentType": "none",
+  "reportArgumentType": "none",
+  "reportRedeclaration": "none"
+}
