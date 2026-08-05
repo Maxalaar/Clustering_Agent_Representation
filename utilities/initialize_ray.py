@@ -1,3 +1,4 @@
+import os
 from typing import Optional
 
 import ray
@@ -6,6 +7,8 @@ from configurations.structure.experimentation_configuration import Experimentati
 
 
 def initialize_ray(experimentation_configuration: ExperimentationConfiguration, local_mode: Optional[bool] = None):
+    os.environ.update(experimentation_configuration.ray_environment_variables)
+
     system_config = None
     if experimentation_configuration.ray_bind_to_localhost:
         system_config = {
@@ -18,4 +21,5 @@ def initialize_ray(experimentation_configuration: ExperimentationConfiguration, 
         _temp_dir=experimentation_configuration.ray_temporary_directory,
         _node_ip_address='127.0.0.1' if experimentation_configuration.ray_bind_to_localhost else None,
         _system_config=system_config,
+        runtime_env={'env_vars': experimentation_configuration.ray_environment_variables},
     )

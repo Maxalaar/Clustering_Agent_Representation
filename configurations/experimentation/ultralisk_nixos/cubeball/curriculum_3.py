@@ -50,9 +50,9 @@ curriculum_3.reinforcement_learning_configuration.normalize_actions = True
 curriculum_3.reinforcement_learning_configuration.number_learners = 1
 curriculum_3.reinforcement_learning_configuration.number_gpus_per_learner = 1
 curriculum_3.reinforcement_learning_configuration.number_cpus_per_learner = 1
-curriculum_3.reinforcement_learning_configuration.number_environment_runners = 8
+curriculum_3.reinforcement_learning_configuration.number_environment_runners = 12
 curriculum_3.reinforcement_learning_configuration.number_gpus_per_environment_runners = 0
-curriculum_3.reinforcement_learning_configuration.number_cpus_per_environment_runners = 2
+curriculum_3.reinforcement_learning_configuration.number_cpus_per_environment_runners = 1
 curriculum_3.reinforcement_learning_configuration.evaluation_num_environment_runners = 0
 
 curriculum_3.reinforcement_learning_configuration.batch_mode = 'complete_episodes'
@@ -81,7 +81,8 @@ curriculum_3.reinforcement_learning_configuration.checkpoint_frequency = 50
 curriculum_3.reinforcement_learning_configuration.evaluation_duration = 10
 curriculum_3.reinforcement_learning_configuration.checkpoint_score_attribute = 'env_runners/num_episodes_lifetime'
 
-curriculum_3.reinforcement_learning_configuration.initialization_checkpoint_path = Path("/media/SSD_1To/Programing_Projects/Python/Clustering_Agent_Latent_Space/experiments/cubeball/curriculum_2/reinforcement_learning/base/version_0/PPO_Cubeball_c9764_00000_0_2026-07-29_02-38-15/checkpoint_000015")
+# curriculum_3.reinforcement_learning_configuration.initialization_checkpoint_path = Path("/media/SSD_1To/Programing_Projects/Python/Clustering_Agent_Latent_Space/experiments/cubeball/curriculum_2/reinforcement_learning/base/version_0/PPO_Cubeball_c9764_00000_0_2026-07-29_02-38-15/checkpoint_000015")
+curriculum_3.reinforcement_learning_configuration.initialization_checkpoint_path = Path("/media/SSD_1To/Programing_Projects/Python/Clustering_Agent_Latent_Space/experiments/cubeball/curriculum_3/reinforcement_learning/base/version_0/PPO_Cubeball_6c8d0_00000_0_2026-07-31_10-11-25/checkpoint_000015")
 
 # Display Episodes
 curriculum_3.display_episodes_configuration.checkpoint_score_attribute = 'env_runners/num_episodes_lifetime'
