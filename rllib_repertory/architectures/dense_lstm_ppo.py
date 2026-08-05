@@ -228,31 +228,30 @@ class DenseLstmPPO(TorchRLModule, ValueFunctionAPI):
         return output
 
     def forward_onnx(self, obs_dict: dict) -> dict:
-        # Stateless single-step export: each call starts from a zero LSTM state,
-        # since the export pipeline (executables/export_rl_module_to_onnx.py) only
-        # wires a plain `obs` tensor in/out, with no hidden-state input/output.
-        # Exported inference therefore has no memory across calls. Only the actor
-        # path is needed here (ONNX export is for action inference, not values).
+        # Stateful single-step export: the caller (executables/export_rl_module_to_onnx.py)
+        # wires the actor LSTM's hidden state in (state_in_h/state_in_c) and out
+        # (state_out_h/state_out_c), so the exported graph carries real memory
+        # across calls -- the caller is responsible for feeding back state_out as
+        # the next call's state_in, and for resetting it to zero on episode
+        # boundaries. Only the actor path is needed here (ONNX export is for
+        # action inference, not values).
         obs = obs_dict['obs']
-        batch_size = obs.shape[0]
 
         pre_lstm_dense = self.pre_lstm_dense if self.use_same_encoder_actor_critic else self.actor_pre_lstm_dense
         lstm = self.lstm if self.use_same_encoder_actor_critic else self.actor_lstm
 
         pre_lstm_embedding = pre_lstm_dense(obs).unsqueeze(1)
 
-        initial_state = self.get_initial_state()
-        actor_initial_state = initial_state if self.use_same_encoder_actor_critic else initial_state['actor']
-        h = torch.as_tensor(actor_initial_state['h'], device=obs.device).float()
-        c = torch.as_tensor(actor_initial_state['c'], device=obs.device).float()
-        h = h.unsqueeze(0).unsqueeze(0).expand(-1, batch_size, -1).contiguous()
-        c = c.unsqueeze(0).unsqueeze(0).expand(-1, batch_size, -1).contiguous()
+        h = obs_dict['state_in_h'].unsqueeze(0)
+        c = obs_dict['state_in_c'].unsqueeze(0)
 
-        post_lstm_embedding, _ = lstm(pre_lstm_embedding, (h, c))
+        post_lstm_embedding, (h_out, c_out) = lstm(pre_lstm_embedding, (h, c))
         logits = self.actor_layers(post_lstm_embedding.squeeze(1))
 
+        state_out = {'state_out_h': h_out.squeeze(0), 'state_out_c': c_out.squeeze(0)}
+
         if not isinstance(self.action_space, gym.spaces.Dict):
-            return {'output': logits}
+            return {'output': logits, **state_out}
 
         action = (
             self.get_inference_action_dist_cls()
@@ -261,7 +260,7 @@ class DenseLstmPPO(TorchRLModule, ValueFunctionAPI):
             .sample()
         )
 
-        return action
+        return {**dict(action), **state_out}
 
     @override(ValueFunctionAPI)
     def compute_values(

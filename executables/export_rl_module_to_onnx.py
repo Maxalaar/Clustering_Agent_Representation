@@ -1,5 +1,6 @@
 import argparse
 import os
+from typing import Dict, Optional
 
 import gymnasium as gym
 import numpy as np
@@ -20,18 +21,34 @@ from utilities.save.get_configuration_class import get_configuration_class
 
 
 class OnnxWrapper(torch.nn.Module):
-    def __init__(self, model):
+    def __init__(self, model, is_stateful: bool):
         super().__init__()
         self.model = model
+        self.is_stateful = is_stateful
 
-    def forward(self, obs):
-        return self.model.forward_onnx({'obs': obs})
+    def forward(self, obs, state_in_h=None, state_in_c=None):
+        obs_dict = {'obs': obs}
+        if self.is_stateful:
+            obs_dict['state_in_h'] = state_in_h
+            obs_dict['state_in_c'] = state_in_c
+        return self.model.forward_onnx(obs_dict)
 
 
-def _action_output_names(rl_module: RLModule) -> list[str]:
+def _actor_initial_state(rl_module: RLModule) -> Optional[Dict[str, np.ndarray]]:
+    initial_state = rl_module.get_initial_state()
+    if not initial_state:
+        return None
+    return initial_state.get('actor', initial_state)
+
+
+def _action_output_names(rl_module: RLModule, is_stateful: bool) -> list[str]:
     if isinstance(rl_module.action_space, gym.spaces.Dict):
-        return sorted(rl_module.action_space.spaces.keys())
-    return ['output']
+        names = sorted(rl_module.action_space.spaces.keys())
+    else:
+        names = ['output']
+    if is_stateful:
+        names += ['state_out_h', 'state_out_c']
+    return names
 
 
 def verify_onnx_export(onnx_file_path: Path, rl_module: RLModule, batch_size: int = 1024):
@@ -42,13 +59,26 @@ def verify_onnx_export(onnx_file_path: Path, rl_module: RLModule, batch_size: in
         for _ in range(batch_size)
     ], dim=0).to(model_device)
 
+    actor_initial_state = _actor_initial_state(rl_module)
+    is_stateful = actor_initial_state is not None
+
+    onnx_inputs = {'obs': dummy_obs.cpu().numpy()}
+    forward_kwargs = {}
+    if is_stateful:
+        cell_size = actor_initial_state['h'].shape[0]
+        dummy_h = torch.zeros(batch_size, cell_size, device=model_device)
+        dummy_c = torch.zeros(batch_size, cell_size, device=model_device)
+        onnx_inputs['state_in_h'] = dummy_h.cpu().numpy()
+        onnx_inputs['state_in_c'] = dummy_c.cpu().numpy()
+        forward_kwargs = {'state_in_h': dummy_h, 'state_in_c': dummy_c}
+
     onnxruntime_session = onnxruntime.InferenceSession(str(onnx_file_path))
-    onnxruntime_outputs = onnxruntime_session.run(None, {'obs': dummy_obs.cpu().numpy()})
+    onnxruntime_outputs = onnxruntime_session.run(None, onnx_inputs)
 
     with torch.no_grad():
-        pytorch_outputs = rl_module.forward_onnx({'obs': dummy_obs})
+        pytorch_outputs = rl_module.forward_onnx({'obs': dummy_obs, **forward_kwargs})
 
-    output_names = _action_output_names(rl_module)
+    output_names = _action_output_names(rl_module, is_stateful)
     total_error = 0.0
     for i, name in enumerate(output_names):
         pt = pytorch_outputs[name].cpu().numpy()
@@ -71,20 +101,37 @@ def rl_module_to_onnx(rl_module: RLModule, policy_name: str, onnx_path: Path):
         .repeat(batch_size, 1)
     )
 
-    output_names = _action_output_names(rl_module)
+    actor_initial_state = _actor_initial_state(rl_module)
+    is_stateful = actor_initial_state is not None
+
+    input_names = ['obs']
+    args = (dummy_obs,)
+    dynamic_axes = {'obs': {0: 'batch_size'}}
+
+    if is_stateful:
+        cell_size = actor_initial_state['h'].shape[0]
+        dummy_h = torch.zeros(batch_size, cell_size, device=model_device)
+        dummy_c = torch.zeros(batch_size, cell_size, device=model_device)
+        args = (dummy_obs, dummy_h, dummy_c)
+        input_names += ['state_in_h', 'state_in_c']
+        dynamic_axes.update({
+            'state_in_h': {0: 'batch_size'},
+            'state_in_c': {0: 'batch_size'},
+        })
+
+    output_names = _action_output_names(rl_module, is_stateful)
+    dynamic_axes.update({name: {0: 'batch_size'} for name in output_names})
+
     onnx_file_path: Path = onnx_path / str(policy_name + '.onnx')
 
     torch.onnx.export(
-        OnnxWrapper(rl_module),
-        args=(dummy_obs,),
+        OnnxWrapper(rl_module, is_stateful),
+        args=args,
         f=onnx_file_path,
         opset_version=17,
-        input_names=['obs'],
+        input_names=input_names,
         output_names=output_names,
-        dynamic_axes={
-            'obs': {0: 'batch_size'},
-            **{name: {0: 'batch_size'} for name in output_names},
-        },
+        dynamic_axes=dynamic_axes,
         dynamo=False,
     )
 
