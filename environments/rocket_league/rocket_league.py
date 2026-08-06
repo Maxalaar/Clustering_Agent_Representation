@@ -7,6 +7,24 @@ from gymnasium import Space
 import numpy as np
 from ray.rllib import MultiAgentEnv
 
+RLGym = None
+LookupTableAction = None
+RepeatAction = None
+GoalCondition = None
+NoTouchTimeoutCondition = None
+TimeoutCondition = None
+AnyCondition = None
+DefaultObs = None
+CombinedReward = None
+GoalReward = None
+TouchReward = None
+RocketSimEngine = None
+MutatorSequence = None
+FixedTeamSizeMutator = None
+KickoffMutator = None
+common_values = None
+RLViserRenderer = None
+rlviser = None
 try:
     from rlgym.api import RLGym
     from rlgym.rocket_league.action_parsers import LookupTableAction, RepeatAction

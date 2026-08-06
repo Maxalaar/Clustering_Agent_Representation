@@ -3,6 +3,10 @@ import gymnasium as gym
 
 from environments.apply_rgb_wrappers import apply_rgb_wrappers
 
+minigrid = None
+RGBImgPartialObsWrapper = None
+ImgObsWrapper = None
+RGBImgObsWrapper = None
 try:
     import minigrid
     from minigrid.wrappers import RGBImgPartialObsWrapper, ImgObsWrapper, RGBImgObsWrapper

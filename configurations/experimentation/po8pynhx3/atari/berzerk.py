@@ -28,8 +28,8 @@ berzerk.environment_configuration = {
 berzerk.ray_local_mode = False
 
 # https://github.com/ray-project/ray/blob/master/rllib/tuned_examples/ppo/atari_ppo.py
-from ray.rllib.algorithms.ppo.torch.ppo_torch_rl_module import (
-    PPOTorchRLModule
+from ray.rllib.algorithms.ppo.torch.default_ppo_torch_rl_module import (
+    DefaultPPOTorchRLModule as PPOTorchRLModule
 )
 
 # Reinforcement Learning

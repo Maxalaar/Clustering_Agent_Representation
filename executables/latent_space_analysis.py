@@ -53,8 +53,8 @@ def latent_space_analysis(
         device=device,
         shuffle=True,
     )
-    observations: np.array = observations.cpu().numpy()
-    actions: np.array = actions.cpu().numpy()
+    observations: np.ndarray = observations.cpu().numpy()
+    actions: np.ndarray = actions.cpu().numpy()
 
     observations_with_rending, renderings = get_data(
         dataset_directory=trajectory_with_rendering_directory,
@@ -63,8 +63,8 @@ def latent_space_analysis(
         device=device,
         shuffle=False,
     )
-    observations_with_rending: np.array = observations_with_rending.cpu().numpy()
-    renderings: np.array = renderings.cpu().numpy()
+    observations_with_rending: np.ndarray = observations_with_rending.cpu().numpy()
+    renderings: np.ndarray = renderings.cpu().numpy()
 
     for number_clusters in latent_space_analysis_configuration.numbers_clusters:
         print('clustering in observation space : ' + str(number_clusters) + ' clusters')
@@ -116,7 +116,7 @@ def latent_space_analysis(
                 batch_size=latent_space_analysis_configuration.batch_size_projection_clustering_space,
                 indexes_latent_space_to_clusterize=latent_space_analysis_configuration.indexes_latent_space_to_clusterize,
             )
-            embeddings: np.array = embeddings.detach().cpu().numpy()
+            embeddings: np.ndarray = embeddings.detach().cpu().numpy()
 
             embeddings_with_rending = surrogate_policy.projection_clustering_space(
                 observations=torch.Tensor(observations_with_rending),
@@ -125,7 +125,7 @@ def latent_space_analysis(
                 batch_size=latent_space_analysis_configuration.batch_size_projection_clustering_space,
                 indexes_latent_space_to_clusterize=latent_space_analysis_configuration.indexes_latent_space_to_clusterize,
             )
-            embeddings_with_rending: np.array = embeddings_with_rending.detach().cpu().numpy()
+            embeddings_with_rending: np.ndarray = embeddings_with_rending.detach().cpu().numpy()
 
         projection_2d_indices = torch.randperm(embeddings.shape[0])[:latent_space_analysis_configuration.number_data_projection_2d].cpu().numpy()
         embeddings_for_2d_projection = embeddings[projection_2d_indices]

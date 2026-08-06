@@ -2,6 +2,7 @@ from pathlib import Path
 from typing import Optional, Tuple
 
 import numpy as np
+KMeans = None
 try:
     from cuml import KMeans
 except Exception as e:

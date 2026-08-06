@@ -2,6 +2,8 @@ import torch
 import torch.nn as nn
 import warnings
 
+DBSCAN = None
+silhouette_score = None
 try:
     from cuml.cluster import DBSCAN
     from cuml.metrics.cluster import silhouette_score

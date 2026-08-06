@@ -7,8 +7,8 @@ from PIL import Image
 
 
 def representation_clusters(
-        embeddings: np.array,
-        renderings: np.array,
+        embeddings: np.ndarray,
+        renderings: np.ndarray,
         save_path: Path,
         clustering_model,
 ):

@@ -3,6 +3,8 @@ import warnings
 import torch
 import torch.nn as nn
 
+KMeans = None
+silhouette_score = None
 try:
     from cuml import KMeans
     from cuml.metrics.cluster import silhouette_score

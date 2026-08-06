@@ -8,7 +8,8 @@ from utilities.image_compression import image_compression
 class TrajectoryDatasetWithRenderingGenerationConfiguration(TrajectoryDatasetGenerationConfiguration):
     def __init__(self):
         super().__init__()
-        self.directory_name = 'trajectory_with_rendering'
+        self.directory_name: str = 'trajectory_with_rendering'
+        self.file_name: str = 'trajectory_dataset_with_rendering.h5'
 
         self.image_compression_function = image_compression
         self.image_compression_configuration = {

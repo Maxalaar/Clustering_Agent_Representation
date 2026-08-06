@@ -2,18 +2,16 @@ import sys
 import os
 
 # Try importing optional libraries safely
+ray = None
 try:
     import ray
-    ray_available = True
 except ImportError:
-    ray_available = False
     print("Ray is not installed. Ray-related information will be skipped.\n")
 
+torch = None
 try:
     import torch
-    torch_available = True
 except ImportError:
-    torch_available = False
     print("PyTorch is not installed. Torch-related information will be skipped.\n")
 
 
@@ -30,13 +28,13 @@ def environment_information():
     print('Python version:', sys.version)
 
     # Ray version
-    if ray_available:
+    if ray is not None:
         print('Ray version:', ray.__version__)
     else:
         print('Ray version: Not available (Ray not installed)')
 
     # PyTorch version
-    if torch_available:
+    if torch is not None:
         print('PyTorch version:', torch.__version__)
     else:
         print('PyTorch version: Not available (PyTorch not installed)')
@@ -44,7 +42,7 @@ def environment_information():
     print()
 
     # CUDA / Torch info
-    if torch_available:
+    if torch is not None:
         cuda_available = torch.cuda.is_available()
         print(f'Is CUDA available? {cuda_available}')
 
@@ -73,7 +71,7 @@ def environment_information():
     print()
 
     # Ray cluster info
-    if ray_available:
+    if ray is not None:
         ray_initialization = False
 
         try:

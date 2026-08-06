@@ -117,6 +117,7 @@ class AdvancedCNNSamy(TorchRLModule, ValueFunctionAPI):
         if self.channel_last:
             obs = obs.permute(0, 3, 1, 2)
 
+        x = obs
         for i in range(self.num_dims):
             x = self.downsample_layers[i](x)
             x = self.stages[i](x)
@@ -133,6 +134,7 @@ class AdvancedCNNSamy(TorchRLModule, ValueFunctionAPI):
         if self.channel_last:
             obs = obs.permute(0, 3, 1, 2)
 
+        x = obs
         for i in range(self.num_dims):
             x = self.downsample_layers[i](x)
             x = self.stages[i](x)
@@ -151,6 +153,7 @@ class AdvancedCNNSamy(TorchRLModule, ValueFunctionAPI):
             if self.channel_last:
                 obs = obs.permute(0, 3, 1, 2)
 
+            x = obs
             for i in range(self.num_dims):
                 x = self.downsample_layers[i](x)
                 x = self.stages[i](x)

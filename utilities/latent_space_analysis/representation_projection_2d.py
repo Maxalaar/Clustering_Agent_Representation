@@ -9,8 +9,8 @@ from bokeh.palettes import Viridis256
 import matplotlib.pyplot as plt
 
 def representation_projection_2d(
-    projection_2d: np.array,
-    cluster_labels: np.array,
+    projection_2d: np.ndarray,
+    cluster_labels: np.ndarray,
     save_path: Path,
     name: str = 'projection_2d',
 ):

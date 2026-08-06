@@ -5,6 +5,8 @@ import numpy as np
 from ray.rllib import MultiAgentEnv
 from gymnasium.spaces.utils import flatten_space
 
+GodotEnv = None
+RayVectorGodotEnv = None
 try:
     from godot_rl.core.godot_env import GodotEnv
     from godot_rl.wrappers.ray_wrapper import RayVectorGodotEnv

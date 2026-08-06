@@ -1,4 +1,4 @@
-from typing import Optional, List
+from typing import Optional, List, Type
 from transformers import Qwen3VLForConditionalGeneration, AutoModelForCausalLM
 
 from utilities.semantic_analysis.qwen3_vl_embedding import Qwen3VLEmbedder
@@ -12,7 +12,7 @@ class SemanticAnalysisConfiguration:
 
         # Trajectory Description
         self.number_sample_per_cluster_trajectory_description: int = 50
-        self.class_model_trajectory_description = Qwen3VLForConditionalGeneration
+        self.class_model_trajectory_description: Type = Qwen3VLForConditionalGeneration
         self.name_model_trajectory_description: str = 'Qwen/Qwen3-VL-2B-Instruct'
         self.use_thinking_trajectory_description: bool = False
         self.instruction_trajectory_description: str = (
@@ -35,7 +35,7 @@ class SemanticAnalysisConfiguration:
 
 
         # Summarize Description
-        self.class_model_summarize_description = Qwen3VLForConditionalGeneration    #AutoModelForCausalLM
+        self.class_model_summarize_description: Type = Qwen3VLForConditionalGeneration    #AutoModelForCausalLM
         self.name_model_summarize_description: str = 'Qwen/Qwen3-VL-2B-Instruct'    #'Qwen/Qwen3-4B-Instruct-2507'
         self.use_thinking_summarize_description: bool = False
         self.instruction_summarize_description: str = (
@@ -51,7 +51,7 @@ class SemanticAnalysisConfiguration:
 
         # Evaluate Description
         self.number_sample_evaluate_description: int = 50
-        self.class_model_evaluate_description = Qwen3VLForConditionalGeneration
+        self.class_model_evaluate_description: Type = Qwen3VLForConditionalGeneration
         self.name_model_evaluate_description: str = 'Qwen/Qwen3-VL-2B-Instruct'
         self.use_thinking_evaluate_description: bool = False
         self.instruction_evaluate_description: str = (

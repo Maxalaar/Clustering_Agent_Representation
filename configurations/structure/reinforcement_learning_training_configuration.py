@@ -1,12 +1,12 @@
 from copy import deepcopy
 from pathlib import Path
-from typing import Optional, List, Callable, Dict, Set
+from typing import Optional, List, Callable, Dict, Set, Type, Union
 import yaml
 
 from ray.rllib.algorithms.callbacks import DefaultCallbacks
 from ray.rllib.core.rl_module import RLModule
 from ray.rllib.core.rl_module.default_model_config import DefaultModelConfig
-from ray.rllib.utils.from_config import NotProvided
+from ray.rllib.utils.from_config import NotProvided, _NotProvided
 from ray.rllib.utils.typing import LearningRateOrSchedule
 from torch.optim import Optimizer
 
@@ -23,25 +23,25 @@ class ReinforcementLearningConfiguration:
         self.framework: str = 'torch'
 
         # Resources
-        self.number_gpu: int = NotProvided
+        self.number_gpu: int | _NotProvided = NotProvided
 
         # Environment
-        self.normalize_actions: bool = NotProvided
-        self.disable_environment_checking: bool = NotProvided
+        self.normalize_actions: bool | _NotProvided = NotProvided
+        self.disable_environment_checking: bool | _NotProvided = NotProvided
 
         # Training
-        self.gamma: float = NotProvided
+        self.gamma: float | _NotProvided = NotProvided
         self.flatten_observations: bool = False
-        self.architecture: Optional[RLModule] = None
-        self.architecture_configuration: Optional[DefaultModelConfig, Dict] = None
-        self.train_batch_size: int = NotProvided
-        self.learning_rate: float = NotProvided
-        self.exploration_configuration: dict = NotProvided
-        self.learner_connector: Callable = NotProvided
-        self.number_epochs: int = NotProvided
-        self.gradient_clip: float = NotProvided
-        self.gradient_clip_by: str = NotProvided
-        self.optimizer: Dict = NotProvided
+        self.architecture: Optional[Type[RLModule]] = None
+        self.architecture_configuration: Union[DefaultModelConfig, Dict, None] = None
+        self.train_batch_size: int | _NotProvided = NotProvided
+        self.learning_rate: float | _NotProvided = NotProvided
+        self.exploration_configuration: dict | _NotProvided = NotProvided
+        self.learner_connector: Callable | _NotProvided = NotProvided
+        self.number_epochs: int | _NotProvided = NotProvided
+        self.gradient_clip: float | _NotProvided = NotProvided
+        self.gradient_clip_by: str | _NotProvided = NotProvided
+        self.optimizer: Dict | _NotProvided = NotProvided
 
         # Multi Agent
         self.is_multi_agents: bool = False
@@ -49,55 +49,55 @@ class ReinforcementLearningConfiguration:
         self.policy_mapping_function: Optional[Callable] = None
 
         # DQN only
-        self.tau: float = NotProvided
-        self.target_network_update_frequency: int = NotProvided
-        self.training_intensity: int = NotProvided
-        self.replay_buffer_configuration: dict = NotProvided
-        self.epsilon: Optional[LearningRateOrSchedule] = NotProvided
-        self.number_steps_sampled_before_learning_starts: int = NotProvided
+        self.tau: float | _NotProvided = NotProvided
+        self.target_network_update_frequency: int | _NotProvided = NotProvided
+        self.training_intensity: int | _NotProvided = NotProvided
+        self.replay_buffer_configuration: dict | _NotProvided = NotProvided
+        self.epsilon: LearningRateOrSchedule | _NotProvided = NotProvided
+        self.number_steps_sampled_before_learning_starts: int | _NotProvided = NotProvided
 
-        self.number_step_return: int = NotProvided
-        self.use_noisy_exploration: bool = NotProvided
-        self.use_dueling_dqn: bool = NotProvided
-        self.use_double_q_function: bool = NotProvided
+        self.number_step_return: int | _NotProvided = NotProvided
+        self.use_noisy_exploration: bool | _NotProvided = NotProvided
+        self.use_dueling_dqn: bool | _NotProvided = NotProvided
+        self.use_double_q_function: bool | _NotProvided = NotProvided
 
         # PPO only
-        self.use_generalized_advantage_estimator: bool = NotProvided
-        self.minibatch_size: int = NotProvided
-        self.lambda_gae: float = NotProvided
-        self.clip_policy_parameter: float = NotProvided
-        self.clip_value_function_parameter: float = NotProvided
-        self.entropy_coefficient: float = NotProvided
-        self.use_kullback_leibler_loss: bool = NotProvided
-        self.kullback_leibler_coefficient: float = NotProvided
-        self.kullback_leibler_target: float = NotProvided
-        self.value_function_loss_coefficient: float = NotProvided
+        self.use_generalized_advantage_estimator: bool | _NotProvided = NotProvided
+        self.minibatch_size: int | _NotProvided = NotProvided
+        self.lambda_gae: float | _NotProvided = NotProvided
+        self.clip_policy_parameter: float | _NotProvided = NotProvided
+        self.clip_value_function_parameter: float | _NotProvided = NotProvided
+        self.entropy_coefficient: float | _NotProvided = NotProvided
+        self.use_kullback_leibler_loss: bool | _NotProvided = NotProvided
+        self.kullback_leibler_coefficient: float | _NotProvided = NotProvided
+        self.kullback_leibler_target: float | _NotProvided = NotProvided
+        self.value_function_loss_coefficient: float | _NotProvided = NotProvided
 
         # Environment runners
-        self.batch_mode: str = NotProvided  # 'complete_episodes' or 'truncate_episodes'
-        self.rollout_fragment_length: int = NotProvided
-        self.number_environment_runners: int = NotProvided
-        self.number_environment_per_environment_runners: int = NotProvided
-        self.number_cpus_per_environment_runners: int = NotProvided
-        self.number_gpus_per_environment_runners: float = NotProvided
-        self.compress_observations: bool = NotProvided
-        self.sample_timeout_s: int = NotProvided
+        self.batch_mode: str | _NotProvided = NotProvided  # 'complete_episodes' or 'truncate_episodes'
+        self.rollout_fragment_length: int | _NotProvided = NotProvided
+        self.number_environment_runners: int | _NotProvided = NotProvided
+        self.number_environment_per_environment_runners: int | _NotProvided = NotProvided
+        self.number_cpus_per_environment_runners: int | _NotProvided = NotProvided
+        self.number_gpus_per_environment_runners: float | _NotProvided = NotProvided
+        self.compress_observations: bool | _NotProvided = NotProvided
+        self.sample_timeout_s: int | _NotProvided = NotProvided
 
         # Learners
-        self.number_learners: int = NotProvided
-        self.number_cpus_per_learner: int = NotProvided
-        self.number_gpus_per_learner: int = NotProvided
+        self.number_learners: int | _NotProvided = NotProvided
+        self.number_cpus_per_learner: int | _NotProvided = NotProvided
+        self.number_gpus_per_learner: int | _NotProvided = NotProvided
 
         # Evaluation
         self.evaluation_interval: int = 50
-        self.evaluation_num_environment_runners: int = NotProvided
-        self.evaluation_duration_unit: str = NotProvided
+        self.evaluation_num_environment_runners: int | _NotProvided = NotProvided
+        self.evaluation_duration_unit: str | _NotProvided = NotProvided
         self.evaluation_duration: int = 100
-        self.evaluation_parallel_to_training: bool = NotProvided
-        self.evaluation_sample_timeout_s: int = NotProvided
+        self.evaluation_parallel_to_training: bool | _NotProvided = NotProvided
+        self.evaluation_sample_timeout_s: int | _NotProvided = NotProvided
 
         # Callbacks
-        self.callback: DefaultCallbacks = NotProvided
+        self.callback: DefaultCallbacks | _NotProvided = NotProvided
         self.use_wandb: bool = False
 
         # Stopping Criterion

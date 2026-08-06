@@ -7,6 +7,8 @@ from gymnasium import spaces
 from gymnasium.spaces import Box, Dict
 import numpy as np
 
+VizdoomEnv = None
+gymnasium_wrapper = None
 try:
     from vizdoom.gymnasium_wrapper.base_gymnasium_env import VizdoomEnv
     from vizdoom import gymnasium_wrapper

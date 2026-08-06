@@ -71,7 +71,7 @@ def video_clusters_generation(
                     batch_size=video_clusters_generation_configuration.batch_size_projection_clustering_space,
                     indexes_latent_space_to_clusterize=video_clusters_generation_configuration.indexes_latent_space_to_clusterize,
                 )
-                embeddings: np.array = embeddings.cpu().numpy()
+                embeddings: np.ndarray = embeddings.cpu().numpy()
 
                 cluster_labels = clustering_model.predict(embeddings)
 

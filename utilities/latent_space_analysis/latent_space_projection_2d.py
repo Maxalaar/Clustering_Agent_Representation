@@ -2,6 +2,10 @@ from typing import Optional
 
 import numpy as np
 
+TSNE = None
+UMAP = None
+PCA = None
+StandardScaler = None
 try:
     from cuml import TSNE, UMAP, PCA
     from cuml.preprocessing import StandardScaler
@@ -56,19 +60,25 @@ def latent_space_projection_2d(
 
     # Standardization
     if standardize:
+        assert StandardScaler is not None, "cuml is required for standardization"
         flattened_embeddings = StandardScaler().fit_transform(flattened_embeddings)
 
     # PCA dimensionality reduction
     if pca_components is not None:
+        assert PCA is not None, "cuml is required for PCA"
         n_pca = min(pca_components, flattened_embeddings.shape[1])
         pca = PCA(n_components=n_pca)
         flattened_embeddings = pca.fit_transform(flattened_embeddings)
 
     # 2D projection
     if method.lower() == "tsne":
+        assert TSNE is not None, "cuml is required for TSNE"
         projector = TSNE(n_components=2, **projection_2d_arguments)
     elif method.lower() == "umap":
+        assert UMAP is not None, "cuml is required for UMAP"
         projector = UMAP(n_components=2, **projection_2d_arguments)
+    else:
+        raise ValueError("method must be 'TSNE' or 'UMAP'")
 
     projection_2d = projector.fit_transform(flattened_embeddings)
     return projection_2d

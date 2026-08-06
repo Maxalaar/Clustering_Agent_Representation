@@ -13,6 +13,7 @@ from utilities.latent_space_analysis.representation_projection_2d import represe
 from utilities.save.create_directory import create_directory
 from utilities.semantic_analysis.qwen3_vl_embedding import Qwen3VLEmbedder
 
+silhouette_score = None
 try:
     from cuml.metrics.cluster import silhouette_score
 except Exception as e:

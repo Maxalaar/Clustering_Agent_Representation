@@ -15,8 +15,8 @@ new_tetris.environment_configuration = {
 
 new_tetris.ray_local_mode = False
 
-from ray.rllib.algorithms.ppo.torch.ppo_torch_rl_module import (
-    PPOTorchRLModule
+from ray.rllib.algorithms.ppo.torch.default_ppo_torch_rl_module import (
+    DefaultPPOTorchRLModule as PPOTorchRLModule
 )
 
 new_tetris.reinforcement_learning_configuration.training_name = 'new'

@@ -48,7 +48,7 @@ class TransformerPPO(TorchRLModule, ValueFunctionAPI):
                 input_dimension=2,
                 configuration_hidden_layers=action_token_projector_layer_shapes,
                 output_dimension=dimension_token,
-                activation_function=self.activation_function,
+                activation_function_class=self.activation_function,
                 ) for _ in range(number_value_observation)
             ])
             self.critic_token_projectors = nn.ModuleList([
@@ -56,7 +56,7 @@ class TransformerPPO(TorchRLModule, ValueFunctionAPI):
                     input_dimension=2,
                     configuration_hidden_layers=critic_token_projector_layer_shapes,
                     output_dimension=dimension_token,
-                    activation_function=self.activation_function,
+                    activation_function_class=self.activation_function,
                 ) for _ in range(number_value_observation)
             ])
         else:
@@ -64,13 +64,13 @@ class TransformerPPO(TorchRLModule, ValueFunctionAPI):
                 input_dimension=2,
                 configuration_hidden_layers=action_token_projector_layer_shapes,
                 output_dimension=dimension_token,
-                activation_function=self.activation_function,
+                activation_function_class=self.activation_function,
             )
             self.critic_token_projector = create_dense_architecture(
                 input_dimension=2,
                 configuration_hidden_layers=critic_token_projector_layer_shapes,
                 output_dimension=dimension_token,
-                activation_function=self.activation_function,
+                activation_function_class=self.activation_function,
             )
 
         # Transformers
@@ -90,13 +90,13 @@ class TransformerPPO(TorchRLModule, ValueFunctionAPI):
             input_dimension=dimension_token,
             configuration_hidden_layers=action_dense_layer_shapes,
             output_dimension=self.action_dist_cls.required_input_dim(space=self.action_space),
-            activation_function=self.activation_function,
+            activation_function_class=self.activation_function,
         )
         self.critic_dense_layers = create_dense_architecture(
             input_dimension=dimension_token,
             configuration_hidden_layers=critic_dense_layer_shapes,
             output_dimension=1,
-            activation_function=self.activation_function,
+            activation_function_class=self.activation_function,
         )
 
         self.to(self.device)

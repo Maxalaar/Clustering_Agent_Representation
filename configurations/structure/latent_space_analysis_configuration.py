@@ -17,6 +17,7 @@ class LatentSpaceAnalysisConfiguration:
         self.batch_size_projection_clustering_space: int = 1024
 
         self.numbers_clusters: List = [2, 3, 4, 5, 6]
+        self.no_clustering_loss_number_clusters: Optional[int] = None
         self.clustering_arguments: dict = {}
         self.projection_2d_arguments: dict = {}
         self.latent_space_clustering_function: Callable = k_means

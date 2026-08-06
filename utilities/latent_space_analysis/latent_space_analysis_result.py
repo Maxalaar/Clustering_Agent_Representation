@@ -1,6 +1,6 @@
 from pathlib import Path
 import pprint
-from typing import Dict, List
+from typing import Any, Dict, List
 from itertools import combinations
 import warnings
 import matplotlib.pyplot as plt
@@ -61,7 +61,7 @@ def generate_pdf_figures(metrics: dict, path: Path) -> None:
 class LatentSpaceAnalysisResult:
     def __init__(self):
         self.data: Dict[str, Dict[int, List]] = {}
-        self.information: Dict[int, Dict[str, ]] = {}
+        self.information: Dict[int, Dict[str, Any]] = {}
 
     def add(self, metric_name: str, number_clusters: int, value):
         if not metric_name in self.data:
