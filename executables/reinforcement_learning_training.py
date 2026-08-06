@@ -111,8 +111,7 @@ def reinforcement_learning_training(
     if reinforcement_learning_configuration.exploration_configuration is not NotProvided:
         algorithm_configuration.exploration_config = reinforcement_learning_configuration.exploration_configuration
 
-    if type(algorithm_configuration) is PPOConfig:
-        algorithm_configuration: PPOConfig
+    if isinstance(algorithm_configuration, PPOConfig):
         algorithm_configuration.training(
             use_gae=reinforcement_learning_configuration.use_generalized_advantage_estimator,
             minibatch_size=reinforcement_learning_configuration.minibatch_size,
@@ -128,8 +127,7 @@ def reinforcement_learning_training(
             vf_loss_coeff=reinforcement_learning_configuration.value_function_loss_coefficient,
         )
 
-    if type(algorithm_configuration) is DQNConfig:
-        algorithm_configuration: DQNConfig
+    if isinstance(algorithm_configuration, DQNConfig):
         algorithm_configuration.training(
             replay_buffer_config=reinforcement_learning_configuration.replay_buffer_configuration,
             epsilon=reinforcement_learning_configuration.epsilon,
