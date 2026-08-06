@@ -64,31 +64,30 @@ def reinforcement_learning_training(
 
     if reinforcement_learning_configuration.initialization_checkpoint_path is not None:
         rl_module_path = Path(reinforcement_learning_configuration.initialization_checkpoint_path) / 'learner_group' / 'learner' / 'rl_module'
+        if not rl_module_path.exists():
+            raise FileNotFoundError(f"Checkpoint not found: {rl_module_path}")
         if reinforcement_learning_configuration.is_multi_agents and reinforcement_learning_configuration.policies:
-            # Multi-agent: chaque politique charge ses poids depuis son sous-dossier
+            # Multi-agent: each policy loads its weights from its subfolder
             per_policy_specs = {}
             for policy_name in reinforcement_learning_configuration.policies:
                 policy_checkpoint_path = rl_module_path / policy_name
+                if not policy_checkpoint_path.exists():
+                    raise FileNotFoundError(f"Policy '{policy_name}' checkpoint not found: {policy_checkpoint_path}")
                 per_policy_specs[policy_name] = RLModuleSpec(
                     **policy_spec_kwargs,
-                    load_state_path=str(policy_checkpoint_path) if policy_checkpoint_path.exists() else None,
+                    load_state_path=str(policy_checkpoint_path),
                 )
             algorithm_configuration.rl_module(
                 rl_module_spec=MultiRLModuleSpec(rl_module_specs=per_policy_specs),
             )
         else:
-            # Single-agent: charge directement depuis rl_module
+            # Single-agent: load directly from rl_module
             algorithm_configuration.rl_module(
                 rl_module_spec=RLModuleSpec(**policy_spec_kwargs, load_state_path=str(rl_module_path)),
             )
     elif policy_spec_kwargs:
         algorithm_configuration.rl_module(
             rl_module_spec=RLModuleSpec(**policy_spec_kwargs),
-        )
-
-    if reinforcement_learning_configuration.architecture_configuration is not None:
-        algorithm_configuration.rl_module(
-            model_config=reinforcement_learning_configuration.architecture_configuration,
         )
 
     # Multi Agent

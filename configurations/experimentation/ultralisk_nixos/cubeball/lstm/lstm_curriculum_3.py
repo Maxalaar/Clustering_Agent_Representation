@@ -80,7 +80,7 @@ lstm_curriculum_3.reinforcement_learning_configuration.checkpoint_frequency = 50
 lstm_curriculum_3.reinforcement_learning_configuration.evaluation_duration = 10
 lstm_curriculum_3.reinforcement_learning_configuration.checkpoint_score_attribute = 'env_runners/num_episodes_lifetime'
 
-lstm_curriculum_3.reinforcement_learning_configuration.initialization_checkpoint_path = Path("/media/SSD_1To/Programing_Projects/Python/Clustering_Agent_Latent_Space/experiments/cubeball/lstm/lstm_curriculum_3/reinforcement_learning/base/version_0/PPO_Cubeball_64668_00000_0_2026-08-04_13-12-33/checkpoint_000031")
+lstm_curriculum_3.reinforcement_learning_configuration.initialization_checkpoint_path = Path("/media/SSD_1To/Programing_Projects/Python/Clustering_Agent_Latent_Space/experiments/cubeball/lstm/lstm_curriculum_2/reinforcement_learning/base/version_0/PPO_Cubeball_64668_00000_0_2026-08-04_13-12-33/checkpoint_000031")
 
 # Display Episodes
 lstm_curriculum_3.display_episodes_configuration.checkpoint_score_attribute = 'env_runners/num_episodes_lifetime'
