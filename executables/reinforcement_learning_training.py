@@ -61,6 +61,8 @@ def reinforcement_learning_training(
     policy_spec_kwargs = {}
     if reinforcement_learning_configuration.architecture is not None:
         policy_spec_kwargs['module_class'] = reinforcement_learning_configuration.architecture
+    if reinforcement_learning_configuration.architecture_configuration is not None:
+        policy_spec_kwargs['model_config'] = reinforcement_learning_configuration.architecture_configuration
 
     if reinforcement_learning_configuration.initialization_checkpoint_path is not None:
         rl_module_path = Path(reinforcement_learning_configuration.initialization_checkpoint_path) / 'learner_group' / 'learner' / 'rl_module'
