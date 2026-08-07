@@ -14,7 +14,7 @@ lstm_curriculum_4 = ExperimentationConfiguration(
 
 
 game_mode_range = GameModeRange(
-    level_size=((10, 4, 15), (15, 4, 20)),
+    level_size=((5, 4, 7.5), (15, 4, 20)),
     cuboid_field_margin=((6, 0, 6), (6, 0, 6)),
     goal_size=((3, 4, 5), (3, 4, 5)),
     ball_number=(1, 1),
@@ -53,7 +53,7 @@ lstm_curriculum_4.reinforcement_learning_configuration.evaluation_num_environmen
 
 lstm_curriculum_4.reinforcement_learning_configuration.batch_mode = 'complete_episodes'
 lstm_curriculum_4.reinforcement_learning_configuration.sample_timeout_s = 60
-lstm_curriculum_4.reinforcement_learning_configuration.train_batch_size = 2048 * 6
+lstm_curriculum_4.reinforcement_learning_configuration.train_batch_size = 2048 * 4
 lstm_curriculum_4.reinforcement_learning_configuration.minibatch_size = 512
 lstm_curriculum_4.reinforcement_learning_configuration.clip_policy_parameter = 0.2
 lstm_curriculum_4.reinforcement_learning_configuration.entropy_coefficient = 0.005

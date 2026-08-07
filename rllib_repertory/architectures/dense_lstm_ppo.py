@@ -178,8 +178,8 @@ class DenseLstmPPO(TorchRLModule, ValueFunctionAPI):
         )
 
         state_out = {
-            'h': h_out.squeeze(0),
-            'c': c_out.squeeze(0),
+            'h': h_out.squeeze(0).detach(),
+            'c': c_out.squeeze(0).detach(),
         }
 
         return post_lstm_embedding, state_out

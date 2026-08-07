@@ -24,9 +24,12 @@ def run_tensorboard(port: int):
     print(f"Current working directory: {path}")
     logdir = os.path.join(path, 'experiments')
 
+    python_dir = os.path.dirname(sys.executable)
+    tensorboard_bin = os.path.join(python_dir, 'tensorboard')
+
     # Start TensorBoard as a subprocess
     process = subprocess.Popen(
-        ['tensorboard', '--bind_all', '--port', str(port), '--logdir', logdir],
+        [tensorboard_bin, '--bind_all', '--port', str(port), '--logdir', logdir],
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True
@@ -73,6 +76,9 @@ def wait_for_tensorboard(port: int, host: str = 'http://localhost', timeout: int
 
 
 if __name__ == "__main__":
+    if 'DISPLAY' not in os.environ:
+        os.environ['DISPLAY'] = ':0'
+
     # Define dashboard configurations
     list_simulation = [
         'ray/tune/perf/cpu_util_percent',
