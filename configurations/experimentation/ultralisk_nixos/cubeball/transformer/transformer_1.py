@@ -93,6 +93,11 @@ transformer_1.reinforcement_learning_configuration.checkpoint_score_attribute = 
 transformer_1.display_episodes_configuration.checkpoint_score_attribute = 'env_runners/num_episodes_lifetime'
 transformer_1.display_episodes_configuration.checkpoint_score_order = 'max'
 transformer_1.display_episodes_configuration.environment_configuration = {
-    'game_mode_range': game_mode_range,
+    "game_mode_range": game_mode_range,
+    "disable_goal_animation": False,
+    "disable_ui": False,
+    "disable_goal_nets": False,
+    "disable_cameras": False,
+    "disable_environment": False,
 }
 transformer_1.display_episodes_configuration.log_actions = False
