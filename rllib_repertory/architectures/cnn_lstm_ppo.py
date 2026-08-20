@@ -55,8 +55,9 @@ class CnnLstmPPO(TorchRLModule, ValueFunctionAPI):
         if self.channel_last:
             dummy_input = dummy_input.permute(0, 3, 1, 2)  # Convert to (batch, channels, x, y)
         self.cnn_output_size = self.shared_cnn(dummy_input).shape[1]
-        print('Observation Space shape : ' + str(self.observation_space.shape))
-        print(f'CNN output size: {self.cnn_output_size}')
+        if not self.inference_only:
+            print('Observation Space shape : ' + str(self.observation_space.shape))
+            print(f'CNN output size: {self.cnn_output_size}')
 
         self.post_cnn_dense = create_dense_architecture(
             input_dimension=self.cnn_output_size,
@@ -89,7 +90,8 @@ class CnnLstmPPO(TorchRLModule, ValueFunctionAPI):
         )
 
         self.to(self.device)
-        print(self)
+        if not self.inference_only:
+            print(self)
 
     @override(TorchRLModule)
     def get_initial_state(self) -> Dict[str, np.ndarray]:

@@ -81,9 +81,10 @@ class DenseLstmPPO(TorchRLModule, ValueFunctionAPI):
         # recurrent state) at the cost of double the parameters/compute.
         self.use_same_encoder_actor_critic = self.model_config.get('use_same_encoder_actor_critic', False)
 
-        print('Observation Space : ' + str(self.observation_space))
-        print('Observation Space shape : ' + str(self.observation_space.shape))
-        print('Action Space : ' + str(self.action_space))
+        if not self.inference_only:
+            print('Observation Space : ' + str(self.observation_space))
+            print('Observation Space shape : ' + str(self.observation_space.shape))
+            print('Action Space : ' + str(self.action_space))
 
         self.input_size = get_preprocessor(self.observation_space)(self.observation_space).size
         self.output_size = self.get_inference_action_dist_cls().required_input_dim(space=self.action_space)
@@ -143,7 +144,8 @@ class DenseLstmPPO(TorchRLModule, ValueFunctionAPI):
         )
 
         self.to(self.device)
-        print(self)
+        if not self.inference_only:
+            print(self)
 
     @override(TorchRLModule)
     def get_initial_state(self) -> Dict[str, Any]:

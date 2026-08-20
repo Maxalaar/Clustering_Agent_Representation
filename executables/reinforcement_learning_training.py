@@ -2,9 +2,9 @@ import argparse
 import os
 from pathlib import Path
 
-from ray import air, tune
+from ray import tune
+from ray.tune import RunConfig, CheckpointConfig
 from ray.air.integrations.wandb import WandbLoggerCallback
-from ray.rllib.algorithms.dreamerv3 import DreamerV3, DreamerV3Config
 from ray.rllib.algorithms.ppo import PPOConfig, PPO
 from ray.rllib.algorithms.appo import APPOConfig, APPO
 from ray.rllib.algorithms.dqn import DQNConfig, DQN
@@ -42,6 +42,7 @@ def reinforcement_learning_training(
         algorithm = DQN
         algorithm_configuration = DQNConfig()
     elif reinforcement_learning_configuration.algorithm_name == 'DreamerV3':
+        from ray.rllib.algorithms.dreamerv3 import DreamerV3, DreamerV3Config
         algorithm = DreamerV3
         algorithm_configuration = DreamerV3Config()
     else:
@@ -206,11 +207,11 @@ def reinforcement_learning_training(
     tuner = tune.Tuner(
         trainable=algorithm,
         param_space=algorithm_configuration,
-        run_config=air.RunConfig(
+        run_config=RunConfig(
             name=version_name,
             storage_path=str(storage_path),
             stop=reinforcement_learning_configuration.stopping_criterion,
-            checkpoint_config=air.CheckpointConfig(
+            checkpoint_config=CheckpointConfig(
                 num_to_keep=reinforcement_learning_configuration.number_checkpoint_to_keep,
                 checkpoint_score_attribute=reinforcement_learning_configuration.checkpoint_score_attribute,
                 checkpoint_score_order=reinforcement_learning_configuration.checkpoint_score_order,

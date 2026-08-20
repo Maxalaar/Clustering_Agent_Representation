@@ -74,8 +74,9 @@ class CnnPPO(TorchRLModule, ValueFunctionAPI):
             cnn_output_size = self.shared_cnn(dummy_input).shape[1]
         else:
             cnn_output_size = self.actor_cnn(dummy_input).shape[1]
-        print('Observation Space shape : ' + str(self.observation_space.shape))
-        print(f'CNN output size: {cnn_output_size}')
+        if not self.inference_only:
+            print('Observation Space shape : ' + str(self.observation_space.shape))
+            print(f'CNN output size: {cnn_output_size}')
 
         self.output_size = self.get_inference_action_dist_cls().required_input_dim(space=self.action_space)
 
@@ -98,7 +99,8 @@ class CnnPPO(TorchRLModule, ValueFunctionAPI):
         )
 
         self.to(self.device)
-        print(self)
+        if not self.inference_only:
+            print(self)
 
     def _get_obs_from_batch(self, batch):
         obs = batch[Columns.OBS].to(self.device)

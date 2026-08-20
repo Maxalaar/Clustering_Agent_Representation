@@ -2,11 +2,6 @@ from pathlib import Path
 from typing import Optional, Tuple
 
 import numpy as np
-KMeans = None
-try:
-    from cuml import KMeans
-except Exception as e:
-    print(f'cuml is not compatible: {e}')
 
 # from sklearn.cluster import KMeans
 import joblib
@@ -40,6 +35,11 @@ def k_means(
     cluster_labels : np.ndarray
         Cluster labels for input data
     """
+    try:
+        from cuml import KMeans
+    except Exception as e:
+        raise ImportError(f'cuml is not compatible: {e}') from e
+
     data = data.reshape(data.shape[0], -1)
     if arguments is None:
         arguments = {}

@@ -5,13 +5,10 @@ from gymnasium.wrappers import TransformReward
 from environments.apply_rgb_wrappers import apply_rgb_wrappers
 from rllib_repertory.resize_observation import ResizeObservation
 
-try:
-    import craftium
-except ImportError:
-    print('Craftium is not installed')
-
 # https://github.com/mikelma/craftium/blob/main/craftium/craftium_env.py
 def make_craftium(environment_configuration):
+    import craftium
+
     environment_name = environment_configuration.get('environment_name')
     environment_id = 'Craftium/'+environment_name
     rgb_observations = environment_configuration.get('rgb_observations', False)

@@ -43,9 +43,10 @@ class DensePPO(TorchRLModule, ValueFunctionAPI):
         # Dictionnaire pour stocker les activations via hooks
         self.activations = {}
 
-        print('Observation Space : ' + str(self.observation_space))
-        print('Observation Space shape : ' + str(self.observation_space.shape))
-        print('Action Space : ' + str(self.action_space))
+        if not self.inference_only:
+            print('Observation Space : ' + str(self.observation_space))
+            print('Observation Space shape : ' + str(self.observation_space.shape))
+            print('Action Space : ' + str(self.action_space))
 
         self.inpout_size = get_preprocessor(self.observation_space)(self.observation_space).size
         self.output_size = self.get_inference_action_dist_cls().required_input_dim(space=self.action_space)
@@ -87,7 +88,8 @@ class DensePPO(TorchRLModule, ValueFunctionAPI):
                 self.activation_function_class,
                 dropout=self.dropout,
             )
-        print(self)
+        if not self.inference_only:
+            print(self)
 
         # En mode dataset, on enregistre les hooks pour capturer les activations
         if self.recorder_mode:

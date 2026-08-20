@@ -68,7 +68,8 @@ class TransformerPPO(TorchRLModule, ValueFunctionAPI):
         )
 
         self.to(self.device)
-        print(self)
+        if not self.inference_only:
+            print(self)
 
     # Splits self.observation_space into: solo token keys (1D Box), group token
     # keys (2D Box, paired with a "<key>_mask"), and each key's raw feature width
