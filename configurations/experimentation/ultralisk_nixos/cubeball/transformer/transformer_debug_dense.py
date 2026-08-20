@@ -36,6 +36,7 @@ transformer_debug_dense.environment_configuration = {
     'reward_function': GoalReward,
     'game_mode_range': game_mode_range,
     'observation_mode': 'token',
+    'cpu_affinity_cores_per_instance': 2,
 }
 
 transformer_debug_dense.ray_local_mode = False
