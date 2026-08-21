@@ -8,6 +8,7 @@ from cubeball.reward_functions import GoalReward
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
 from rllib_repertory.architectures.dense_ppo import DensePPO
+from rllib_repertory.memory_usage_callback import MemoryUsageCallback
 
 dense_1 = ExperimentationConfiguration(
     experimentation_name='cubeball/dense_1',
@@ -40,6 +41,7 @@ dense_1.reinforcement_learning_configuration.disable_environment_checking = True
 dense_1.reinforcement_learning_configuration.flatten_observations = True
 dense_1.reinforcement_learning_configuration.compress_observations = False
 dense_1.reinforcement_learning_configuration.normalize_actions = True
+dense_1.reinforcement_learning_configuration.callback = MemoryUsageCallback
 
 dense_1.reinforcement_learning_configuration.number_learners = 1
 dense_1.reinforcement_learning_configuration.number_gpus_per_learner = 1

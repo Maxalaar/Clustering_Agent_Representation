@@ -3,20 +3,12 @@ import os
 from pathlib import Path
 
 from ray import tune
-from ray.rllib.algorithms.ppo import PPO
-from ray.rllib.algorithms.appo import APPO
-from ray.rllib.algorithms.dqn import DQN
 
 from configurations.structure.experimentation_configuration import ExperimentationConfiguration
 from environments.register_environments import register_environments
 from utilities.initialize_ray import initialize_ray
+from utilities.reinforcement_learning.build_algorithm_configuration import build_algorithm_configuration
 from utilities.save.get_configuration_class import get_configuration_class
-
-ALGORITHM_CLASSES_BY_NAME = {
-    'PPO': PPO,
-    'APPO': APPO,
-    'DQN': DQN,
-}
 
 
 def continue_reinforcement_learning_training(
@@ -35,15 +27,15 @@ def continue_reinforcement_learning_training(
             f"that contains a tuner.pkl file."
         )
 
-    if reinforcement_learning_configuration.algorithm_name == 'DreamerV3':
-        from ray.rllib.algorithms.dreamerv3 import DreamerV3
-        algorithm = DreamerV3
-    else:
-        algorithm = ALGORITHM_CLASSES_BY_NAME[reinforcement_learning_configuration.algorithm_name]
+    # Rebuild the algorithm configuration from the (possibly updated) experimentation
+    # configuration file, so config changes made since the run started (e.g. a new
+    # callback) are picked up on resume instead of silently reusing the pickled config.
+    algorithm, algorithm_configuration = build_algorithm_configuration(experimentation_configuration)
 
     tuner = tune.Tuner.restore(
         os.path.dirname(tuner_save_path),
         trainable=algorithm,
+        param_space=algorithm_configuration,
         resume_unfinished=True,
         resume_errored=True,
         restart_errored=True,

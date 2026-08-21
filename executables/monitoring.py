@@ -88,6 +88,11 @@ if __name__ == "__main__":
         'ray/tune/env_runners/episode_duration_sec_mean',
         'ray/tune/timers/evaluation_iteration_time_sec',
         'ray/tune/timers/training_iteration_time_sec',
+        'ray/tune/memory_usage_mb/driver',
+        'ray/tune/memory_usage_mb/env_runners_mean',
+        'ray/tune/memory_usage_mb/env_runners_max',
+        'ray/tune/memory_usage_mb/learners_mean',
+        'ray/tune/memory_usage_mb/learners_max',
     ]
 
     list_learning = [
