@@ -45,7 +45,10 @@ class ExperimentationConfiguration:
         self.ray_health_check_period_ms: int = 5000
         self.ray_health_check_failure_threshold: int = 60
 
-        self.ray_environment_variables: dict = {'PYTORCH_CUDA_ALLOC_CONF': 'expandable_segments:True'}
+        self.ray_environment_variables: dict = {
+            'PYTORCH_CUDA_ALLOC_CONF': 'expandable_segments:True',
+            'MALLOC_ARENA_MAX': '1',
+        }
 
         # Reinforcement Learning
         self.reinforcement_learning_storage_path: Path = self.experimentation_storage_path / 'reinforcement_learning'

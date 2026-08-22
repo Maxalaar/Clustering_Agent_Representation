@@ -58,6 +58,8 @@ dense_1.reinforcement_learning_configuration.minibatch_size = 512
 dense_1.reinforcement_learning_configuration.clip_policy_parameter = 0.2
 dense_1.reinforcement_learning_configuration.entropy_coefficient = 0.005
 
+dense_1.reinforcement_learning_configuration.initialization_checkpoint_path = Path("/media/SSD_1To/Programing_Projects/Python/Clustering_Agent_Latent_Space/experiments/cubeball/dense_1/reinforcement_learning/base/version_2/PPO_Cubeball_26a38_00000_0_2026-08-20_21-12-56/checkpoint_000009")
+
 dense_1.reinforcement_learning_configuration.architecture = DensePPO
 dense_1.reinforcement_learning_configuration.architecture_configuration = {
     'configuration_hidden_layers': [1024, 512, 256, 128],

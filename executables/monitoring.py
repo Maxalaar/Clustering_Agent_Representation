@@ -91,8 +91,13 @@ if __name__ == "__main__":
         'ray/tune/memory_usage_mb/driver',
         'ray/tune/memory_usage_mb/env_runners_mean',
         'ray/tune/memory_usage_mb/env_runners_max',
+        'ray/tune/memory_usage_mb/env_runners_godot_mean',
+        'ray/tune/memory_usage_mb/env_runners_godot_max',
         'ray/tune/memory_usage_mb/learners_mean',
         'ray/tune/memory_usage_mb/learners_max',
+        'ray/tune/memory_usage_mb/learners_cuda_allocated_mean',
+        'ray/tune/memory_usage_mb/learners_cuda_reserved_mean',
+        'ray/tune/memory_usage_diagnostics/learners_live_tensor_count_mean',
     ]
 
     list_learning = [
