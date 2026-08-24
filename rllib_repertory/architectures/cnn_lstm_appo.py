@@ -13,6 +13,7 @@ from ray.rllib.core.columns import Columns
 
 from utilities.neural_network.create_cnn_architecture import create_cnn_architecture
 from utilities.neural_network.create_dense_architecture import create_dense_architecture
+from utilities.reinforcement_learning.is_env_runner_process import is_env_runner_process
 from ray.rllib.utils.annotations import override
 
 # 64*64
@@ -67,7 +68,7 @@ class CnnLstmAPPO(TorchRLModule, ValueFunctionAPI, TargetNetworkAPI):
         if self.channel_last:
             dummy_input = dummy_input.permute(0, 3, 1, 2)  # Convert to (batch, channels, x, y)
         self.cnn_output_size = self.shared_cnn(dummy_input).shape[1]
-        if not self.inference_only:
+        if not is_env_runner_process():
             print('Observation Space shape : ' + str(self.observation_space.shape))
             print(f'CNN output size: {self.cnn_output_size}')
 
@@ -102,7 +103,7 @@ class CnnLstmAPPO(TorchRLModule, ValueFunctionAPI, TargetNetworkAPI):
         )
 
         self.to(self.device)
-        if not self.inference_only:
+        if not is_env_runner_process():
             print(self)
 
     @override(TargetNetworkAPI)

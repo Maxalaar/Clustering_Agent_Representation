@@ -13,6 +13,7 @@ from ray.rllib.utils.annotations import override
 from ray.rllib.core.columns import Columns
 
 from utilities.neural_network.create_dense_architecture import create_dense_architecture
+from utilities.reinforcement_learning.is_env_runner_process import is_env_runner_process
 
 
 class DenseLstmPPO(TorchRLModule, ValueFunctionAPI):
@@ -81,7 +82,7 @@ class DenseLstmPPO(TorchRLModule, ValueFunctionAPI):
         # recurrent state) at the cost of double the parameters/compute.
         self.use_same_encoder_actor_critic = self.model_config.get('use_same_encoder_actor_critic', False)
 
-        if not self.inference_only:
+        if not is_env_runner_process():
             print('Observation Space : ' + str(self.observation_space))
             print('Observation Space shape : ' + str(self.observation_space.shape))
             print('Action Space : ' + str(self.action_space))
@@ -144,7 +145,7 @@ class DenseLstmPPO(TorchRLModule, ValueFunctionAPI):
         )
 
         self.to(self.device)
-        if not self.inference_only:
+        if not is_env_runner_process():
             print(self)
 
     @override(TorchRLModule)

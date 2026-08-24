@@ -7,12 +7,28 @@ from ray.rllib.core.rl_module.apis import ValueFunctionAPI
 from ray.rllib.core.rl_module.torch import TorchRLModule
 from ray.rllib.core.models.catalog import Catalog
 from ray.rllib.models.preprocessors import get_preprocessor
-from ray.rllib.models.torch.torch_distributions import TorchDistribution
+from ray.rllib.models.torch.torch_distributions import TorchDistribution, TorchDiagGaussian
 from ray.rllib.utils.annotations import override
+from ray.rllib.utils.numpy import MIN_LOG_NN_OUTPUT, MAX_LOG_NN_OUTPUT
 from ray.rllib.core.columns import Columns
 
 from utilities.neural_network.activation_functions import activation_functions
 from utilities.neural_network.create_dense_architecture import create_dense_architecture
+from utilities.reinforcement_learning.is_env_runner_process import is_env_runner_process
+
+# `TorchDiagGaussian.from_logits` (used by Catalog for continuous `Box` sub-actions) applies
+# no bound on the network's raw log-std output, unlike RLlib's own legacy Gaussian
+# distributions which clamp it to [MIN_LOG_NN_OUTPUT, MAX_LOG_NN_OUTPUT]. Without this, the
+# entropy bonus keeps pushing log-std up during training until `exp(log_std)` overflows,
+# producing `nan`/`inf` gradients. Patch it once here with the same bounds RLlib uses elsewhere.
+@classmethod
+def _clamped_from_logits(cls, logits: TensorType, **kwargs) -> 'TorchDiagGaussian':
+    loc, log_std = logits.chunk(2, dim=-1)
+    log_std = torch.clamp(log_std, MIN_LOG_NN_OUTPUT, MAX_LOG_NN_OUTPUT)
+    return cls(loc=loc, scale=log_std.exp())
+
+
+TorchDiagGaussian.from_logits = _clamped_from_logits
 
 
 class DensePPO(TorchRLModule, ValueFunctionAPI):
@@ -43,7 +59,7 @@ class DensePPO(TorchRLModule, ValueFunctionAPI):
         # Dictionnaire pour stocker les activations via hooks
         self.activations = {}
 
-        if not self.inference_only:
+        if not is_env_runner_process():
             print('Observation Space : ' + str(self.observation_space))
             print('Observation Space shape : ' + str(self.observation_space.shape))
             print('Action Space : ' + str(self.action_space))
@@ -88,7 +104,7 @@ class DensePPO(TorchRLModule, ValueFunctionAPI):
                 self.activation_function_class,
                 dropout=self.dropout,
             )
-        if not self.inference_only:
+        if not is_env_runner_process():
             print(self)
 
         # En mode dataset, on enregistre les hooks pour capturer les activations

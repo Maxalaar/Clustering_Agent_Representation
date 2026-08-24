@@ -10,6 +10,7 @@ from ray.rllib.utils.annotations import override
 from ray.rllib.core.columns import Columns
 
 from utilities.neural_network.create_dense_architecture import create_dense_architecture
+from utilities.reinforcement_learning.is_env_runner_process import is_env_runner_process
 
 
 class TransformerPPO(TorchRLModule, ValueFunctionAPI):
@@ -68,7 +69,7 @@ class TransformerPPO(TorchRLModule, ValueFunctionAPI):
         )
 
         self.to(self.device)
-        if not self.inference_only:
+        if not is_env_runner_process():
             print(self)
 
     # Splits self.observation_space into: solo token keys (1D Box), group token

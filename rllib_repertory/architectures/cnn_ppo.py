@@ -7,6 +7,7 @@ from ray.rllib.core.columns import Columns
 
 from utilities.neural_network.create_cnn_architecture import create_cnn_architecture
 from utilities.neural_network.create_dense_architecture import create_dense_architecture
+from utilities.reinforcement_learning.is_env_runner_process import is_env_runner_process
 
 # 64*64
 # 'configuration_cnn': [(16, 4, 2), (32, 4, 2), (64, 4, 2), (128, 4, 2)],
@@ -74,7 +75,7 @@ class CnnPPO(TorchRLModule, ValueFunctionAPI):
             cnn_output_size = self.shared_cnn(dummy_input).shape[1]
         else:
             cnn_output_size = self.actor_cnn(dummy_input).shape[1]
-        if not self.inference_only:
+        if not is_env_runner_process():
             print('Observation Space shape : ' + str(self.observation_space.shape))
             print(f'CNN output size: {cnn_output_size}')
 
@@ -99,7 +100,7 @@ class CnnPPO(TorchRLModule, ValueFunctionAPI):
         )
 
         self.to(self.device)
-        if not self.inference_only:
+        if not is_env_runner_process():
             print(self)
 
     def _get_obs_from_batch(self, batch):
