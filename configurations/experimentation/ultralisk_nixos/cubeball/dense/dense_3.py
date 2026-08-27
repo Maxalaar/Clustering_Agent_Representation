@@ -16,7 +16,7 @@ dense_3 = ExperimentationConfiguration(
 )
 
 game_mode_range = GameModeRange(
-    level_size=((10, 4, 15), (10, 4, 15)),
+    level_size=((10, 4, 15), (15, 4, 20)),
     cuboid_field_margin=((6, 0, 6), (6, 0, 6)),
     goal_size=((3, 4, 5), (3, 4, 5)),
     ball_number=(1, 1),
