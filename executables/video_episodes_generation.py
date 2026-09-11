@@ -19,7 +19,9 @@ def video_episode_generation(experimentation_configuration: ExperimentationConfi
     initialize_ray(experimentation_configuration)
     register_environments()
 
-    best_checkpoints_path: Path = find_best_reinforcement_learning_checkpoint_path(experimentation_configuration, reinforcement_learning_path)
+    metric = experimentation_configuration.reinforcement_learning_configuration.checkpoint_score_attribute
+    mode = experimentation_configuration.reinforcement_learning_configuration.checkpoint_score_order
+    best_checkpoints_path: Path = find_best_reinforcement_learning_checkpoint_path(metric, mode, reinforcement_learning_path)
     algorithm_configuration = get_checkpoint_algorithm_configuration(best_checkpoints_path)
     algorithm_configuration.env_config.update(experimentation_configuration.video_episodes_generation_configuration.environment_configuration)
 

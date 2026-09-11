@@ -33,7 +33,9 @@ def trajectory_dataset_generation(experimentation_configuration: Experimentation
             image_compression_configuration=experimentation_configuration.trajectory_dataset_with_rending_generation_configuration.image_compression_configuration,
         )
 
-    best_checkpoints_path: Path = find_best_reinforcement_learning_checkpoint_path(experimentation_configuration, reinforcement_learning_path)
+    metric = experimentation_configuration.reinforcement_learning_configuration.checkpoint_score_attribute
+    mode = experimentation_configuration.reinforcement_learning_configuration.checkpoint_score_order
+    best_checkpoints_path: Path = find_best_reinforcement_learning_checkpoint_path(metric, mode, reinforcement_learning_path)
     algorithm_configuration = get_checkpoint_algorithm_configuration(best_checkpoints_path)
 
     if save_rendering:

@@ -35,8 +35,15 @@ Correspondance des chemins
   nouvelle analyse (écriture)  : experiments/manuscrit/<env>/latent_space_analysis/base/
                                  experiments/manuscrit/<env>/images/clusters/base/
 
-Commandes (exemple mario_bros — remplacer par l'env voulu)
----------------------------------------------------------
+BATCH (recommandé) — les 6 environnements, 3 étapes chacun, séquentiel
+--------------------------------------------------------------------
+  bash temporary/run_manuscrit_batch.sh
+Logs + résumé : temporary/manuscrit_batch_logs/
+Le script nettoie les sorties manuscrit de chaque env avant regénération,
+continue si un env échoue, et écrit un résumé final.
+
+Commandes manuelles (exemple mario_bros — remplacer par l'env voulu)
+-------------------------------------------------------------------
 # 1) dataset parquet (sans rendu)
 python executables/trajectory_dataset_generation.py \
   --experimentation_configuration_file configurations/experimentation/manuscrit/mario_bros.py \
@@ -54,13 +61,14 @@ python executables/latent_space_analysis.py \
   --trajectory_with_rendering_directory experiments/manuscrit/mario_bros/datasets/base/version_0/trajectory_with_rendering \
   --surrogate_policy_directory experiments/atari/mario_bros/surrogate_policy/base
 
-⚠️ BLOQUANT CONNU (à corriger avant l'étape 1)
----------------------------------------------
-executables/trajectory_dataset_generation.py (via utilities/dataset/trajectory_dataset_generation.py
-ligne ~39) appelle find_best_reinforcement_learning_checkpoint_path(experimentation_configuration,
-reinforcement_learning_path) alors que la signature actuelle est (metric, mode, path).
-=> corriger comme dans executables/display_episodes.py (lignes ~40-49).
-Détails : temporary/etat_des_lieux_atari_manuscrit.txt §6.1
+CORRECTIFS APPLIQUÉS (2026-09-10, NON commités)
+----------------------------------------------
+- find_best_reinforcement_learning_checkpoint_path : signature (metric, mode, path)
+  rétablie dans trajectory_dataset_generation.py, video_episodes_generation.py,
+  surrogate_policy_evaluation.py, slime_volley/play.py.
+- Ray redescendu 2.54 -> 2.39.0 (version des checkpoints) : pip install "ray==2.39.0".
+- is_env_runner_process.py : repli getattr() (Ray 2.39 n'a pas get_task_function_name).
+Détails : temporary/etat_des_lieux_atari_manuscrit.txt §6.1 / §6.1bis
 
 Analyse MULTI-COUCHES (à venir)
 ------------------------------

@@ -31,7 +31,11 @@ if __name__ == "__main__":
     latent_space_2d_visualizer: Optional[LatentSpace2DVisualizer] = None
 
     # checkpoint_path = Path('/home/malaarabiou/Programming_Projects/Pycharm_Projects/Clustering_Agent_Latent_Space/experiments/slime_volley/reinforcement_learning/debug/PPO_SlimeVolleyRllib_96e3c_00000_0_2025-01-31_11-31-54/checkpoint_000000')
-    policy_checkpoint_path: Path = find_best_reinforcement_learning_checkpoint_path(Path('/home/malaarabiou/Programming_Projects/Pycharm_Projects/Clustering_Agent_Latent_Space/experiments/slime_volley/reinforcement_learning/base'))
+    policy_checkpoint_path: Path = find_best_reinforcement_learning_checkpoint_path(
+        'evaluation/env_runners/episode_return_mean',
+        'max',
+        Path('/home/malaarabiou/Programming_Projects/Pycharm_Projects/Clustering_Agent_Latent_Space/experiments/slime_volley/reinforcement_learning/base'),
+    )
     surrogate_policy_checkpoint_path: Path = Path('/home/malaarabiou/Programming_Projects/Pycharm_Projects/Clustering_Agent_Latent_Space/experiments/slime_volley/surrogate_policy/4_cluster_1_repulsion/version_0/checkpoints/epoch=554-step=13867.ckpt')
     dataset_path: Path = Path('/home/malaarabiou/Programming_Projects/Pycharm_Projects/Clustering_Agent_Latent_Space/experiments/slime_volley/datasets/base')
 

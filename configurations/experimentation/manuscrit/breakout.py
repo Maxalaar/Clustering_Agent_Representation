@@ -51,31 +51,40 @@ breakout.reinforcement_learning_storage_path = _source_root / 'reinforcement_lea
 breakout.surrogate_policy_storage_path = _source_root / 'surrogate_policy'
 
 # --- Génération du dataset de trajectoires (parquet) -----------------------------
-# Paramètres repris de configurations/experimentation/po8pynhx3/atari/breakout.py
-breakout.trajectory_dataset_generation_configuration.number_environment_runners = 1
-breakout.trajectory_dataset_generation_configuration.number_iterations = 100
-breakout.trajectory_dataset_generation_configuration.duration_per_iteration = 10_000
+# Cible : ~60 000 timesteps demandés (le dernier épisode partiel par runner est
+# jeté -> dataset effectif un peu en dessous), sans rendu, en une seule passe.
+breakout.trajectory_dataset_generation_configuration.duration_unit = 'timesteps'
+breakout.trajectory_dataset_generation_configuration.number_environment_runners = 4
+breakout.trajectory_dataset_generation_configuration.number_iterations = 1
+breakout.trajectory_dataset_generation_configuration.duration_per_iteration = 60_000
+breakout.trajectory_dataset_generation_configuration.evaluation_sample_timeout_s = 600
 
 # --- Génération du dataset avec rendu (pour les images de clusters) --------------
+# ~10 000 timesteps demandés -> >= 5 000 après troncature (number_data_with_rending).
 breakout.trajectory_dataset_with_rending_generation_configuration.image_compression_configuration.update({'grayscale': False})
-breakout.trajectory_dataset_with_rending_generation_configuration.number_environment_runners = 4
-breakout.trajectory_dataset_with_rending_generation_configuration.number_iterations = 40
-breakout.trajectory_dataset_with_rending_generation_configuration.duration_per_iteration = 1_000
+breakout.trajectory_dataset_with_rending_generation_configuration.duration_unit = 'timesteps'
+breakout.trajectory_dataset_with_rending_generation_configuration.number_environment_runners = 2
+breakout.trajectory_dataset_with_rending_generation_configuration.number_iterations = 1
+breakout.trajectory_dataset_with_rending_generation_configuration.duration_per_iteration = 10_000
+breakout.trajectory_dataset_with_rending_generation_configuration.evaluation_sample_timeout_s = 600
 # (l'ancienne ligne `.file_name = 'trajectory_dataset_with_color_rendering.h5'` est
 #  volontairement supprimée : le callback parquet actuel utilise `directory_name`.)
 
 # --- Analyse de l'espace latent ------------------------------------------------
-breakout.latent_space_analysis_configuration.analysis_name = 'base'
+breakout.latent_space_analysis_configuration.analysis_name = 'base_layer_8'
 breakout.latent_space_analysis_configuration.numbers_clusters = list(range(2, 30 + 1))
 breakout.latent_space_analysis_configuration.number_data = 50_000
+breakout.latent_space_analysis_configuration.number_data_clustering_observation_space = 10_000
 breakout.latent_space_analysis_configuration.number_data_silhouette_score = 1_000
 breakout.latent_space_analysis_configuration.number_data_projection_2d = 10_000
-breakout.latent_space_analysis_configuration.number_data_with_rending = 10_000
+breakout.latent_space_analysis_configuration.number_data_with_rending = 5_000
 breakout.latent_space_analysis_configuration.clustering_arguments = {'n_init': 10}
 
-# Couche analysée : index 10 = post-activation de la 1re couche dense cachée
-# (= l'index sur lequel les substituts ont été entraînés).
-breakout.latent_space_analysis_configuration.indexes_latent_space_to_clusterize = [10]
+# Couche analysée : index 8 = sortie de nn.Flatten (features CNN, 512 dim), juste
+# avant la 1re couche dense. Uniformisé sur les 6 environnements.
+# (Les substituts ont été entraînés en clusterisant l'index 10 ; ici l'analyse
+#  porte sur la couche 8.)
+breakout.latent_space_analysis_configuration.indexes_latent_space_to_clusterize = [8]
 
 # Analyse MULTI-COUCHES (quand l'exécutable multi-couches existera) —
 # substitut hidden = [512, 256, 128] :

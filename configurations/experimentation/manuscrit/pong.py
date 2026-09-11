@@ -47,30 +47,39 @@ pong.reinforcement_learning_storage_path = _source_root / 'reinforcement_learnin
 pong.surrogate_policy_storage_path = _source_root / 'surrogate_policy'
 
 # --- Génération du dataset de trajectoires (parquet) -----------------------------
-# Paramètres repris de configurations/experimentation/po8pynhx3/atari/pong.py
-pong.trajectory_dataset_generation_configuration.number_environment_runners = 8
-pong.trajectory_dataset_generation_configuration.number_iterations = 400
-pong.trajectory_dataset_generation_configuration.duration_per_iteration = 2500
+# Cible : ~60 000 timesteps demandés (le dernier épisode partiel par runner est
+# jeté -> dataset effectif un peu en dessous), sans rendu, en une seule passe.
+pong.trajectory_dataset_generation_configuration.duration_unit = 'timesteps'
+pong.trajectory_dataset_generation_configuration.number_environment_runners = 4
+pong.trajectory_dataset_generation_configuration.number_iterations = 1
+pong.trajectory_dataset_generation_configuration.duration_per_iteration = 60_000
+pong.trajectory_dataset_generation_configuration.evaluation_sample_timeout_s = 600
 
 # --- Génération du dataset avec rendu (pour les images de clusters) --------------
+# ~10 000 timesteps demandés -> >= 5 000 après troncature (number_data_with_rending).
 pong.trajectory_dataset_with_rending_generation_configuration.image_compression_configuration.update({'grayscale': False})
-pong.trajectory_dataset_with_rending_generation_configuration.number_environment_runners = 4
-pong.trajectory_dataset_with_rending_generation_configuration.number_iterations = 40
-pong.trajectory_dataset_with_rending_generation_configuration.duration_per_iteration = 1_000
+pong.trajectory_dataset_with_rending_generation_configuration.duration_unit = 'timesteps'
+pong.trajectory_dataset_with_rending_generation_configuration.number_environment_runners = 2
+pong.trajectory_dataset_with_rending_generation_configuration.number_iterations = 1
+pong.trajectory_dataset_with_rending_generation_configuration.duration_per_iteration = 10_000
+pong.trajectory_dataset_with_rending_generation_configuration.evaluation_sample_timeout_s = 600
 # (l'ancienne ligne `.file_name = 'trajectory_dataset_with_color_rendering.h5'` est
 #  volontairement supprimée : le callback parquet actuel utilise `directory_name`.)
 
 # --- Analyse de l'espace latent ------------------------------------------------
-pong.latent_space_analysis_configuration.analysis_name = 'base'
+pong.latent_space_analysis_configuration.analysis_name = 'base_layer_8'
 pong.latent_space_analysis_configuration.numbers_clusters = list(range(2, 30 + 1))
 pong.latent_space_analysis_configuration.number_data = 50_000
+pong.latent_space_analysis_configuration.number_data_clustering_observation_space = 10_000
 pong.latent_space_analysis_configuration.number_data_silhouette_score = 1_000
 pong.latent_space_analysis_configuration.number_data_projection_2d = 10_000
-pong.latent_space_analysis_configuration.number_data_with_rending = 10_000
+pong.latent_space_analysis_configuration.number_data_with_rending = 5_000
 pong.latent_space_analysis_configuration.clustering_arguments = {'n_init': 10}
 
-# Couche analysée : index 8 = post-flatten (valeur reprise de la config source
-# po8pynhx3 ; NB : les substituts pong ont été entraînés sur l'index 10).
+# Couche analysée : index 8 = sortie de nn.Flatten (features CNN, 512 dim), juste
+# avant la 1re couche dense. Uniformisé sur les 6 environnements.
+# (Les substituts ont été entraînés en clusterisant l'index 10 ; ici l'analyse
+#  porte sur la couche 8.)
 pong.latent_space_analysis_configuration.indexes_latent_space_to_clusterize = [8]
 
 # Analyse MULTI-COUCHES (quand l'exécutable multi-couches existera) —
