@@ -11,6 +11,7 @@ class LatentSpaceAnalysisConfiguration:
         self.number_data_clustering_observation_space = 10_000
         self.number_data_silhouette_score: int = 10_000
         self.number_data_projection_2d: int = 10_000
+        # Single index (or several, concatenated) -> one analysis ; several indexes -> one analysis per index.
         self.indexes_latent_space_to_clusterize: Optional[List[int]] = None
 
         self.batch_size_clustering_observation_space = 5_000

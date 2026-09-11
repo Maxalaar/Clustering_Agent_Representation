@@ -12,6 +12,8 @@ def silhouette_score_latent_space(
     number_points: int = 10_000,
     save_path: Optional[Path] = None,
 ):
+    embeddings = embeddings.reshape(embeddings.shape[0], -1)
+
     # Random subsampling in NumPy
     indices = np.random.permutation(embeddings.shape[0])[:number_points]
 

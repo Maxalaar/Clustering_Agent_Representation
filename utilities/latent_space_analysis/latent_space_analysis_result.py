@@ -13,16 +13,13 @@ from sklearn.metrics import (
 from utilities.save.save_dictionary import save_dictionary
 
 
-def save_results_txt(metrics: dict, path: Path) -> None:
+def save_results_txt(metrics: dict, path: Path, number_clusters_list: List[int]) -> None:
     path.mkdir(exist_ok=True)
-
-    number_clusters_list = list(metrics.values())[0]
-    clusters = range(2, len(number_clusters_list) + 2)
 
     for metric_name, values in metrics.items():
         file_path = path / f"{metric_name}.txt"
         with open(file_path, "w") as f:
-            for cluster, value in zip(clusters, values):
+            for cluster, value in zip(number_clusters_list, values):
                 f.write(f"({cluster},{value:.2f})\n")
         print(f"File saved : {file_path}")
 
@@ -35,16 +32,15 @@ def save_summary_results_txt(metrics: dict, path: Path, filename: str = "results
 
     print(f"File saved: {file_path}")
 
-def generate_pdf_figures(metrics: dict, path: Path) -> None:
+def generate_pdf_figures(metrics: dict, path: Path, number_clusters_list: List[int]) -> None:
     """
     Generates and saves a PDF figure for each metric.
 
     Args:
         metrics: Dictionary of metrics (e.g., {"silhouette": [0.88, 1.14, ...], ...})
         path: Output directory for PDFs
+        number_clusters_list: x-axis values, in the same order as each metric's values
     """
-    number_clusters_list = list(range(2, len(list(metrics.values())[0]) + 2))
-
     for metric_name, values in metrics.items():
         plt.figure(figsize=(6, 4))
         plt.plot(number_clusters_list, values, marker="o", label=metric_name)
@@ -150,8 +146,8 @@ class LatentSpaceAnalysisResult:
             "std_abstraction_score_adjusted_rand_score": np.std(abstraction_score_adjusted_rand_score_list),
         }
 
-        generate_pdf_figures(metrics=metrics, path=path)
-        save_results_txt(metrics=metrics, path=path)
+        generate_pdf_figures(metrics=metrics, path=path, number_clusters_list=number_clusters_list)
+        save_results_txt(metrics=metrics, path=path, number_clusters_list=number_clusters_list)
         save_summary_results_txt(metrics=summary_metrics, path=path, filename='summary_metrics.txt')
 
     def compute_silhouette_score(self, number_clusters: int):

@@ -244,4 +244,13 @@ if __name__ == '__main__':
     if not surrogate_policy_directory.is_absolute():
         surrogate_policy_directory = Path.cwd() / surrogate_policy_directory
 
-    latent_space_analysis(configuration_class, trajectory_directory, trajectory_with_rendering_directory, surrogate_policy_directory)
+    indexes_latent_space_to_clusterize = configuration_class.latent_space_analysis_configuration.indexes_latent_space_to_clusterize
+    if indexes_latent_space_to_clusterize and len(indexes_latent_space_to_clusterize) > 1:
+        # One separate analysis per index.
+        for layer_index in indexes_latent_space_to_clusterize:
+            print(f'\n========== Layer {layer_index} ==========\n')
+            configuration_class.latent_space_analysis_configuration.indexes_latent_space_to_clusterize = [layer_index]
+            configuration_class.latent_space_analysis_configuration.analysis_name = f'layer_{layer_index}'
+            latent_space_analysis(configuration_class, trajectory_directory, trajectory_with_rendering_directory, surrogate_policy_directory)
+    else:
+        latent_space_analysis(configuration_class, trajectory_directory, trajectory_with_rendering_directory, surrogate_policy_directory)
