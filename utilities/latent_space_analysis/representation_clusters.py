@@ -13,6 +13,7 @@ def representation_clusters(
         clustering_model,
 ):
     embeddings = torch.tensor(embeddings).cpu().numpy()
+    embeddings = embeddings.reshape(embeddings.shape[0], -1)
 
     cluster_labels: torch.Tensor = torch.Tensor(clustering_model.predict(embeddings))
     unique_cluster_labels: torch.Tensor = torch.unique(cluster_labels)

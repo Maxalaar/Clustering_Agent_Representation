@@ -1,4 +1,5 @@
 import argparse
+import copy
 
 import numpy as np
 import torch
@@ -22,6 +23,9 @@ from utilities.latent_space_analysis.representation_projection_2d import represe
 from utilities.latent_space_analysis.silhouette_score_latent_space import silhouette_score_latent_space
 from lightning_repertory.load_surrogate_policy import load_surrogate_policy
 from utilities.process_surrogate_policy_checkpoint_paths import process_surrogate_policy_checkpoint_paths
+
+# Fixed seeds for the untrained-network baseline (reproducible across runs).
+UNTRAINED_NETWORK_SEEDS = [0, 1, 2]
 
 
 def latent_space_analysis(
@@ -97,6 +101,41 @@ def latent_space_analysis(
             value=action_cluster_labels,
         )
         print()
+
+    # Untrained-network baseline : same architecture, random weights, to check that
+    # what the trained latent space captures is not already there at initialisation.
+    print('Projection observations in untrained-network embeddings.')
+    untrained_reference_policy = load_surrogate_policy(surrogate_policy_checkpoint_paths[0]).eval().to(device)
+    untrained_embeddings_list = []
+    rng_state = torch.get_rng_state()
+    for seed in UNTRAINED_NETWORK_SEEDS:
+        torch.manual_seed(seed)
+        untrained_reference_policy.model = copy.deepcopy(untrained_reference_policy.model)
+        untrained_reference_policy.model.apply(lambda module: module.reset_parameters() if hasattr(module, 'reset_parameters') else None)
+        with torch.no_grad():
+            untrained_embeddings = untrained_reference_policy.projection_clustering_space(
+                observations=torch.Tensor(observations),
+                use_no_grade=True,
+                device=device,
+                batch_size=latent_space_analysis_configuration.batch_size_projection_clustering_space,
+                indexes_latent_space_to_clusterize=latent_space_analysis_configuration.indexes_latent_space_to_clusterize,
+            )
+        untrained_embeddings_list.append(untrained_embeddings.detach().cpu().numpy())
+    torch.set_rng_state(rng_state)
+    del untrained_reference_policy
+
+    for number_clusters in latent_space_analysis_configuration.numbers_clusters:
+        for untrained_embeddings in untrained_embeddings_list:
+            _, untrained_cluster_labels = latent_space_analysis_configuration.latent_space_clustering_function(
+                data=untrained_embeddings,
+                number_clusters=number_clusters,
+                arguments=latent_space_analysis_configuration.clustering_arguments,
+            )
+            latent_space_analysis_result.add(
+                metric_name='untrained_latent_cluster_labels',
+                number_clusters=number_clusters,
+                value=untrained_cluster_labels,
+            )
 
     for surrogate_policy_checkpoint_path in surrogate_policy_checkpoint_paths:
         surrogate_policy_name = get_surrogate_policy_name(
@@ -244,4 +283,13 @@ if __name__ == '__main__':
     if not surrogate_policy_directory.is_absolute():
         surrogate_policy_directory = Path.cwd() / surrogate_policy_directory
 
-    latent_space_analysis(configuration_class, trajectory_directory, trajectory_with_rendering_directory, surrogate_policy_directory)
+    indexes_latent_space_to_clusterize = configuration_class.latent_space_analysis_configuration.indexes_latent_space_to_clusterize
+    if indexes_latent_space_to_clusterize and len(indexes_latent_space_to_clusterize) > 1:
+        # One separate analysis per index.
+        for layer_index in indexes_latent_space_to_clusterize:
+            print(f'\n========== Layer {layer_index} ==========\n')
+            configuration_class.latent_space_analysis_configuration.indexes_latent_space_to_clusterize = [layer_index]
+            configuration_class.latent_space_analysis_configuration.analysis_name = f'layer_{layer_index}'
+            latent_space_analysis(configuration_class, trajectory_directory, trajectory_with_rendering_directory, surrogate_policy_directory)
+    else:
+        latent_space_analysis(configuration_class, trajectory_directory, trajectory_with_rendering_directory, surrogate_policy_directory)

@@ -26,7 +26,9 @@ def evaluation_surrogate_policy(
 
     surrogate_policy_checkpoint_paths: List[Path] = process_surrogate_policy_checkpoint_paths(surrogate_policy_directory)
 
-    best_checkpoints_path: Path = find_best_reinforcement_learning_checkpoint_path(reinforcement_learning_path)
+    metric = experimentation_configuration.reinforcement_learning_configuration.checkpoint_score_attribute
+    mode = experimentation_configuration.reinforcement_learning_configuration.checkpoint_score_order
+    best_checkpoints_path: Path = find_best_reinforcement_learning_checkpoint_path(metric, mode, reinforcement_learning_path)
     algorithm_configuration = get_checkpoint_algorithm_configuration(best_checkpoints_path)
 
     algorithm_configuration.learners(
