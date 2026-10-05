@@ -230,13 +230,13 @@ class DenseLstmPPO(TorchRLModule, ValueFunctionAPI):
 
         return output
 
-    def forward_onnx(self, obs_dict: dict) -> dict:
-        # Stateful single-step export: the caller (executables/export_rl_module_to_onnx.py)
+    def forward_inference_logits(self, obs_dict: dict) -> dict:
+        # Stateful single-step export: the caller (rllib_repertory/export/ncnn_export.py)
         # wires the actor LSTM's hidden state in (state_in_h/state_in_c) and out
         # (state_out_h/state_out_c), so the exported graph carries real memory
         # across calls -- the caller is responsible for feeding back state_out as
         # the next call's state_in, and for resetting it to zero on episode
-        # boundaries. Only the actor path is needed here (ONNX export is for
+        # boundaries. Only the actor path is needed here (the export is for
         # action inference, not values).
         obs = obs_dict['obs']
 
@@ -251,7 +251,12 @@ class DenseLstmPPO(TorchRLModule, ValueFunctionAPI):
         post_lstm_embedding, (h_out, c_out) = lstm(pre_lstm_embedding, (h, c))
         logits = self.actor_layers(post_lstm_embedding.squeeze(1))
 
-        state_out = {'state_out_h': h_out.squeeze(0), 'state_out_c': c_out.squeeze(0)}
+        return {'logits': logits, 'state_out_h': h_out.squeeze(0), 'state_out_c': c_out.squeeze(0)}
+
+    def forward_onnx(self, obs_dict: dict) -> dict:
+        inference_outputs = self.forward_inference_logits(obs_dict)
+        logits = inference_outputs['logits']
+        state_out = {'state_out_h': inference_outputs['state_out_h'], 'state_out_c': inference_outputs['state_out_c']}
 
         if not isinstance(self.action_space, gym.spaces.Dict):
             return {'output': logits, **state_out}

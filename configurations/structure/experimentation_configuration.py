@@ -31,7 +31,7 @@ class ExperimentationConfiguration:
         self.images_path: Path = self.experimentation_storage_path / 'images'
         self.texts_path: Path = self.experimentation_storage_path / 'texts'
         self.dataset_path: Path = self.experimentation_storage_path / 'datasets'
-        self.onnx_path: Path = self.experimentation_storage_path / 'onnx'
+        self.export_path: Path = self.experimentation_storage_path / 'export'
 
         self.environment_name: str = environment_name
         self.environment_configuration: dict = environment_configuration
