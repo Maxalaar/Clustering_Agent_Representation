@@ -50,15 +50,15 @@ def latent_space_analysis(
 
     latent_space_analysis_result = LatentSpaceAnalysisResult()
 
-    observations, actions = get_data(
+    observations, action_distribution_inputs = get_data(
         dataset_directory=trajectory_directory,
-        column_names=['observations', 'actions'],
+        column_names=['observations', 'action_distribution_inputs'],
         data_number=latent_space_analysis_configuration.number_data,
         device=device,
         shuffle=True,
     )
     observations: np.ndarray = observations.cpu().numpy()
-    actions: np.ndarray = actions.cpu().numpy()
+    action_distribution_inputs: np.ndarray = action_distribution_inputs.cpu().numpy()
 
     observations_with_rending, renderings = get_data(
         dataset_directory=trajectory_with_rendering_directory,
@@ -91,7 +91,7 @@ def latent_space_analysis(
 
         print('clustering in action space : ' + str(number_clusters) + ' clusters')
         _, action_cluster_labels = latent_space_analysis_configuration.observation_action_space_clustering_function(
-            data=actions,
+            data=action_distribution_inputs,
             number_clusters=number_clusters,
             arguments=latent_space_analysis_configuration.clustering_arguments,
         )
