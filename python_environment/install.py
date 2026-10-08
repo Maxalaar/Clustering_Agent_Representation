@@ -22,6 +22,9 @@ if __name__ == '__main__':
         'pip install clustpy[full]',
         'pip install wandb',
         'pip install onnxscript',
+        # ncnn export (rllib_repertory/export/ncnn_export.py). numpy pinned: ncnn would
+        # otherwise pull the latest numpy, too recent for numba and mistral-common.
+        'pip install pnnx ncnn "numpy<2.4"',
 
         # Environment
         'pip install pygame',

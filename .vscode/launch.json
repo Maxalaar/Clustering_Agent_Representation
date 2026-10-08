@@ -18,16 +18,14 @@
         },
 
         {
-            "name": "Export RL Module to ONNX",
+            "name": "Export RL Module",
             "type": "debugpy",
             "request": "launch",
-            "program": "${workspaceFolder}/executables/export_rl_module_to_onnx.py",
+            "program": "${workspaceFolder}/executables/export_rl_module.py",
             "console": "integratedTerminal",
             "justMyCode": true,
             "args": [
-                "--experimentation_configuration_file",
-                "configurations/experimentation/ultralisk_nixos/cubeball/simple_1v1.py",
-                "--reinforcement_learning_path",
+                "--checkpoints_source",
                 "experiments/cubeball/simple_1v1/reinforcement_learning/base/version_10"
             ]
         }

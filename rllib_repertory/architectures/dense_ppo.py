@@ -157,13 +157,20 @@ class DensePPO(TorchRLModule, ValueFunctionAPI):
 
         return output
 
-    def forward_onnx(self, obs_dict: dict) -> dict:
+    def forward_inference_logits(self, obs_dict: dict) -> dict:
+        # Raw actor logits, before any action distribution: what the ncnn export
+        # carries (the action is decoded by the caller), and the base of `forward_onnx`.
         obs = obs_dict['obs']
 
         if self.use_same_encoder_actor_critic:
             logits = self.actor_layers(self.encoder_layers(obs))
         else:
             logits = self.actor_layers(obs)
+
+        return {'logits': logits}
+
+    def forward_onnx(self, obs_dict: dict) -> dict:
+        logits = self.forward_inference_logits(obs_dict)['logits']
 
         if not isinstance(self.action_space, gym.spaces.Dict):
             return {'output': logits}
