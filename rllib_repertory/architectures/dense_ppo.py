@@ -32,6 +32,12 @@ TorchDiagGaussian.from_logits = _clamped_from_logits
 
 
 class DensePPO(TorchRLModule, ValueFunctionAPI):
+    @property
+    def device(self) -> torch.device:
+        # Ray places the module itself (GPU on the learner, CPU on env runners), so follow
+        # the weights instead of guessing from `torch.cuda.is_available()`.
+        return next(self.parameters()).device
+
     @override(TorchRLModule)
     def get_inference_action_dist_cls(self) -> Type[TorchDistribution]:
         # Ray's default only resolves `Discrete`/`Box` action spaces. Reuse Ray's own
@@ -44,7 +50,6 @@ class DensePPO(TorchRLModule, ValueFunctionAPI):
 
     @override(TorchRLModule)
     def setup(self):
-        self.device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
         self.activation_function_class = self.model_config.get('activation_function_class', nn.ReLU)
         self.layer_normalization = self.model_config.get('layer_normalization', False)
         self.dropout = self.model_config.get('dropout', False)
@@ -110,8 +115,6 @@ class DensePPO(TorchRLModule, ValueFunctionAPI):
         # En mode dataset, on enregistre les hooks pour capturer les activations
         if self.recorder_mode:
             self.initialisation_hooks()
-
-        self.to(self.device)
 
     def initialisation_hooks(self):
         # Enregistrement des hooks

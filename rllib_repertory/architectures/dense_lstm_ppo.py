@@ -17,6 +17,12 @@ from utilities.reinforcement_learning.is_env_runner_process import is_env_runner
 
 
 class DenseLstmPPO(TorchRLModule, ValueFunctionAPI):
+    @property
+    def device(self) -> torch.device:
+        # Ray places the module itself (GPU on the learner, CPU on env runners), so follow
+        # the weights instead of guessing from `torch.cuda.is_available()`.
+        return next(self.parameters()).device
+
     @override(TorchRLModule)
     def get_inference_action_dist_cls(self) -> Type[TorchDistribution]:
         # Ray's default only resolves `Discrete`/`Box` action spaces. Reuse Ray's own
@@ -71,7 +77,6 @@ class DenseLstmPPO(TorchRLModule, ValueFunctionAPI):
 
     @override(TorchRLModule)
     def setup(self):
-        self.device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
         self.activation_function_class = self.model_config.get('activation_function_class', nn.ReLU)
 
         self.configuration_pre_lstm = self.model_config.get('configuration_pre_lstm', [64, 64])
@@ -144,7 +149,6 @@ class DenseLstmPPO(TorchRLModule, ValueFunctionAPI):
             dropout=False,
         )
 
-        self.to(self.device)
         if not is_env_runner_process():
             print(self)
 

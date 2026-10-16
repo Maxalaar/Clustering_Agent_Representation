@@ -36,8 +36,13 @@ from ray.rllib.algorithms.appo.torch.default_appo_torch_rl_module import Default
 
 
 class CnnLstmAPPO(TorchRLModule, ValueFunctionAPI, TargetNetworkAPI):
+    @property
+    def device(self) -> torch.device:
+        # Ray places the module itself (GPU on the learner, CPU on env runners), so follow
+        # the weights instead of guessing from `torch.cuda.is_available()`.
+        return next(self.parameters()).device
+
     def setup(self):
-        self.device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
         self.activation_function_class = self.model_config.get('activation_function_class', nn.ReLU)
         self.channel_last = self.model_config.get('channel_last', False)
 
@@ -78,13 +83,13 @@ class CnnLstmAPPO(TorchRLModule, ValueFunctionAPI, TargetNetworkAPI):
             output_dimension=self.configuration_post_cnn[-1],
             activation_function_class=self.activation_function_class,
             dropout=False,
-        ).to(self.device)
+        )
 
         self.lstm = nn.LSTM(
             input_size=self.configuration_post_cnn[-1],
             hidden_size=self.lstm_cell_size,
             batch_first=True,
-        ).to(self.device)
+        )
 
         # Create dense layers for actor and critic
         self.actor_layers = create_dense_architecture(
@@ -102,7 +107,6 @@ class CnnLstmAPPO(TorchRLModule, ValueFunctionAPI, TargetNetworkAPI):
             dropout=False,
         )
 
-        self.to(self.device)
         if not is_env_runner_process():
             print(self)
 

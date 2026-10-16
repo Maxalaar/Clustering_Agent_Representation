@@ -46,6 +46,9 @@ class ExperimentationConfiguration:
         self.ray_health_check_failure_threshold: int = 60
 
         self.ray_environment_variables: dict = {
+            # Keep the deprecated name: torch 2.9 only applies expandable_segments to CUDA through it
+            # (PYTORCH_ALLOC_CONF is accepted but leaves the segments non-expandable), and without it the
+            # learner's reserved GPU memory keeps growing over long runs.
             'PYTORCH_CUDA_ALLOC_CONF': 'expandable_segments:True',
             'MALLOC_ARENA_MAX': '1',
         }

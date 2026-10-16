@@ -14,6 +14,12 @@ from utilities.reinforcement_learning.is_env_runner_process import is_env_runner
 
 
 class TransformerPPO(TorchRLModule, ValueFunctionAPI):
+    @property
+    def device(self) -> torch.device:
+        # Ray places the module itself (GPU on the learner, CPU on env runners), so follow
+        # the weights instead of guessing from `torch.cuda.is_available()`.
+        return next(self.parameters()).device
+
     # Expects a Dict observation space where each non-"*_mask" key is either a
     # "solo" token (1D Box, never padded, e.g. "self"/"game_state") or a padded
     # group of tokens sharing one projector (2D Box of shape (max_count, features)
@@ -30,7 +36,6 @@ class TransformerPPO(TorchRLModule, ValueFunctionAPI):
 
     @override(TorchRLModule)
     def setup(self):
-        self.device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
         self.activation_function_class = self.model_config.get('activation_function_class', nn.ReLU)
 
         self.number_heads = self.model_config.get('number_heads', 1)
@@ -68,7 +73,6 @@ class TransformerPPO(TorchRLModule, ValueFunctionAPI):
             activation_function_class=self.activation_function_class,
         )
 
-        self.to(self.device)
         if not is_env_runner_process():
             print(self)
 
