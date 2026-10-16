@@ -47,6 +47,9 @@ class ReinforcementLearningConfiguration:
         self.is_multi_agents: bool = False
         self.policies: Optional[Set[str]] = None
         self.policy_mapping_function: Optional[Callable] = None
+        # What train_batch_size counts: 'env_steps' (default, one per env step whatever the number of
+        # agents) or 'agent_steps' (one per agent step, so the batch keeps its size when agents are added).
+        self.count_steps_by: str | _NotProvided = NotProvided
 
         # DQN only
         self.tau: float | _NotProvided = NotProvided

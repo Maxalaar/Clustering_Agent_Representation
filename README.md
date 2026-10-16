@@ -98,6 +98,16 @@ touches or removes it.
   the original crash could come back. If the crash reappears after a Ray upgrade, this is the
   first place to check.
 
+# Cubeball Environment
+
+The `cubeball` package is not on PyPI (so it is not in `configuration.yml`): install it from its repository.
+It expects the exported Godot game in `cubeball_godot/` next to the package:
+```bash
+git clone https://github.com/Maxalaar/Cubeball_Environment.git
+pip install -e ./Cubeball_Environment
+ln -s <path_to_Cubeball_godot_project>/builds/linux ./Cubeball_Environment/cubeball_godot
+```
+
 # Set Weights and Biases API Key
 ```bash
 mkdir -p ./secrets && echo 'your_wandb_api_key' > ./secrets/wandb_api_key.txt
