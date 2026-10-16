@@ -42,6 +42,9 @@ python ./python_environment/install.py
 
 # Ray RLlib Optimizer-Restore Patch (required for resuming training)
 
+> **Not needed with Ray 2.59.** The bug is fixed upstream there (`TorchLearner._set_optimizer_state`
+> no longer converts the optimizer's `param_groups` to tensors), so you can skip this section.
+
 Resuming a PPO training run from a checkpoint (`continue_reinforcement_learning_training.py`) can crash with:
 ```
 ValueError: beta1 as a Tensor is not supported for capturable=False and foreach=True

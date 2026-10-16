@@ -7,7 +7,7 @@ from ray.rllib.core.rl_module.apis import ValueFunctionAPI
 from ray.rllib.core.rl_module.torch import TorchRLModule
 from ray.rllib.core.models.catalog import Catalog
 from ray.rllib.models.preprocessors import get_preprocessor
-from ray.rllib.models.torch.torch_distributions import TorchDistribution, TorchDiagGaussian
+from ray.rllib.core.distribution.torch.torch_distribution import TorchDistribution, TorchDiagGaussian
 from ray.rllib.utils.annotations import override
 from ray.rllib.utils.numpy import MIN_LOG_NN_OUTPUT, MAX_LOG_NN_OUTPUT
 from ray.rllib.core.columns import Columns
