@@ -2,7 +2,7 @@ import copy
 import json
 import tempfile
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
 
 import gymnasium as gym
 import numpy as np
@@ -82,6 +82,183 @@ def decode_actions(logits: np.ndarray, layout: List[dict]) -> Dict[str, np.ndarr
         else:
             actions[entry['name']] = action_logits[:entry['size']]
     return actions
+
+
+# Layer types with no weights in the .bin. Any other unknown type stops the weight description.
+_WEIGHTLESS_LAYER_TYPES = {
+    'Input', 'Split', 'Concat', 'Slice', 'Reshape', 'Flatten', 'Permute', 'Squeeze', 'ExpandDims',
+    'Crop', 'Noop', 'Dropout', 'BinaryOp', 'UnaryOp', 'Eltwise', 'ReLU', 'Sigmoid', 'TanH', 'Softmax',
+    'Swish', 'GELU', 'Clip', 'Mish', 'HardSwish', 'HardSigmoid', 'ELU', 'SELU',
+}
+
+# `9=` of the layers with a fused activation (InnerProduct, Convolution...).
+_FUSED_ACTIVATIONS = {0: None, 1: 'relu', 2: 'leaky_relu', 3: 'clip', 4: 'sigmoid', 5: 'mish', 6: 'hard_swish'}
+
+
+def _parse_ncnn_param(ncnn_param_path: Path) -> List[dict]:
+    """One dict per layer: type, name, input/output blobs and the raw `key=value` parameters."""
+    lines = ncnn_param_path.read_text().splitlines()
+    layers = []
+    for line in lines[2:]:
+        tokens = line.split()
+        if not tokens:
+            continue
+        number_inputs, number_outputs = int(tokens[2]), int(tokens[3])
+        blobs = tokens[4:4 + number_inputs + number_outputs]
+        layers.append({
+            'type': tokens[0],
+            'name': tokens[1],
+            'inputs': blobs[:number_inputs],
+            'outputs': blobs[number_inputs:],
+            'params': dict(token.split('=', 1) for token in tokens[4 + number_inputs + number_outputs:]),
+        })
+    return layers
+
+
+def _fused_activation(params: Dict[str, str]) -> Optional[dict]:
+    activation = _FUSED_ACTIVATIONS.get(int(params.get('9', 0)), 'unknown')
+    if activation is None:
+        return None
+    # `-23310=count,value,...`: the activation parameters (leaky_relu: slope, clip: min,max).
+    values = [float(value) for value in params.get('-23310', '0').split(',')[1:]]
+    return {'type': activation, 'params': values}
+
+
+def _apply_fused_activation(x: np.ndarray, activation: Optional[dict]) -> np.ndarray:
+    if activation is None:
+        return x
+    if activation['type'] == 'relu':
+        return np.maximum(x, 0.0)
+    if activation['type'] == 'leaky_relu':
+        return np.where(x > 0.0, x, x * activation['params'][0])
+    if activation['type'] == 'clip':
+        return np.clip(x, activation['params'][0], activation['params'][1])
+    if activation['type'] == 'sigmoid':
+        return 1.0 / (1.0 + np.exp(-x))
+    raise NotImplementedError('activation ' + activation['type'])
+
+
+# Strongest connections kept per InnerProduct, for the in-game display.
+NUMBER_DISPLAYED_CONNECTIONS = 512
+
+
+def _strongest_connections(weight: np.ndarray, count: int = NUMBER_DISPLAYED_CONNECTIONS) -> dict:
+    """The `count` strongest weights, strongest first, spread over the output neurons."""
+    num_output = weight.shape[0]
+    per_target = min(weight.shape[1], max(1, -(-count // num_output)))
+    sources = np.argpartition(-np.abs(weight), per_target - 1, axis=1)[:, :per_target]
+    targets = np.repeat(np.arange(num_output), per_target)
+    sources = sources.reshape(-1)
+    values = weight[targets, sources]
+    order = np.argsort(-np.abs(values))[:count]
+    return {
+        'source': sources[order].tolist(),
+        'target': targets[order].tolist(),
+        'weight': [round(float(value), 6) for value in values[order]],
+    }
+
+
+def describe_ncnn_graph(ncnn_param_path: Path, ncnn_bin_path: Path, input_shapes: Dict[str, list]) -> Tuple[List[dict], List[dict]]:
+    """Layers with their output shapes, and InnerProduct weight offsets in the .ncnn.bin with their
+    strongest connections. Each located weight is checked by recomputing its layer."""
+    import ncnn
+
+    layers = _parse_ncnn_param(ncnn_param_path)
+
+    net = ncnn.Net()
+    net.opt.use_fp16_packed = False
+    net.opt.use_fp16_storage = False
+    net.opt.use_fp16_arithmetic = False
+    net.opt.lightmode = False
+    net.load_param(str(ncnn_param_path))
+    net.load_model(str(ncnn_bin_path))
+    extractor = net.create_extractor()
+    for blob, shape in input_shapes.items():
+        extractor.input(blob, ncnn.Mat(np.random.randn(*shape).astype(np.float32)).clone())
+    blob_values = {}
+    for layer in layers:
+        for blob in layer['outputs']:
+            _, mat = extractor.extract(blob)
+            blob_values[blob] = np.array(mat)
+
+    raw = ncnn_bin_path.read_bytes()
+    offset = 0
+    weights = []
+    weights_located = True
+    for layer in layers:
+        if not weights_located or layer['type'] in _WEIGHTLESS_LAYER_TYPES:
+            continue
+        if layer['type'] == 'LSTM':
+            # Skipped, not described, so the layers after it are still located.
+            # Each blob: 4 bytes tag + float32 data (weight_xc, bias_c, weight_hc, optional weight_hr).
+            num_output = int(layer['params']['0'])
+            hidden_size = int(layer['params'].get('3', num_output))
+            num_directions = 2 if int(layer['params'].get('2', 0)) == 2 else 1
+            sizes = [int(layer['params']['1']), 4 * hidden_size * num_directions, 4 * hidden_size * num_output * num_directions]
+            if num_output != hidden_size:
+                sizes.append(hidden_size * num_output * num_directions)
+            for size in sizes:
+                if int.from_bytes(raw[offset:offset + 4], 'little') != 0:
+                    print('ncnn export: non float32 weights in layer "' + layer['name'] + '", no weight description from it on')
+                    weights_located = False
+                    break
+                offset += 4 + size * 4
+            continue
+        if layer['type'] != 'InnerProduct' or int(layer['params'].get('8', 0)) != 0:
+            print('ncnn export: no weight description from layer "' + layer['name'] + '" (' + layer['type'] + ') on')
+            weights_located = False
+            continue
+
+        num_output = int(layer['params']['0'])
+        weight_size = int(layer['params']['2'])
+        # Weight: 4 bytes tag (0 = float32) then data. Bias: raw float32.
+        tag = int.from_bytes(raw[offset:offset + 4], 'little')
+        if tag != 0:
+            print('ncnn export: non float32 weights (tag ' + hex(tag) + ') in layer "' + layer['name'] + '", no weight description from it on')
+            weights_located = False
+            continue
+        weight_offset = offset + 4
+        offset = weight_offset + weight_size * 4
+        bias_offset = None
+        if int(layer['params'].get('1', 0)):
+            bias_offset = offset
+            offset += num_output * 4
+
+        weight = np.frombuffer(raw, np.float32, weight_size, weight_offset).reshape(num_output, -1)
+        bias = np.zeros(num_output, np.float32) if bias_offset is None else np.frombuffer(raw, np.float32, num_output, bias_offset)
+        activation = _fused_activation(layer['params'])
+        expected = blob_values[layer['outputs'][0]].reshape(-1)
+        recomputed = _apply_fused_activation(weight @ blob_values[layer['inputs'][0]].reshape(-1) + bias, activation)
+        relative_error = float(np.max(np.abs(recomputed - expected)) / max(1.0, float(np.max(np.abs(expected)))))
+        if relative_error > 1e-3:
+            raise RuntimeError('ncnn export: weights located for "' + layer['name'] + '" do not reproduce its output '
+                               '(relative error ' + str(relative_error) + ')')
+
+        weights.append({
+            'layer': layer['name'],
+            'num_input': weight.shape[1],
+            'num_output': num_output,
+            'weight_offset': weight_offset,
+            'bias_offset': bias_offset,
+            'connections': _strongest_connections(weight),
+        })
+    if weights_located and offset != len(raw):
+        raise RuntimeError('ncnn export: ' + str(len(raw) - offset) + ' bytes of ' + str(ncnn_bin_path) + ' not accounted for')
+
+    layer_descriptions = []
+    for layer in layers:
+        description = {
+            'name': layer['name'],
+            'type': layer['type'],
+            'inputs': layer['inputs'],
+            'outputs': [{'blob': blob, 'shape': list(blob_values[blob].shape)} for blob in layer['outputs']],
+        }
+        activation = _fused_activation(layer['params'])
+        if activation is not None:
+            description['activation'] = activation
+        layer_descriptions.append(description)
+
+    return layer_descriptions, weights
 
 
 def verify_ncnn_export(ncnn_param_path: Path, ncnn_bin_path: Path, rl_module: RLModule, number_steps: int = 256):
@@ -185,18 +362,25 @@ def rl_module_to_ncnn(rl_module: RLModule, policy_name: str, ncnn_path: Path, fi
         if blob_name not in blob_names:
             raise RuntimeError('ncnn export: blob "' + blob_name + '" missing from ' + str(ncnn_param_path))
 
+    inputs = [
+        {'blob': 'in' + str(i), 'name': name, 'shape': list(tensor.shape[1:])}
+        for i, (name, tensor) in enumerate(zip(input_names, args))
+    ]
+    layers, weights = describe_ncnn_graph(
+        ncnn_param_path, ncnn_bin_path, {entry['blob']: entry['shape'] for entry in inputs}
+    )
+
     metadata = {
         'policy_name': policy_name,
-        'inputs': [
-            {'blob': 'in' + str(i), 'name': name, 'shape': list(tensor.shape[1:])}
-            for i, (name, tensor) in enumerate(zip(input_names, args))
-        ],
+        'inputs': inputs,
         'outputs': [
             {'blob': 'out' + str(i), 'name': name}
             for i, name in enumerate(output_names)
         ],
         'is_stateful': is_stateful,
         'actions': action_layout(rl_module.action_space),
+        'layers': layers,
+        'weights': weights,
     }
     with open(metadata_path, 'w') as metadata_file:
         json.dump(metadata, metadata_file, indent=4)
